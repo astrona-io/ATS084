@@ -1,0 +1,95 @@
+# Preparation scaffold. Technical pages stay draft until authoring and review.
+training:
+  id: ATS084
+  title: 'CKNE: Service Networking and DNS'
+  description: Preparation scaffold for Service Networking and DNS. Lessons and environments are planned.
+  certification:
+    name: Certified Kubernetes Network Engineer
+    code: CKNE
+    provider: CNCF / Linux Foundation
+    domain: Service Networking and DNS
+    weight: 25
+    competencies:
+    - Configuring L4 Services
+    - Understanding kube-proxy and CNI Alternatives
+    - Customizing coreDNS for Services
+    - Troubleshooting Service Network Traffic
+    - Configuring Pod Endpoint Availability
+    - Managing Traffic with the Gateway API (Gateway, HTTPRoutes)
+modules:
+- id: module-intro
+  title: Introduction
+  description: Planned introduction and authoring status.
+  content:
+  - type: reading
+    title: Introduction
+    path: sections/intro/README.md
+  - type: reading
+    title: Welcome To The Course
+    path: sections/intro/course-01-welcome.md
+  - type: reading
+    title: Get Your Machine Ready
+    path: sections/intro/course-02-get-your-machine-ready.md
+  - type: reading
+    title: How This Course Is Made
+    path: sections/intro/course-03-how-this-course-is-made.md
+- id: module-010
+  title: Configuring L4 Services
+  description: Planned coverage of this curriculum objective.
+  content:
+  - type: reading
+    title: Section Overview
+    path: sections/section-010/README.md
+  - type: reading
+    title: Configuring L4 Services
+    path: sections/section-010/module-01/course.md
+- id: module-020
+  title: Understanding kube-proxy and CNI Alternatives
+  description: Planned coverage of this curriculum objective.
+  content:
+  - type: reading
+    title: Section Overview
+    path: sections/section-020/README.md
+  - type: reading
+    title: Understanding kube-proxy and CNI Alternatives
+    path: sections/section-020/module-01/course.md
+- id: module-030
+  title: Customizing coreDNS for Services
+  description: Planned coverage of this curriculum objective.
+  content:
+  - type: reading
+    title: Section Overview
+    path: sections/section-030/README.md
+  - type: reading
+    title: Customizing coreDNS for Services
+    path: sections/section-030/module-01/course.md
+- id: module-040
+  title: Troubleshooting Service Network Traffic
+  description: Planned coverage of this curriculum objective.
+  content:
+  - type: reading
+    title: Section Overview
+    path: sections/section-040/README.md
+  - type: reading
+    title: Troubleshooting Service Network Traffic
+    path: sections/section-040/module-01/course.md
+- id: module-050
+  title: Configuring Pod Endpoint Availability
+  description: Planned coverage of this curriculum objective.
+  content:
+  - type: reading
+    title: Section Overview
+    path: sections/section-050/README.md
+  - type: reading
+    title: Configuring Pod Endpoint Availability
+    path: sections/section-050/module-01/course.md
+- id: module-060
+  title: Managing Traffic with the Gateway API (Gateway, HTTPRoutes)
+  description: Planned coverage of this curriculum objective.
+  content:
+  - type: reading
+    title: Section Overview
+    path: sections/section-060/README.md
+  - type: reading
+    title: Managing Traffic with the Gateway API (Gateway, HTTPRoutes)
+    path: sections/section-060/module-01/course.md
