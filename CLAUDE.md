@@ -225,15 +225,15 @@ The outline is a starting point. Split broad objectives into several modules
 when writing content. Keep every objective covered and update the manifest and
 curriculum map together.
 
-### Preparation status
+### Build status and scope
 
-This is the first preparation commit. The introduction and section files are
-placeholders. Technical sections carry `draft: true` until their material is
-written and reviewed. There are no runnable playgrounds, graded labs, quizzes,
-or tested reference solutions yet. Do not claim that any environment has been
-installed or verified.
+The maintainer lifted the reading-only limit on 2026-11-03. Playgrounds, graded labs, section capstones, section quizzes and a final domain quiz are in scope. Each module has a landing page, two parts, a `# Summary` page, one private playground and one graded lab. Each section has a capstone lab and a `quiz.yaml`. The course has `sections/final-domain-quiz.yaml`.
 
-CKNE is under development. Its published domains are provisional. Recheck the development page before building content, and keep this course outside the 16 current Golden Kubestronaut requirements.
+Technical pages keep `draft: true` until review. Every lab and playground is UNTESTED: only static checks were run (`astrona validate`, `bash -n`, a YAML parse). Do not claim that any environment runs until it has been run.
+
+Pinned versions in the environments: Kubernetes 1.35.0 (kind node image with a digest), podinfo 6.15.0, curl 8.22.0, busybox 1.36.1, Cilium chart 1.20.2 (sections 020), and Envoy Gateway chart 1.9.3 with the Gateway API definitions that it bundles, version 1.6.1 (section 060). The Cilium and Envoy Gateway charts are checked against a recorded SHA-256 checksum before installation. Section 060 uses an EnvoyProxy resource so that the proxy Service has the type `ClusterIP`, and tests send a Host header from a client Pod.
+
+CKNE is under development. Its published domains are provisional. Recheck the development page before changing content, and keep this course outside the 16 current Golden Kubestronaut requirements.
 
 ### Environment plans and terminology
 
@@ -264,13 +264,12 @@ resource, protocol and tool names before creating a lab; each lab needs 4 to 8
 relevant tags. Use 2 or 3 learning goals beginning with verbs and 1 to 4 official
 documentation resources. Never invent a quiz answer or command output.
 
-### Running things when environments exist
+### Running things
 
-These are the naming conventions for future environments, not runnable examples
-in this preparation commit:
+These are the naming conventions of the environments:
 
 - Playground: `ats-084-playground-<section>-<module>`.
-- Lab: `ats-084-lab-<section>-<module>-<lab>`.
+- Lab: `ats-084-lab-<section>-<module>-<lab>`; capstone: `ats-084-lab-<section>-cap`.
 - Repository: `ssh://git@github.com/astrona-io/ATS084.git`.
 - Local author commands: `astrona run -c <environment-path>`,
   `astrona validate -c <environment-path>` and `astrona test -c <lab-path>`.
@@ -296,8 +295,4 @@ author research; learner pages follow the shared rules for outside links.
 
 ### Authoring workflow
 
-Plan the domain, refine its outline, build one module at a time, then write and
-check its labs, playground, quiz and assessment. The `astrona-course-*` skills
-may support these jobs when installed. Preparation does not imply they have
-been run. Keep lessons and environments as placeholders until the maintainer
-starts content authoring.
+Plan the domain, build one module at a time, then write and check its labs, playground and quiz. The `astrona-course-*` skills support these jobs. The build record is `.astrona/build-state.yaml` and the plan is in `AUTHORING.yaml`.

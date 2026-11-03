@@ -1,0 +1,6 @@
+# Cilium Helm values: Cilium replaces kube-proxy (the cluster has no kube-proxy).
+operator:
+  replicas: 1
+ipam:
+  mode: kubernetes
+kubeProxyReplacement: true

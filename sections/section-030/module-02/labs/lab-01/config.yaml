@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Rewrite A Name And Tune A Pod (LAB). UNTESTED: static checks only. Graded against the live cluster.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-084-lab-030-02-01
+  docs:
+    prerequisites: prerequisites.md
+    question: question.md
+    solution: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 1
+    networking:
+      podSubnet: 10.244.0.0/16
+bootstrap:
+  init:
+  - name: seed-environment
+    description: "CoreDNS has its default Corefile. No rewrite, no stub zone and no tuned Pod exist."
+    type: file
+    source: bootstrap/setup.sh
+testing:
+  init:
+  - name: apply-reference-solution
+    description: Apply the reference solution
+    type: file
+    source: solution/apply.sh
+validation:
+  scripts:
+  - name: rewrite-works
+    description: "shuttle reaches probe through the rewritten name"
+    type: file
+    source: validation/validate-rewrite-works.sh
+    hint: "Add a rewrite name exact rule and wait for the reload."
+  - name: stub-zone-present
+    description: "The Corefile has a corp.test server block that forwards to 192.0.2.53"
+    type: file
+    source: validation/validate-stub-zone-present.sh
+    hint: "Add a corp.test:53 block with a forward line."
+  - name: tuned-pod
+    description: "The Pod tuned runs with ndots 2"
+    type: file
+    source: validation/validate-tuned-pod.sh
+    hint: "Create a Pod named tuned in starfleet with dnsConfig ndots 2."
+  - name: coredns-intact
+    description: "CoreDNS is ready and keeps the kubernetes and forward plugins"
+    type: file
+    source: validation/validate-coredns-intact.sh
+    hint: "Add lines to the Corefile and do not remove existing plugins."
+teardown:
+  keepCluster: false

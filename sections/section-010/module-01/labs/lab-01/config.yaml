@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Repair And Expose The Probe Service (LAB). UNTESTED: static checks only. Graded against the live cluster.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-084-lab-010-01-01
+  docs:
+    prerequisites: prerequisites.md
+    question: question.md
+    solution: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 1
+    networking:
+      podSubnet: 10.244.0.0/16
+bootstrap:
+  init:
+  - name: seed-environment
+    description: "The Service `probe` selects `app: probe-api`, so it has no endpoints. No NodePort Service and no headless Service exist."
+    type: file
+    source: bootstrap/setup.sh
+testing:
+  init:
+  - name: apply-reference-solution
+    description: Apply the reference solution
+    type: file
+    source: solution/apply.sh
+validation:
+  scripts:
+  - name: probe-has-two-endpoints
+    description: "The Service probe has two ready endpoint addresses"
+    type: file
+    source: validation/validate-probe-has-two-endpoints.sh
+    hint: "Fix the selector of the Service probe so that it matches the label of the Pods."
+  - name: shuttle-reaches-probe
+    description: "shuttle reaches probe through the Service name"
+    type: file
+    source: validation/validate-shuttle-reaches-probe.sh
+    hint: "Call http://probe.starfleet:9898/healthz from shuttle."
+  - name: probe-node-is-nodeport
+    description: "The Service probe-node is a NodePort Service on 30080"
+    type: file
+    source: validation/validate-probe-node-is-nodeport.sh
+    hint: "Set type NodePort and nodePort 30080 on probe-node."
+  - name: probe-direct-is-headless
+    description: "The Service probe-direct is headless and selects the probe Pods"
+    type: file
+    source: validation/validate-probe-direct-is-headless.sh
+    hint: "Set clusterIP: None on probe-direct."
+teardown:
+  keepCluster: false

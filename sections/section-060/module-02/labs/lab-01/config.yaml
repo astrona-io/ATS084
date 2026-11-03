@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Route By Header And Redirect A Path (LAB). UNTESTED: static checks only. Graded against the live cluster.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-084-lab-060-02-01
+  docs:
+    prerequisites: prerequisites.md
+    question: question.md
+    solution: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 1
+    networking:
+      podSubnet: 10.244.0.0/16
+bootstrap:
+  init:
+  - name: seed-environment
+    description: "The route web sends every request to web-blue. The Service web-green exists but receives no traffic."
+    type: file
+    source: bootstrap/setup.sh
+testing:
+  init:
+  - name: apply-reference-solution
+    description: Apply the reference solution
+    type: file
+    source: solution/apply.sh
+validation:
+  scripts:
+  - name: route-attached
+    description: "The route is accepted with resolved references"
+    type: file
+    source: validation/validate-route-attached.sh
+    hint: "Keep parentRefs and fix backend names and ports."
+  - name: default-backend
+    description: "A request without the header returns the body of web-blue"
+    type: file
+    source: validation/validate-default-backend.sh
+    hint: "Keep a last rule that sends traffic to web-blue."
+  - name: header-match
+    description: "A request with x-env canary returns the body of web-green"
+    type: file
+    source: validation/validate-header-match.sh
+    hint: "Add a header match with the name x-env and the value canary."
+  - name: redirect
+    description: "A request for /old returns 301"
+    type: file
+    source: validation/validate-redirect.sh
+    hint: "Add a RequestRedirect filter with statusCode 301 for the prefix /old."
+  - name: report
+    description: "The report holds the live Accepted status and the rule count"
+    type: file
+    source: validation/validate-report.sh
+    hint: "Read the route status and count its rules."
+teardown:
+  keepCluster: false

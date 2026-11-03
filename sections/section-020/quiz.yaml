@@ -1,0 +1,243 @@
+# Knowledge check. Listed in astrona.yaml as a `type: quiz` entry.
+schema_version: 1
+kind: question_bank
+id: ats084-020
+course_id: ATS084
+exam_code: CKNE
+status: draft
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-020
+  title: "Understanding kube-proxy and CNI Alternatives"
+questions:
+  - id: ats084-020-q01
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Explain what kube-proxy watches and writes"
+    source_readings:
+      - sections/section-020/module-01/course-01-kube-proxy-modes.md
+    prompt: "What does kube-proxy do on each node?"
+    options:
+      - id: a
+        text: "It watches Services and EndpointSlices and programs kernel rules that rewrite the destination of connections to a cluster IP."
+        explanation: "Correct. It programs the kernel and carries no packets."
+      - id: b
+        text: "It receives every packet for a cluster IP and forwards it from user space."
+        explanation: "The kernel forwards the packets."
+      - id: c
+        text: "It assigns IP addresses to Pods."
+        explanation: "Address assignment belongs to the CNI plugin."
+      - id: d
+        text: "It answers DNS queries for Service names."
+        explanation: "CoreDNS answers DNS queries."
+    correct_option: a
+    explanation: "Correct. It programs the kernel and carries no packets."
+
+  - id: ats084-020-q02
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Describe the iptables chain structure"
+    source_readings:
+      - sections/section-020/module-01/course-01-kube-proxy-modes.md
+    prompt: "In iptables mode, which chain type performs the DNAT to one Pod address?"
+    options:
+      - id: a
+        text: "The KUBE-SERVICES chain."
+        explanation: "It is the entry point that matches the cluster IP and jumps on."
+      - id: b
+        text: "A chain named KUBE-SEP- followed by a hash, one for each endpoint."
+        explanation: "Correct. KUBE-SVC chains choose and KUBE-SEP chains translate."
+      - id: c
+        text: "The KUBE-NODEPORTS chain."
+        explanation: "It handles node ports."
+      - id: d
+        text: "The FORWARD chain of the filter table."
+        explanation: "kube-proxy performs the DNAT in the nat table."
+    correct_option: b
+    explanation: "Correct. KUBE-SVC chains choose and KUBE-SEP chains translate."
+
+  - id: ats084-020-q03
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Compare the kube-proxy modes"
+    source_readings:
+      - sections/section-020/module-01/course-01-kube-proxy-modes.md
+    prompt: "Which statement about the lookup cost is correct?"
+    options:
+      - id: a
+        text: "It is constant in iptables mode and grows in nftables mode."
+        explanation: "The reverse is true."
+      - id: b
+        text: "It is the same in all modes because the kernel always checks rules in order."
+        explanation: "nftables maps and IPVS hash tables avoid the ordered check."
+      - id: c
+        text: "In iptables mode it grows with the number of Services, and in nftables and IPVS modes a hash or map lookup keeps it constant."
+        explanation: "Correct. Chains are checked in order and maps are not."
+      - id: d
+        text: "It depends only on the number of nodes."
+        explanation: "It depends on the number of Services in the rules."
+    correct_option: c
+    explanation: "Correct. Chains are checked in order and maps are not."
+
+  - id: ats084-020-q04
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Read the active mode"
+    source_readings:
+      - sections/section-020/module-01/course-02-reading-kube-proxy-state.md
+    prompt: "Where does the kube-proxy mode come from on a kubeadm-based cluster?"
+    options:
+      - id: a
+        text: "The label of the node."
+        explanation: "Labels do not set the mode."
+      - id: b
+        text: "The Service type."
+        explanation: "The Service type does not select the mode."
+      - id: c
+        text: "The CoreDNS Corefile."
+        explanation: "CoreDNS has no part in the mode."
+      - id: d
+        text: "The mode field of the KubeProxyConfiguration in the ConfigMap kube-proxy, and the Pods must restart to apply a change."
+        explanation: "Correct. The Pods read the file at start."
+    correct_option: d
+    explanation: "Correct. The Pods read the file at start."
+
+  - id: ats084-020-q05
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain connection tracking"
+    source_readings:
+      - sections/section-020/module-01/course-02-reading-kube-proxy-state.md
+    prompt: "An endpoint is removed from a Service. What happens to a TCP connection that is already open to that Pod?"
+    options:
+      - id: a
+        text: "It keeps using the Pod, because the connection tracking record stays until the connection ends or times out."
+        explanation: "Correct. A rule change affects only new connections."
+      - id: b
+        text: "The kernel resets it at once."
+        explanation: "Rules do not reset established connections."
+      - id: c
+        text: "It moves to another Pod without the client noticing."
+        explanation: "The record keeps the chosen Pod."
+      - id: d
+        text: "kube-proxy restarts it on the client node."
+        explanation: "kube-proxy does not manage connections."
+    correct_option: a
+    explanation: "Correct. A rule change affects only new connections."
+
+  - id: ats084-020-q06
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "State what a CNI plugin does"
+    source_readings:
+      - sections/section-020/module-02/course-01-cni-plugins-compared.md
+    prompt: "What does a CNI plugin do when the runtime calls it with ADD?"
+    options:
+      - id: a
+        text: "It schedules the Pod on a node."
+        explanation: "The scheduler does that."
+      - id: b
+        text: "It creates an interface in the Pod network namespace, assigns an address and connects the Pod to the network."
+        explanation: "Correct. DEL removes it again."
+      - id: c
+        text: "It creates the Service for the Pod."
+        explanation: "Services are API objects created by users."
+      - id: d
+        text: "It pulls the container image."
+        explanation: "The runtime pulls images."
+    correct_option: b
+    explanation: "Correct. DEL removes it again."
+
+  - id: ats084-020-q07
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Compare common plugins"
+    source_readings:
+      - sections/section-020/module-02/course-01-cni-plugins-compared.md
+    prompt: "Which requirement excludes Flannel as the only networking component?"
+    options:
+      - id: a
+        text: "Connecting Pods on different nodes."
+        explanation: "Flannel connects nodes with an overlay."
+      - id: b
+        text: "Giving every Pod its own address."
+        explanation: "Flannel gives each node a subnet and each Pod an address."
+      - id: c
+        text: "Enforcing NetworkPolicy, because Flannel does not enforce it."
+        explanation: "Correct. Another component must enforce policy."
+      - id: d
+        text: "Running on kind."
+        explanation: "The requirement is about policy, not about kind."
+    correct_option: c
+    explanation: "Correct. Another component must enforce policy."
+
+  - id: ats084-020-q08
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain socket-level load balancing"
+    source_readings:
+      - sections/section-020/module-02/course-02-replacing-kube-proxy-with-ebpf.md
+    prompt: "How does Cilium choose a backend for a connection from a Pod to a cluster IP?"
+    options:
+      - id: a
+        text: "A DNS answer returns the Pod address."
+        explanation: "The cluster IP is chosen by the client already."
+      - id: b
+        text: "The first packet goes to the API server, which chooses a backend."
+        explanation: "The API server does not handle Service traffic."
+      - id: c
+        text: "An iptables chain of kube-proxy chooses it."
+        explanation: "Replacement runs without kube-proxy chains."
+      - id: d
+        text: "A program at the connect() call replaces the destination with a backend address before the first packet."
+        explanation: "Correct. Packets then carry the Pod address from the start."
+    correct_option: d
+    explanation: "Correct. Packets then carry the Pod address from the start."
+
+  - id: ats084-020-q09
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Install without kube-proxy"
+    source_readings:
+      - sections/section-020/module-02/course-02-replacing-kube-proxy-with-ebpf.md
+    prompt: "Why does Cilium need k8sServiceHost and k8sServicePort when it replaces kube-proxy?"
+    options:
+      - id: a
+        text: "The Service address of the API server does not work before Cilium runs, so the agent needs a direct address."
+        explanation: "Correct. Without kube-proxy no component serves that Service yet."
+      - id: b
+        text: "They set the port of the node ports."
+        explanation: "Node ports are set on the Service."
+      - id: c
+        text: "They tell Cilium where CoreDNS runs."
+        explanation: "CoreDNS has its own Service."
+      - id: d
+        text: "They select the Helm chart version."
+        explanation: "The chart version is a different setting."
+    correct_option: a
+    explanation: "Correct. Without kube-proxy no component serves that Service yet."
+
+  - id: ats084-020-q10
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Verify the replacement"
+    source_readings:
+      - sections/section-020/module-02/course-02-replacing-kube-proxy-with-ebpf.md
+    prompt: "Which check shows that Cilium serves a Service on a cluster without kube-proxy?"
+    options:
+      - id: a
+        text: "iptables-save shows KUBE-SVC chains for the Service."
+        explanation: "On a cluster without kube-proxy these chains do not exist."
+      - id: b
+        text: "cilium-dbg service list shows the frontend of the Service with the backend Pod addresses."
+        explanation: "Correct. The agent keeps its own Service table."
+      - id: c
+        text: "kubectl get daemonset shows a kube-proxy DaemonSet."
+        explanation: "Replacement removes kube-proxy."
+      - id: d
+        text: "kubectl get nodes shows the Service address."
+        explanation: "Nodes do not list Services."
+    correct_option: b
+    explanation: "Correct. The agent keeps its own Service table."
+

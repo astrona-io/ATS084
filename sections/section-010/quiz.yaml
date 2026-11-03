@@ -1,0 +1,243 @@
+# Knowledge check. Listed in astrona.yaml as a `type: quiz` entry.
+schema_version: 1
+kind: question_bank
+id: ats084-010
+course_id: ATS084
+exam_code: CKNE
+status: draft
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-010
+  title: "Configuring L4 Services"
+questions:
+  - id: ats084-010-q01
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Explain why a ClusterIP is a virtual address"
+    source_readings:
+      - sections/section-010/module-01/course-01-service-types-and-the-virtual-ip.md
+    prompt: "A client Pod connects to the cluster IP of a Service. Which statement describes where the cluster IP lives?"
+    options:
+      - id: a
+        text: "It exists only as a match in packet-rewriting rules on each node, and no network interface owns it."
+        explanation: "Correct. The node rules replace the destination with a Pod address."
+      - id: b
+        text: "It is assigned to a network interface on the node that runs the first Pod of the Service."
+        explanation: "No interface owns a cluster IP."
+      - id: c
+        text: "It is the IP address of the kube-apiserver Pod, which forwards the traffic."
+        explanation: "The API server does not forward Service traffic."
+      - id: d
+        text: "It is assigned to a virtual interface on every Pod behind the Service."
+        explanation: "Pods keep their own addresses and do not receive the cluster IP."
+    correct_option: a
+    explanation: "Correct. The node rules replace the destination with a Pod address."
+
+  - id: ats084-010-q02
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Name the Service types"
+    source_readings:
+      - sections/section-010/module-01/course-01-service-types-and-the-virtual-ip.md
+    prompt: "Which Service type allocates no cluster IP and makes the cluster DNS return the addresses of the ready Pods?"
+    options:
+      - id: a
+        text: "An ExternalName Service."
+        explanation: "ExternalName returns a CNAME record, not Pod addresses."
+      - id: b
+        text: "A headless Service, created with clusterIP: None."
+        explanation: "Correct. DNS returns the Pod addresses and no proxy rules exist."
+      - id: c
+        text: "A NodePort Service."
+        explanation: "A NodePort Service also has a cluster IP."
+      - id: d
+        text: "A LoadBalancer Service."
+        explanation: "A LoadBalancer Service has a cluster IP and a node port."
+    correct_option: b
+    explanation: "Correct. DNS returns the Pod addresses and no proxy rules exist."
+
+  - id: ats084-010-q03
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Explain how a selector becomes EndpointSlices"
+    source_readings:
+      - sections/section-010/module-01/course-02-selectors-and-endpointslices.md
+    prompt: "A Service exists, but clients get no answer and `kubectl describe service` shows no endpoints. The Pods are running and ready. What is the most likely cause?"
+    options:
+      - id: a
+        text: "The cluster IP is out of range."
+        explanation: "The API server allocates the cluster IP from the valid range."
+      - id: b
+        text: "The Service type must be NodePort to have endpoints."
+        explanation: "Every type with a selector gets EndpointSlices."
+      - id: c
+        text: "The selector of the Service does not match the labels of the Pods."
+        explanation: "Correct. A selector that matches nothing is valid and produces an empty EndpointSlice."
+      - id: d
+        text: "The Pods must be in the kube-system namespace."
+        explanation: "A Service selects Pods in its own namespace."
+    correct_option: c
+    explanation: "Correct. A selector that matches nothing is valid and produces an empty EndpointSlice."
+
+  - id: ats084-010-q04
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Create a Service without a selector"
+    source_readings:
+      - sections/section-010/module-01/course-02-selectors-and-endpointslices.md
+    prompt: "You create a Service without a selector and an EndpointSlice with the backend address, but the Service has no endpoints. Which field of the EndpointSlice is most likely missing?"
+    options:
+      - id: a
+        text: "The field spec.selector."
+        explanation: "EndpointSlices have no selector."
+      - id: b
+        text: "The annotation endpoints.kubernetes.io/manual."
+        explanation: "No such annotation ties a slice to a Service."
+      - id: c
+        text: "The field spec.clusterIP set to None."
+        explanation: "That field is on the Service and does not link the slice."
+      - id: d
+        text: "The label kubernetes.io/service-name with the name of the Service."
+        explanation: "Correct. The label ties the slice to the Service."
+    correct_option: d
+    explanation: "Correct. The label ties the slice to the Service."
+
+  - id: ats084-010-q05
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Map port, targetPort and nodePort"
+    source_readings:
+      - sections/section-010/module-02/course-01-ports-and-protocols.md
+    prompt: "A Service has `port: 80` and no `targetPort`. The container listens on 9898. What happens to a connection to the Service?"
+    options:
+      - id: a
+        text: "The Service forwards to port 80 of the Pod, nothing listens there, and the connection fails."
+        explanation: "Correct. A missing targetPort equals port."
+      - id: b
+        text: "The Service finds port 9898 from the container definition and forwards there."
+        explanation: "Without a named port, Kubernetes does not read the listening port."
+      - id: c
+        text: "The API server rejects the Service."
+        explanation: "A Service without targetPort is valid."
+      - id: d
+        text: "The Service forwards to port 9898 because it is the only open port."
+        explanation: "Kubernetes does not scan ports."
+    correct_option: a
+    explanation: "Correct. A missing targetPort equals port."
+
+  - id: ats084-010-q06
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Write a multi-port Service"
+    source_readings:
+      - sections/section-010/module-02/course-01-ports-and-protocols.md
+    prompt: "A Service exposes two ports. What does the API server require?"
+    options:
+      - id: a
+        text: "Both ports must use the same protocol and number."
+        explanation: "Ports can differ in number and protocol."
+      - id: b
+        text: "Each port entry needs a unique name."
+        explanation: "Correct. Names are required when there is more than one port."
+      - id: c
+        text: "Each port must have a different nodePort."
+        explanation: "Only NodePort and LoadBalancer Services use nodePort."
+      - id: d
+        text: "Only one port may have a targetPort."
+        explanation: "Each port can have its own targetPort."
+    correct_option: b
+    explanation: "Correct. Names are required when there is more than one port."
+
+  - id: ats084-010-q07
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain externalTrafficPolicy"
+    source_readings:
+      - sections/section-010/module-02/course-02-traffic-policies-and-affinity.md
+    prompt: "A NodePort Service uses `externalTrafficPolicy: Local`. A node receives a connection and has no ready local endpoint. What happens?"
+    options:
+      - id: a
+        text: "The node sends the connection to a Pod on another node."
+        explanation: "That is the behaviour of Cluster."
+      - id: b
+        text: "The node starts a Pod for the Service."
+        explanation: "Nodes do not create Pods for Services."
+      - id: c
+        text: "The node drops the connection and does not send it to another node."
+        explanation: "Correct. Local never falls back to other nodes."
+      - id: d
+        text: "The node sends the connection to the control plane."
+        explanation: "The control plane does not receive Service traffic."
+    correct_option: c
+    explanation: "Correct. Local never falls back to other nodes."
+
+  - id: ats084-010-q08
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Configure session affinity"
+    source_readings:
+      - sections/section-010/module-02/course-02-traffic-policies-and-affinity.md
+    prompt: "What does `sessionAffinity: ClientIP` use to keep a client on one Pod?"
+    options:
+      - id: a
+        text: "A cookie that the Service sets in the HTTP response."
+        explanation: "A Service does not read HTTP."
+      - id: b
+        text: "The value of the Host header."
+        explanation: "A Service does not read HTTP headers."
+      - id: c
+        text: "The name of the client Pod."
+        explanation: "The choice uses the source IP address."
+      - id: d
+        text: "The source IP address of the connection, for a timeout that is 10800 seconds by default."
+        explanation: "Correct. It is a layer 4 feature and knows nothing about cookies."
+    correct_option: d
+    explanation: "Correct. It is a layer 4 feature and knows nothing about cookies."
+
+  - id: ats084-010-q09
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain trafficDistribution"
+    source_readings:
+      - sections/section-010/module-02/course-02-traffic-policies-and-affinity.md
+    prompt: "How does `trafficDistribution: PreferClose` differ from `internalTrafficPolicy: Local`?"
+    options:
+      - id: a
+        text: "PreferClose is a preference and uses other endpoints when no close endpoint exists. Local drops traffic when no local endpoint exists."
+        explanation: "Correct. One is a hint and the other is a restriction."
+      - id: b
+        text: "PreferClose drops traffic when no close endpoint exists."
+        explanation: "That is the behaviour of Local."
+      - id: c
+        text: "They are the same field with two names."
+        explanation: "They are two different fields."
+      - id: d
+        text: "PreferClose changes the cluster IP of the Service."
+        explanation: "No traffic field changes the cluster IP."
+    correct_option: a
+    explanation: "Correct. One is a hint and the other is a restriction."
+
+  - id: ats084-010-q10
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Name what a NodePort Service adds"
+    source_readings:
+      - sections/section-010/module-01/course-01-service-types-and-the-virtual-ip.md
+    prompt: "What is the default range of node ports?"
+    options:
+      - id: a
+        text: "1 to 1023."
+        explanation: "Those are well-known ports and are not the default node port range."
+      - id: b
+        text: "30000 to 32767."
+        explanation: "Correct. It is the default range of the kube-apiserver."
+      - id: c
+        text: "8000 to 8999."
+        explanation: "That is not a Kubernetes default."
+      - id: d
+        text: "49152 to 65535."
+        explanation: "That is the usual dynamic port range of the operating system."
+    correct_option: b
+    explanation: "Correct. It is the default range of the kube-apiserver."
+

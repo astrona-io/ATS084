@@ -1,0 +1,243 @@
+# Knowledge check. Listed in astrona.yaml as a `type: quiz` entry.
+schema_version: 1
+kind: question_bank
+id: ats084-050
+course_id: ATS084
+exam_code: CKNE
+status: draft
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-050
+  title: "Configuring Pod Endpoint Availability"
+questions:
+  - id: ats084-050-q01
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "State the job of each probe"
+    source_readings:
+      - sections/section-050/module-01/course-01-startup-liveness-and-readiness-probes.md
+    prompt: "What happens when a readiness probe fails?"
+    options:
+      - id: a
+        text: "The Pod is removed from the ready endpoints of its Services and the container is not restarted."
+        explanation: "Correct. The probe keeps running."
+      - id: b
+        text: "The container is restarted."
+        explanation: "That is the liveness probe."
+      - id: c
+        text: "The Pod is deleted."
+        explanation: "The Pod stays."
+      - id: d
+        text: "The Service is deleted."
+        explanation: "Services are not changed."
+    correct_option: a
+    explanation: "Correct. The probe keeps running."
+
+  - id: ats084-050-q02
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Use a startup probe"
+    source_readings:
+      - sections/section-050/module-01/course-01-startup-liveness-and-readiness-probes.md
+    prompt: "Why use a startup probe for a slow application?"
+    options:
+      - id: a
+        text: "It makes the container start faster."
+        explanation: "It does not change the start time."
+      - id: b
+        text: "It holds back liveness and readiness probes until the application has started."
+        explanation: "Correct. A strict liveness probe then does not kill it too early."
+      - id: c
+        text: "It replaces the readiness probe."
+        explanation: "Readiness continues after startup."
+      - id: d
+        text: "It removes the grace period."
+        explanation: "It does not affect shutdown."
+    correct_option: b
+    explanation: "Correct. A strict liveness probe then does not kill it too early."
+
+  - id: ats084-050-q03
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Compute probe timing"
+    source_readings:
+      - sections/section-050/module-01/course-01-startup-liveness-and-readiness-probes.md
+    prompt: "A liveness probe has periodSeconds 10 and failureThreshold 3. About how long after the application stops answering is the container restarted?"
+    options:
+      - id: a
+        text: "About 3 seconds."
+        explanation: "That ignores the period."
+      - id: b
+        text: "About 10 seconds."
+        explanation: "One period is not enough for three failures."
+      - id: c
+        text: "About 30 seconds."
+        explanation: "Correct. Period multiplied by the failure threshold."
+      - id: d
+        text: "Never, because liveness probes only log."
+        explanation: "They restart the container."
+    correct_option: c
+    explanation: "Correct. Period multiplied by the failure threshold."
+
+  - id: ats084-050-q04
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Choose what a liveness probe checks"
+    source_readings:
+      - sections/section-050/module-01/course-01-startup-liveness-and-readiness-probes.md
+    prompt: "What is the risk of a liveness probe that checks a shared database?"
+    options:
+      - id: a
+        text: "The probe never passes."
+        explanation: "It passes while the database works."
+      - id: b
+        text: "The Service loses its cluster IP."
+        explanation: "The cluster IP stays."
+      - id: c
+        text: "The kubelet stops running probes."
+        explanation: "Probes keep running."
+      - id: d
+        text: "A database outage fails the probe on every Pod and restarts them all without fixing the database."
+        explanation: "Correct. Keep liveness limited to the process."
+    correct_option: d
+    explanation: "Correct. Keep liveness limited to the process."
+
+  - id: ats084-050-q05
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Read endpoint conditions"
+    source_readings:
+      - sections/section-050/module-01/course-02-readiness-and-the-endpoint-list.md
+    prompt: "Which conditions does the endpoint of a terminating Pod that still passes its probe have?"
+    options:
+      - id: a
+        text: "ready false, serving true and terminating true."
+        explanation: "Correct. Normal traffic ignores it and draining consumers may use it."
+      - id: b
+        text: "ready true and terminating false."
+        explanation: "That is a normal running Pod."
+      - id: c
+        text: "ready false, serving false and terminating false."
+        explanation: "That is an unready Pod that is not terminating."
+      - id: d
+        text: "ready true and terminating true."
+        explanation: "A terminating Pod is not ready."
+    correct_option: a
+    explanation: "Correct. Normal traffic ignores it and draining consumers may use it."
+
+  - id: ats084-050-q06
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Know what a missing probe does"
+    source_readings:
+      - sections/section-050/module-01/course-02-readiness-and-the-endpoint-list.md
+    prompt: "What happens to a Deployment without a readiness probe during a rollout?"
+    options:
+      - id: a
+        text: "The rollout never starts."
+        explanation: "The rollout works."
+      - id: b
+        text: "New Pods receive traffic as soon as the container starts, before the application can serve."
+        explanation: "Correct. Users may see errors."
+      - id: c
+        text: "The Service waits for the application automatically."
+        explanation: "No check exists without a probe."
+      - id: d
+        text: "The old Pods stay until the new ones are checked by the API server."
+        explanation: "The API server does not check applications."
+    correct_option: b
+    explanation: "Correct. Users may see errors."
+
+  - id: ats084-050-q07
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain the shutdown race"
+    source_readings:
+      - sections/section-050/module-02/course-01-the-pod-shutdown-sequence.md
+    prompt: "Why can requests fail when a Pod is deleted without a preStop delay?"
+    options:
+      - id: a
+        text: "The kubelet waits for the endpoint update before it sends SIGTERM."
+        explanation: "They run in parallel."
+      - id: b
+        text: "SIGTERM is not sent to the container."
+        explanation: "It is sent after the preStop hook."
+      - id: c
+        text: "The endpoint removal and SIGTERM start together, so some nodes still send new connections to a Pod that is stopping."
+        explanation: "Correct. A short delay lets the update spread."
+      - id: d
+        text: "The Service cluster IP changes."
+        explanation: "It stays the same."
+    correct_option: c
+    explanation: "Correct. A short delay lets the update spread."
+
+  - id: ats084-050-q08
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Size the grace period"
+    source_readings:
+      - sections/section-050/module-02/course-01-the-pod-shutdown-sequence.md
+    prompt: "What must the grace period cover?"
+    options:
+      - id: a
+        text: "Only the preStop time."
+        explanation: "The application also needs time."
+      - id: b
+        text: "Only the image pull time."
+        explanation: "Pulls happen at start."
+      - id: c
+        text: "The time of the whole rollout."
+        explanation: "It applies to one Pod."
+      - id: d
+        text: "The preStop time and the time that the application needs to finish its requests."
+        explanation: "Correct. The hook counts against the period."
+    correct_option: d
+    explanation: "Correct. The hook counts against the period."
+
+  - id: ats084-050-q09
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Use a disruption budget"
+    source_readings:
+      - sections/section-050/module-02/course-02-rollouts-disruption-budgets-and-drains.md
+    prompt: "Which events does a PodDisruptionBudget limit?"
+    options:
+      - id: a
+        text: "Voluntary evictions such as a node drain, enforced by the Eviction API."
+        explanation: "Correct. It does not limit rollouts or crashes."
+      - id: b
+        text: "A node crash."
+        explanation: "Crashes are involuntary."
+      - id: c
+        text: "The rolling update of a Deployment."
+        explanation: "The Deployment controller deletes Pods itself."
+      - id: d
+        text: "Pod restarts caused by a liveness probe."
+        explanation: "The kubelet restarts containers."
+    correct_option: a
+    explanation: "Correct. It does not limit rollouts or crashes."
+
+  - id: ats084-050-q10
+    type: single_choice
+    difficulty: advanced
+    learning_objective: "Find a blocking budget"
+    source_readings:
+      - sections/section-050/module-02/course-02-rollouts-disruption-budgets-and-drains.md
+    prompt: "A Deployment has 3 replicas and a PodDisruptionBudget with minAvailable 3. What happens during a node drain?"
+    options:
+      - id: a
+        text: "One Pod is evicted at a time."
+        explanation: "That needs a lower minimum."
+      - id: b
+        text: "No Pod can be evicted, so the drain waits."
+        explanation: "Correct. disruptionsAllowed is 0."
+      - id: c
+        text: "The budget is ignored by drains."
+        explanation: "Drains use the Eviction API."
+      - id: d
+        text: "The Deployment scales up to 4 replicas."
+        explanation: "Budgets do not change replicas."
+    correct_option: b
+    explanation: "Correct. disruptionsAllowed is 0."
+

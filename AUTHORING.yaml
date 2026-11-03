@@ -1,0 +1,48 @@
+version: 1
+approval: Maintainer lifted the reading-only limit on 2026-11-03; labs, playgrounds, capstones and quizzes are in scope.
+course:
+  id: ATS084
+  certification:
+    name: Certified Kubernetes Network Engineer
+    code: CKNE
+    provider: CNCF / Linux Foundation
+    domain: Service Networking and DNS
+    weight: 25
+defaults:
+  playground: true
+  module_lab: true
+  capstone: true
+  section_quiz: true
+  final_quiz: true
+assessment_format: YAML question banks v1, one quiz.yaml per section plus sections/final-domain-quiz.yaml
+sections:
+- id: section-010
+  title: Configuring L4 Services
+  modules:
+  - {id: module-01, title: "Service Types, Selectors And EndpointSlices"}
+  - {id: module-02, title: "Ports, Traffic Policies And Session Affinity"}
+- id: section-020
+  title: Understanding kube-proxy and CNI Alternatives
+  modules:
+  - {id: module-01, title: "How kube-proxy Implements Services"}
+  - {id: module-02, title: "CNI Plugins And kube-proxy Replacement"}
+- id: section-030
+  title: Customizing coreDNS for Services
+  modules:
+  - {id: module-01, title: "Cluster DNS Records And Resolution"}
+  - {id: module-02, title: "Customizing The Corefile And Pod DNS"}
+- id: section-040
+  title: Troubleshooting Service Network Traffic
+  modules:
+  - {id: module-01, title: "A Method For Service Faults"}
+  - {id: module-02, title: "Packet And Node-Level Tools"}
+- id: section-050
+  title: Configuring Pod Endpoint Availability
+  modules:
+  - {id: module-01, title: "Probes And Endpoint Readiness"}
+  - {id: module-02, title: "Graceful Termination And Disruption"}
+- id: section-060
+  title: Managing Traffic with the Gateway API (Gateway, HTTPRoutes)
+  modules:
+  - {id: module-01, title: "The Gateway API Resource Model"}
+  - {id: module-02, title: "Routing With HTTPRoute"}

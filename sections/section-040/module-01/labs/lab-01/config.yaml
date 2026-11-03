@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Find And Fix Three Service Faults (LAB). UNTESTED: static checks only. Graded against the live cluster.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-084-lab-040-01-01
+  docs:
+    prerequisites: prerequisites.md
+    question: question.md
+    solution: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 1
+    networking:
+      podSubnet: 10.244.0.0/16
+bootstrap:
+  init:
+  - name: seed-environment
+    description: "Three Services fail for three different reasons. No fault report exists."
+    type: file
+    source: bootstrap/setup.sh
+testing:
+  init:
+  - name: apply-reference-solution
+    description: Apply the reference solution
+    type: file
+    source: solution/apply.sh
+validation:
+  scripts:
+  - name: orders-fixed
+    description: "The Service orders has a ready endpoint and returns 200"
+    type: file
+    source: validation/validate-orders-fixed.sh
+    hint: "Fix the selector so it matches the app=orders label."
+  - name: billing-fixed
+    description: "The Service billing has a ready endpoint and returns 200"
+    type: file
+    source: validation/validate-billing-fixed.sh
+    hint: "Set the target port to the port that the container listens on."
+  - name: catalog-fixed
+    description: "The Service catalog has a ready endpoint and returns 200"
+    type: file
+    source: validation/validate-catalog-fixed.sh
+    hint: "Fix the readiness probe path of the Deployment."
+  - name: fault-report
+    description: "The report names the original cause of each Service"
+    type: file
+    source: validation/validate-fault-report.sh
+    hint: "Use selector, target-port and readiness."
+teardown:
+  keepCluster: false

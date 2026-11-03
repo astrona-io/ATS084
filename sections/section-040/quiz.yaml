@@ -1,0 +1,243 @@
+# Knowledge check. Listed in astrona.yaml as a `type: quiz` entry.
+schema_version: 1
+kind: question_bank
+id: ats084-040
+course_id: ATS084
+exam_code: CKNE
+status: draft
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: section
+  id: section-040
+  title: "Troubleshooting Service Network Traffic"
+questions:
+  - id: ats084-040-q01
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Read the client symptom"
+    source_readings:
+      - sections/section-040/module-01/course-01-the-order-of-checks.md
+    prompt: "A client reports Connection refused when it calls a Service. What does that tell you?"
+    options:
+      - id: a
+        text: "A host answered and nothing listens on the port, so check the target port and the listener."
+        explanation: "Correct. A refusal is a fast answer."
+      - id: b
+        text: "The packet was dropped on the way."
+        explanation: "A drop causes a timeout."
+      - id: c
+        text: "The name does not resolve."
+        explanation: "That gives a resolution error."
+      - id: d
+        text: "The application returned a 503."
+        explanation: "That is an HTTP status after a connection."
+    correct_option: a
+    explanation: "Correct. A refusal is a fast answer."
+
+  - id: ats084-040-q02
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Use endpoints as evidence"
+    source_readings:
+      - sections/section-040/module-01/course-01-the-order-of-checks.md
+    prompt: "A Service has an empty EndpointSlice. Which two causes should you check first?"
+    options:
+      - id: a
+        text: "The cluster domain and the CoreDNS Corefile."
+        explanation: "Those affect names, not endpoints."
+      - id: b
+        text: "A selector that matches no Pod, and Pods that are not ready."
+        explanation: "Correct. Both leave the slice without ready addresses."
+      - id: c
+        text: "The kube-proxy mode and the CNI plugin."
+        explanation: "Those affect packets, not the slice."
+      - id: d
+        text: "The node taints and the Pod priority."
+        explanation: "Those affect scheduling."
+    correct_option: b
+    explanation: "Correct. Both leave the slice without ready addresses."
+
+  - id: ats084-040-q03
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Split the problem"
+    source_readings:
+      - sections/section-040/module-01/course-01-the-order-of-checks.md
+    prompt: "A call to the address of a Pod works, and a call to the Service fails. What does it show?"
+    options:
+      - id: a
+        text: "The application is down."
+        explanation: "The direct call worked."
+      - id: b
+        text: "The client has no route to any Pod."
+        explanation: "The direct call used a route."
+      - id: c
+        text: "The application works and the Service definition or the rules are wrong."
+        explanation: "Correct. The test splits the problem in half."
+      - id: d
+        text: "CoreDNS is broken."
+        explanation: "The call to the address used no DNS."
+    correct_option: c
+    explanation: "Correct. The test splits the problem in half."
+
+  - id: ats084-040-q04
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Recognize the selector fault"
+    source_readings:
+      - sections/section-040/module-01/course-02-common-service-faults.md
+    prompt: "Which labels does the selector of a Service match?"
+    options:
+      - id: a
+        text: "The labels of the Deployment."
+        explanation: "The Deployment labels are not used."
+      - id: b
+        text: "The labels of the namespace."
+        explanation: "Namespaces are not matched."
+      - id: c
+        text: "The labels of the node."
+        explanation: "Nodes are not matched."
+      - id: d
+        text: "The labels of the Pods, which come from the Pod template."
+        explanation: "Correct. The labels of the Deployment do not count."
+    correct_option: d
+    explanation: "Correct. The labels of the Deployment do not count."
+
+  - id: ats084-040-q05
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Recognize the port fault"
+    source_readings:
+      - sections/section-040/module-01/course-02-common-service-faults.md
+    prompt: "A Service lists port 80 and no targetPort, and the container listens on 9898. What happens?"
+    options:
+      - id: a
+        text: "Traffic goes to port 80 of the Pod, where nothing listens, so connections fail."
+        explanation: "Correct. targetPort defaults to port."
+      - id: b
+        text: "Kubernetes finds the listening port itself."
+        explanation: "It does not inspect the container."
+      - id: c
+        text: "Traffic goes to port 9898 because it is the only port."
+        explanation: "The default is the value of port."
+      - id: d
+        text: "The Service is rejected by the API server."
+        explanation: "The object is valid."
+    correct_option: a
+    explanation: "Correct. targetPort defaults to port."
+
+  - id: ats084-040-q06
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Recognize the readiness fault"
+    source_readings:
+      - sections/section-040/module-01/course-02-common-service-faults.md
+    prompt: "A Pod is Running and its Service has no ready endpoints. Where do you look next?"
+    options:
+      - id: a
+        text: "At the CoreDNS logs."
+        explanation: "DNS is not involved in the endpoints."
+      - id: b
+        text: "At the readiness probe and the Events of the Pod."
+        explanation: "Correct. A failing probe removes the Pod from the endpoints."
+      - id: c
+        text: "At the node routes."
+        explanation: "Routes do not affect readiness."
+      - id: d
+        text: "At the Service type."
+        explanation: "The type does not decide readiness."
+    correct_option: b
+    explanation: "Correct. A failing probe removes the Pod from the endpoints."
+
+  - id: ats084-040-q07
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Use an ephemeral container"
+    source_readings:
+      - sections/section-040/module-02/course-01-debug-containers-and-node-access.md
+    prompt: "What is true about an ephemeral container?"
+    options:
+      - id: a
+        text: "It restarts like a normal container."
+        explanation: "It is not restarted."
+      - id: b
+        text: "It replaces the application container."
+        explanation: "It is added next to it."
+      - id: c
+        text: "It shares the network namespace of the Pod and cannot be removed from it."
+        explanation: "Correct. It lives as long as the Pod."
+      - id: d
+        text: "It has its own network namespace."
+        explanation: "It shares the Pod namespace."
+    correct_option: c
+    explanation: "Correct. It lives as long as the Pod."
+
+  - id: ats084-040-q08
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Debug a node"
+    source_readings:
+      - sections/section-040/module-02/course-01-debug-containers-and-node-access.md
+    prompt: "What does kubectl debug node/NAME create?"
+    options:
+      - id: a
+        text: "A new node in the cluster."
+        explanation: "No node is created."
+      - id: b
+        text: "A copy of the kubelet."
+        explanation: "The kubelet is not copied."
+      - id: c
+        text: "A VPN to the node."
+        explanation: "No tunnel is created."
+      - id: d
+        text: "A Pod on that node with host namespaces, and the node file system at /host."
+        explanation: "Correct. It is privileged access."
+    correct_option: d
+    explanation: "Correct. It is privileged access."
+
+  - id: ats084-040-q09
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Read a listener"
+    source_readings:
+      - sections/section-040/module-02/course-02-reading-connections-routes-and-rules.md
+    prompt: "netstat shows a listener on 127.0.0.1:9898. What follows?"
+    options:
+      - id: a
+        text: "Other Pods are refused, and only calls from inside the Pod succeed."
+        explanation: "Correct. The application must bind to a wider address."
+      - id: b
+        text: "Every Pod can connect."
+        explanation: "Loopback is local to the Pod."
+      - id: c
+        text: "Only calls from the same node succeed."
+        explanation: "Loopback is not node-wide."
+      - id: d
+        text: "The Service port is wrong."
+        explanation: "The listener is the cause."
+    correct_option: a
+    explanation: "Correct. The application must bind to a wider address."
+
+  - id: ats084-040-q10
+    type: single_choice
+    difficulty: advanced
+    learning_objective: "Find where a packet is lost"
+    source_readings:
+      - sections/section-040/module-02/course-02-reading-connections-routes-and-rules.md
+    prompt: "A SYN leaves the client Pod and never appears on the node of the destination. What does it show?"
+    options:
+      - id: a
+        text: "The Service rules changed the address too early."
+        explanation: "The packet did not reach the node."
+      - id: b
+        text: "The packet was dropped between the two points, so check the path and the rules there."
+        explanation: "Correct. Captures at both ends locate the loss."
+      - id: c
+        text: "The application refused the connection."
+        explanation: "A refusal needs a packet at the host."
+      - id: d
+        text: "CoreDNS returned a wrong address."
+        explanation: "The packet was already sent."
+    correct_option: b
+    explanation: "Correct. Captures at both ends locate the loss."
+

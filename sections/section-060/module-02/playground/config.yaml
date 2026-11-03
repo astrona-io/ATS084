@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Routing With HTTPRoute (PLAYGROUND). UNTESTED: static checks only. Ungraded sandbox: no task, no submit.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-084-playground-060-02
+  docs:
+    guide: docs/overview.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 1
+    networking:
+      podSubnet: 10.244.0.0/16
+bootstrap:
+  init:
+  - name: seed-environment
+    description: "Two-node kind cluster with the default network plugin and Envoy Gateway 1.9.3, the GatewayClass `eg`, the Gateway `edge`, the HTTPRoute `web`, two backends `web-blue` and `web-green`, and the `shuttle` client Pod."
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false

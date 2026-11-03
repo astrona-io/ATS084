@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Services Capstone (LAB). UNTESTED: static checks only. Graded against the live cluster.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-084-lab-010-cap
+  docs:
+    prerequisites: prerequisites.md
+    question: question.md
+    solution: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 1
+    networking:
+      podSubnet: 10.244.0.0/16
+bootstrap:
+  init:
+  - name: seed-environment
+    description: "The Service `probe` has a wrong selector and a wrong target port. A Pod `legacy-backend` runs in `outpost` and has no Service. No report exists."
+    type: file
+    source: bootstrap/setup.sh
+testing:
+  init:
+  - name: apply-reference-solution
+    description: Apply the reference solution
+    type: file
+    source: solution/apply.sh
+validation:
+  scripts:
+  - name: probe-repaired
+    description: "The Service probe forwards port 80 to both Pods"
+    type: file
+    source: validation/validate-probe-repaired.sh
+    hint: "Fix the selector and use targetPort http."
+  - name: legacy-slice-works
+    description: "The Service legacy reaches the legacy backend through a manual EndpointSlice"
+    type: file
+    source: validation/validate-legacy-slice-works.sh
+    hint: "Create an EndpointSlice labelled kubernetes.io/service-name=legacy with the Pod IP of legacy-backend."
+  - name: probe-node-settings
+    description: "The Service probe-node is a NodePort Service with Local policy on 30080"
+    type: file
+    source: validation/validate-probe-node-settings.sh
+    hint: "Set nodePort 30080, targetPort http and externalTrafficPolicy Local."
+  - name: report-cluster-ip
+    description: "The report holds the live cluster IP of probe"
+    type: file
+    source: validation/validate-report-cluster-ip.sh
+    hint: "Read spec.clusterIP of the Service probe."
+  - name: report-endpoint-count
+    description: "The report holds the live number of ready probe endpoints"
+    type: file
+    source: validation/validate-report-endpoint-count.sh
+    hint: "Count the ready addresses in the EndpointSlices of probe."
+teardown:
+  keepCluster: false

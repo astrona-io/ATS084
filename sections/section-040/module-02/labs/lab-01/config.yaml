@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Collect Evidence With A Debug Container (LAB). UNTESTED: static checks only. Graded against the live cluster.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-084-lab-040-02-01
+  docs:
+    prerequisites: prerequisites.md
+    question: question.md
+    solution: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 1
+    networking:
+      podSubnet: 10.244.0.0/16
+bootstrap:
+  init:
+  - name: seed-environment
+    description: "A single probe Pod serves the Service probe. No debug container and no evidence exist."
+    type: file
+    source: bootstrap/setup.sh
+testing:
+  init:
+  - name: apply-reference-solution
+    description: Apply the reference solution
+    type: file
+    source: solution/apply.sh
+validation:
+  scripts:
+  - name: inspector-running
+    description: "The probe Pod has a running ephemeral container named inspector with busybox:1.36.1"
+    type: file
+    source: validation/validate-inspector-running.sh
+    hint: "Run kubectl debug with the name inspector and the pinned image."
+  - name: evidence-pod
+    description: "The evidence holds the live Pod name, address and node"
+    type: file
+    source: validation/validate-evidence-pod.sh
+    hint: "Read the Pod name, address and node name."
+  - name: evidence-port
+    description: "The evidence holds the port that the application listens on"
+    type: file
+    source: validation/validate-evidence-port.sh
+    hint: "Read the listening port with netstat in the inspector container."
+teardown:
+  keepCluster: false

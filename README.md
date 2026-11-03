@@ -6,8 +6,9 @@ the [ATP017 training path](https://github.com/astrona-io/ATP017).
 
 **Status:** Under development; curriculum is provisional.
 
-The initial commit reserves the curriculum structure. Lessons, playgrounds,
-labs and assessments are planned and are not ready for learner use.
+The course has reading modules, a playground and a graded lab for every module,
+a capstone lab and a quiz for every section, and a final domain quiz. The labs and
+playgrounds are UNTESTED: they passed static checks only and have not been run.
 
 See [CURRICULUM.md](CURRICULUM.md) for the objective map and authoring checklist,
 [astrona.yaml](astrona.yaml) for the course manifest, and

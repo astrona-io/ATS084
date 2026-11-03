@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Publish A Service Through A Gateway (LAB). UNTESTED: static checks only. Graded against the live cluster.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-084-lab-060-01-01
+  docs:
+    prerequisites: prerequisites.md
+    question: question.md
+    solution: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 1
+    networking:
+      podSubnet: 10.244.0.0/16
+bootstrap:
+  init:
+  - name: seed-environment
+    description: "The class eg and the Service web exist. No Gateway and no route exist."
+    type: file
+    source: bootstrap/setup.sh
+testing:
+  init:
+  - name: apply-reference-solution
+    description: Apply the reference solution
+    type: file
+    source: solution/apply.sh
+validation:
+  scripts:
+  - name: gateway-created
+    description: "The Gateway edge uses the class eg and an HTTP listener on port 80"
+    type: file
+    source: validation/validate-gateway-created.sh
+    hint: "Create the Gateway with one listener on port 80."
+  - name: gateway-accepted
+    description: "The controller accepts the Gateway edge"
+    type: file
+    source: validation/validate-gateway-accepted.sh
+    hint: "Check the class name and the controller."
+  - name: route-created
+    description: "The HTTPRoute web names the Gateway, the host and the Service web"
+    type: file
+    source: validation/validate-route-created.sh
+    hint: "Set parentRefs, hostnames and backendRefs."
+  - name: route-accepted
+    description: "The route is attached with resolved references"
+    type: file
+    source: validation/validate-route-accepted.sh
+    hint: "Read status.parents of the route."
+  - name: traffic
+    description: "A request for web.lab.test returns 200"
+    type: file
+    source: validation/validate-traffic.sh
+    hint: "Test through the proxy Service with the Host header."
+  - name: report
+    description: "The report holds the live controller name and Accepted status"
+    type: file
+    source: validation/validate-report.sh
+    hint: "Read the class and the route status."
+teardown:
+  keepCluster: false

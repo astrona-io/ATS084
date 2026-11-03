@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Add Probes To A Deployment (LAB). UNTESTED: static checks only. Graded against the live cluster.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-084-lab-050-01-01
+  docs:
+    prerequisites: prerequisites.md
+    question: question.md
+    solution: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 1
+    networking:
+      podSubnet: 10.244.0.0/16
+bootstrap:
+  init:
+  - name: seed-environment
+    description: "The Deployment web has no probes. The Service web works but sends traffic to Pods without any readiness check."
+    type: file
+    source: bootstrap/setup.sh
+testing:
+  init:
+  - name: apply-reference-solution
+    description: Apply the reference solution
+    type: file
+    source: solution/apply.sh
+validation:
+  scripts:
+  - name: startup-probe
+    description: "The startup probe is HTTP /healthz with period 2 and threshold 30"
+    type: file
+    source: validation/validate-startup-probe.sh
+    hint: "Set startupProbe with periodSeconds 2 and failureThreshold 30."
+  - name: liveness-probe
+    description: "The liveness probe is HTTP /healthz with delay 10 and period 10"
+    type: file
+    source: validation/validate-liveness-probe.sh
+    hint: "Set livenessProbe with initialDelaySeconds 10 and periodSeconds 10."
+  - name: readiness-probe
+    description: "The readiness probe is HTTP /readyz with period 5 and threshold 2"
+    type: file
+    source: validation/validate-readiness-probe.sh
+    hint: "Set readinessProbe with periodSeconds 5 and failureThreshold 2."
+  - name: rolled-out
+    description: "Two updated Pods are ready and the Service returns 200"
+    type: file
+    source: validation/validate-rolled-out.sh
+    hint: "Wait for the rollout and test the Service."
+  - name: report
+    description: "The report holds the live endpoint count and readiness path"
+    type: file
+    source: validation/validate-report.sh
+    hint: "Count the ready endpoints and read the readiness path."
+teardown:
+  keepCluster: false

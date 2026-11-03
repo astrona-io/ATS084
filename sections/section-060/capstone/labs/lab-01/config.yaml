@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Gateway API Capstone (LAB). UNTESTED: static checks only. Graded against the live cluster.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-084-lab-060-cap
+  docs:
+    prerequisites: prerequisites.md
+    question: question.md
+    solution: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 1
+    networking:
+      podSubnet: 10.244.0.0/16
+bootstrap:
+  init:
+  - name: seed-environment
+    description: "The route catalog in outpost does not attach: the Gateway allows only its own namespace, there is no ReferenceGrant and the backend port is wrong."
+    type: file
+    source: bootstrap/setup.sh
+testing:
+  init:
+  - name: apply-reference-solution
+    description: Apply the reference solution
+    type: file
+    source: solution/apply.sh
+validation:
+  scripts:
+  - name: listener-allows-routes
+    description: "The listener http allows routes from all namespaces"
+    type: file
+    source: validation/validate-listener-allows-routes.sh
+    hint: "Set allowedRoutes.namespaces.from to All."
+  - name: grant-created
+    description: "The ReferenceGrant allow-outpost lets HTTPRoutes of outpost use Services"
+    type: file
+    source: validation/validate-grant-created.sh
+    hint: "Create the grant in starfleet."
+  - name: weights
+    description: "The backends use port 9898 with the weights 90 and 10"
+    type: file
+    source: validation/validate-weights.sh
+    hint: "Fix the port and set both weights."
+  - name: legacy-redirect
+    description: "A request for /legacy returns 301"
+    type: file
+    source: validation/validate-legacy-redirect.sh
+    hint: "Add a RequestRedirect rule for the prefix /legacy."
+  - name: route-attached
+    description: "The route is accepted and its references are resolved"
+    type: file
+    source: validation/validate-route-attached.sh
+    hint: "Read status.parents of the route."
+  - name: traffic
+    description: "A request for catalog.lab.test returns 200"
+    type: file
+    source: validation/validate-traffic.sh
+    hint: "Test through the proxy Service with the Host header."
+  - name: report
+    description: "The report holds the live Accepted and ResolvedRefs status"
+    type: file
+    source: validation/validate-report.sh
+    hint: "Read both conditions of the route."
+teardown:
+  keepCluster: false

@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# kube-proxy And Cilium Capstone (LAB). UNTESTED: static checks only. Graded against the live cluster.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-084-lab-020-cap
+  docs:
+    prerequisites: prerequisites.md
+    question: question.md
+    solution: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 1
+    networking:
+      disableDefaultCNI: true
+      kubeProxyMode: none
+      podSubnet: 10.244.0.0/16
+bootstrap:
+  init:
+  - name: seed-environment
+    description: "Cilium replaces kube-proxy. The Service `probe` has a wrong selector and no target port. No NodePort Service and no report exist."
+    type: file
+    source: bootstrap/setup.sh
+testing:
+  init:
+  - name: apply-reference-solution
+    description: Apply the reference solution
+    type: file
+    source: solution/apply.sh
+validation:
+  scripts:
+  - name: probe-repaired
+    description: "The Service probe forwards port 80 to both Pods"
+    type: file
+    source: validation/validate-probe-repaired.sh
+    hint: "Fix the selector and use targetPort http."
+  - name: probe-node-settings
+    description: "The Service probe-node is a NodePort Service on 30082 with Local policy"
+    type: file
+    source: validation/validate-probe-node-settings.sh
+    hint: "Set nodePort 30082, targetPort http and externalTrafficPolicy Local."
+  - name: report-proxy-and-agents
+    description: "The report holds the live kube-proxy Pod count and ready agent count"
+    type: file
+    source: validation/validate-report-proxy-and-agents.sh
+    hint: "Count Pods with k8s-app=kube-proxy and read numberReady of the cilium DaemonSet."
+  - name: report-probe
+    description: "The report holds the live cluster IP and endpoint count of probe"
+    type: file
+    source: validation/validate-report-probe.sh
+    hint: "Read the cluster IP and count the ready endpoints."
+teardown:
+  keepCluster: false

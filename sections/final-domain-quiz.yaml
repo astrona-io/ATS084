@@ -1,0 +1,427 @@
+# Knowledge check. Listed in astrona.yaml as a `type: quiz` entry.
+schema_version: 1
+kind: question_bank
+id: ats084-final
+course_id: ATS084
+exam_code: CKNE
+status: draft
+provenance: Original practice material written for this course; not official exam questions.
+scope:
+  type: domain
+  id: service-networking-and-dns
+  title: "Service Networking and DNS"
+questions:
+  - id: ats084-final-q01
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Name the Service types"
+    source_readings:
+      - sections/section-010/module-01/course-01-service-types-and-the-virtual-ip.md
+    prompt: "Which Service type allocates no cluster IP and makes the cluster DNS return the addresses of the ready Pods?"
+    options:
+      - id: a
+        text: "An ExternalName Service."
+        explanation: "ExternalName returns a CNAME record, not Pod addresses."
+      - id: b
+        text: "A headless Service, created with clusterIP: None."
+        explanation: "Correct. DNS returns the Pod addresses and no proxy rules exist."
+      - id: c
+        text: "A NodePort Service."
+        explanation: "A NodePort Service also has a cluster IP."
+      - id: d
+        text: "A LoadBalancer Service."
+        explanation: "A LoadBalancer Service has a cluster IP and a node port."
+    correct_option: b
+    explanation: "Correct. DNS returns the Pod addresses and no proxy rules exist."
+
+  - id: ats084-final-q02
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Write a multi-port Service"
+    source_readings:
+      - sections/section-010/module-02/course-01-ports-and-protocols.md
+    prompt: "A Service exposes two ports. What does the API server require?"
+    options:
+      - id: a
+        text: "Each port entry needs a unique name."
+        explanation: "Correct. Names are required when there is more than one port."
+      - id: b
+        text: "Both ports must use the same protocol and number."
+        explanation: "Ports can differ in number and protocol."
+      - id: c
+        text: "Each port must have a different nodePort."
+        explanation: "Only NodePort and LoadBalancer Services use nodePort."
+      - id: d
+        text: "Only one port may have a targetPort."
+        explanation: "Each port can have its own targetPort."
+    correct_option: a
+    explanation: "Correct. Names are required when there is more than one port."
+
+  - id: ats084-final-q03
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Name what a NodePort Service adds"
+    source_readings:
+      - sections/section-010/module-01/course-01-service-types-and-the-virtual-ip.md
+    prompt: "What is the default range of node ports?"
+    options:
+      - id: a
+        text: "1 to 1023."
+        explanation: "Those are well-known ports and are not the default node port range."
+      - id: b
+        text: "8000 to 8999."
+        explanation: "That is not a Kubernetes default."
+      - id: c
+        text: "49152 to 65535."
+        explanation: "That is the usual dynamic port range of the operating system."
+      - id: d
+        text: "30000 to 32767."
+        explanation: "Correct. It is the default range of the kube-apiserver."
+    correct_option: d
+    explanation: "Correct. It is the default range of the kube-apiserver."
+
+  - id: ats084-final-q04
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Describe the iptables chain structure"
+    source_readings:
+      - sections/section-020/module-01/course-01-kube-proxy-modes.md
+    prompt: "In iptables mode, which chain type performs the DNAT to one Pod address?"
+    options:
+      - id: a
+        text: "The KUBE-SERVICES chain."
+        explanation: "It is the entry point that matches the cluster IP and jumps on."
+      - id: b
+        text: "The KUBE-NODEPORTS chain."
+        explanation: "It handles node ports."
+      - id: c
+        text: "A chain named KUBE-SEP- followed by a hash, one for each endpoint."
+        explanation: "Correct. KUBE-SVC chains choose and KUBE-SEP chains translate."
+      - id: d
+        text: "The FORWARD chain of the filter table."
+        explanation: "kube-proxy performs the DNAT in the nat table."
+    correct_option: c
+    explanation: "Correct. KUBE-SVC chains choose and KUBE-SEP chains translate."
+
+  - id: ats084-final-q05
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "State what a CNI plugin does"
+    source_readings:
+      - sections/section-020/module-02/course-01-cni-plugins-compared.md
+    prompt: "What does a CNI plugin do when the runtime calls it with ADD?"
+    options:
+      - id: a
+        text: "It schedules the Pod on a node."
+        explanation: "The scheduler does that."
+      - id: b
+        text: "It creates an interface in the Pod network namespace, assigns an address and connects the Pod to the network."
+        explanation: "Correct. DEL removes it again."
+      - id: c
+        text: "It creates the Service for the Pod."
+        explanation: "Services are API objects created by users."
+      - id: d
+        text: "It pulls the container image."
+        explanation: "The runtime pulls images."
+    correct_option: b
+    explanation: "Correct. DEL removes it again."
+
+  - id: ats084-final-q06
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Verify the replacement"
+    source_readings:
+      - sections/section-020/module-02/course-02-replacing-kube-proxy-with-ebpf.md
+    prompt: "Which check shows that Cilium serves a Service on a cluster without kube-proxy?"
+    options:
+      - id: a
+        text: "cilium-dbg service list shows the frontend of the Service with the backend Pod addresses."
+        explanation: "Correct. The agent keeps its own Service table."
+      - id: b
+        text: "iptables-save shows KUBE-SVC chains for the Service."
+        explanation: "On a cluster without kube-proxy these chains do not exist."
+      - id: c
+        text: "kubectl get daemonset shows a kube-proxy DaemonSet."
+        explanation: "Replacement removes kube-proxy."
+      - id: d
+        text: "kubectl get nodes shows the Service address."
+        explanation: "Nodes do not list Services."
+    correct_option: a
+    explanation: "Correct. The agent keeps its own Service table."
+
+  - id: ats084-final-q07
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Compare record types by Service kind"
+    source_readings:
+      - sections/section-030/module-01/course-01-service-and-pod-dns-records.md
+    prompt: "What does a query for a headless Service with three ready Pods return?"
+    options:
+      - id: a
+        text: "One A record with a cluster IP."
+        explanation: "A headless Service has no cluster IP."
+      - id: b
+        text: "A CNAME record."
+        explanation: "A CNAME belongs to ExternalName Services."
+      - id: c
+        text: "NXDOMAIN, because there is no virtual address."
+        explanation: "The name resolves to the Pod addresses."
+      - id: d
+        text: "Three A records, one for each ready Pod address."
+        explanation: "Correct. The client chooses a Pod."
+    correct_option: d
+    explanation: "Correct. The client chooses a Pod."
+
+  - id: ats084-final-q08
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain ndots"
+    source_readings:
+      - sections/section-030/module-01/course-02-how-a-pod-resolves-a-name.md
+    prompt: "With ndots 5, how is the name example.org looked up?"
+    options:
+      - id: a
+        text: "Only as written."
+        explanation: "That needs a trailing dot or a lower ndots value."
+      - id: b
+        text: "Only with the first search suffix."
+        explanation: "All suffixes are tried in order."
+      - id: c
+        text: "The search suffixes are tried first, and the real name is asked last."
+        explanation: "Correct. The name has fewer dots than five."
+      - id: d
+        text: "It is sent to the API server."
+        explanation: "DNS queries go to CoreDNS."
+    correct_option: c
+    explanation: "Correct. The name has fewer dots than five."
+
+  - id: ats084-final-q09
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Tune lookups"
+    source_readings:
+      - sections/section-030/module-02/course-02-pod-dns-policy-and-tuning.md
+    prompt: "What is a valid way to reduce extra queries for external names in one workload?"
+    options:
+      - id: a
+        text: "Set dnsPolicy to Default for every Pod."
+        explanation: "That breaks Service names."
+      - id: b
+        text: "Set the ndots option to a lower value in dnsConfig, or use names that end in a dot."
+        explanation: "Correct. Both avoid the search suffixes."
+      - id: c
+        text: "Remove the cache plugin."
+        explanation: "That raises the load."
+      - id: d
+        text: "Delete the kube-dns Service."
+        explanation: "That breaks all DNS."
+    correct_option: b
+    explanation: "Correct. Both avoid the search suffixes."
+
+  - id: ats084-final-q10
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Use endpoints as evidence"
+    source_readings:
+      - sections/section-040/module-01/course-01-the-order-of-checks.md
+    prompt: "A Service has an empty EndpointSlice. Which two causes should you check first?"
+    options:
+      - id: a
+        text: "A selector that matches no Pod, and Pods that are not ready."
+        explanation: "Correct. Both leave the slice without ready addresses."
+      - id: b
+        text: "The cluster domain and the CoreDNS Corefile."
+        explanation: "Those affect names, not endpoints."
+      - id: c
+        text: "The kube-proxy mode and the CNI plugin."
+        explanation: "Those affect packets, not the slice."
+      - id: d
+        text: "The node taints and the Pod priority."
+        explanation: "Those affect scheduling."
+    correct_option: a
+    explanation: "Correct. Both leave the slice without ready addresses."
+
+  - id: ats084-final-q11
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Recognize the readiness fault"
+    source_readings:
+      - sections/section-040/module-01/course-02-common-service-faults.md
+    prompt: "A Pod is Running and its Service has no ready endpoints. Where do you look next?"
+    options:
+      - id: a
+        text: "At the CoreDNS logs."
+        explanation: "DNS is not involved in the endpoints."
+      - id: b
+        text: "At the node routes."
+        explanation: "Routes do not affect readiness."
+      - id: c
+        text: "At the Service type."
+        explanation: "The type does not decide readiness."
+      - id: d
+        text: "At the readiness probe and the Events of the Pod."
+        explanation: "Correct. A failing probe removes the Pod from the endpoints."
+    correct_option: d
+    explanation: "Correct. A failing probe removes the Pod from the endpoints."
+
+  - id: ats084-final-q12
+    type: single_choice
+    difficulty: advanced
+    learning_objective: "Find where a packet is lost"
+    source_readings:
+      - sections/section-040/module-02/course-02-reading-connections-routes-and-rules.md
+    prompt: "A SYN leaves the client Pod and never appears on the node of the destination. What does it show?"
+    options:
+      - id: a
+        text: "The Service rules changed the address too early."
+        explanation: "The packet did not reach the node."
+      - id: b
+        text: "The application refused the connection."
+        explanation: "A refusal needs a packet at the host."
+      - id: c
+        text: "The packet was dropped between the two points, so check the path and the rules there."
+        explanation: "Correct. Captures at both ends locate the loss."
+      - id: d
+        text: "CoreDNS returned a wrong address."
+        explanation: "The packet was already sent."
+    correct_option: c
+    explanation: "Correct. Captures at both ends locate the loss."
+
+  - id: ats084-final-q13
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Use a startup probe"
+    source_readings:
+      - sections/section-050/module-01/course-01-startup-liveness-and-readiness-probes.md
+    prompt: "Why use a startup probe for a slow application?"
+    options:
+      - id: a
+        text: "It makes the container start faster."
+        explanation: "It does not change the start time."
+      - id: b
+        text: "It holds back liveness and readiness probes until the application has started."
+        explanation: "Correct. A strict liveness probe then does not kill it too early."
+      - id: c
+        text: "It replaces the readiness probe."
+        explanation: "Readiness continues after startup."
+      - id: d
+        text: "It removes the grace period."
+        explanation: "It does not affect shutdown."
+    correct_option: b
+    explanation: "Correct. A strict liveness probe then does not kill it too early."
+
+  - id: ats084-final-q14
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Know what a missing probe does"
+    source_readings:
+      - sections/section-050/module-01/course-02-readiness-and-the-endpoint-list.md
+    prompt: "What happens to a Deployment without a readiness probe during a rollout?"
+    options:
+      - id: a
+        text: "New Pods receive traffic as soon as the container starts, before the application can serve."
+        explanation: "Correct. Users may see errors."
+      - id: b
+        text: "The rollout never starts."
+        explanation: "The rollout works."
+      - id: c
+        text: "The Service waits for the application automatically."
+        explanation: "No check exists without a probe."
+      - id: d
+        text: "The old Pods stay until the new ones are checked by the API server."
+        explanation: "The API server does not check applications."
+    correct_option: a
+    explanation: "Correct. Users may see errors."
+
+  - id: ats084-final-q15
+    type: single_choice
+    difficulty: advanced
+    learning_objective: "Find a blocking budget"
+    source_readings:
+      - sections/section-050/module-02/course-02-rollouts-disruption-budgets-and-drains.md
+    prompt: "A Deployment has 3 replicas and a PodDisruptionBudget with minAvailable 3. What happens during a node drain?"
+    options:
+      - id: a
+        text: "One Pod is evicted at a time."
+        explanation: "That needs a lower minimum."
+      - id: b
+        text: "The budget is ignored by drains."
+        explanation: "Drains use the Eviction API."
+      - id: c
+        text: "The Deployment scales up to 4 replicas."
+        explanation: "Budgets do not change replicas."
+      - id: d
+        text: "No Pod can be evicted, so the drain waits."
+        explanation: "Correct. disruptionsAllowed is 0."
+    correct_option: d
+    explanation: "Correct. disruptionsAllowed is 0."
+
+  - id: ats084-final-q16
+    type: single_choice
+    difficulty: beginner
+    learning_objective: "Know what the CRDs do"
+    source_readings:
+      - sections/section-060/module-01/course-01-roles-and-resources.md
+    prompt: "What happens when the Gateway API CRDs are installed without a controller?"
+    options:
+      - id: a
+        text: "The API server routes traffic itself."
+        explanation: "It does not."
+      - id: b
+        text: "kube-proxy handles the Gateways."
+        explanation: "kube-proxy handles Services."
+      - id: c
+        text: "The objects are stored and nothing carries traffic."
+        explanation: "Correct. A controller must act on them."
+      - id: d
+        text: "The Gateways become ready."
+        explanation: "No controller sets conditions."
+    correct_option: c
+    explanation: "Correct. A controller must act on them."
+
+  - id: ats084-final-q17
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Know the data path"
+    source_readings:
+      - sections/section-060/module-01/course-02-listeners-attachment-and-references.md
+    prompt: "How does the Envoy proxy of a Gateway send a request to a backend?"
+    options:
+      - id: a
+        text: "Through the cluster IP and kube-proxy."
+        explanation: "The proxy uses endpoints directly."
+      - id: b
+        text: "Directly to a Pod endpoint taken from the EndpointSlices of the Service."
+        explanation: "Correct. The Service names the endpoints."
+      - id: c
+        text: "Through the API server."
+        explanation: "The API server is not in the data path."
+      - id: d
+        text: "Through CoreDNS for every request."
+        explanation: "Endpoints come from EndpointSlices."
+    correct_option: b
+    explanation: "Correct. The Service names the endpoints."
+
+  - id: ats084-final-q18
+    type: single_choice
+    difficulty: advanced
+    learning_objective: "Separate proxy errors from application errors"
+    source_readings:
+      - sections/section-060/module-02/course-02-route-status-and-failures.md
+    prompt: "A request returns 404 with an empty generic body from the proxy. What does it mean?"
+    options:
+      - id: a
+        text: "The proxy found no route rule for the host and path."
+        explanation: "Correct. Check hostnames, paths and the Host header."
+      - id: b
+        text: "The application returned its own 404."
+        explanation: "The body format would show the application."
+      - id: c
+        text: "The Service has no endpoints."
+        explanation: "That gives 503."
+      - id: d
+        text: "The Gateway is not programmed."
+        explanation: "The connection would fail earlier."
+    correct_option: a
+    explanation: "Correct. Check hostnames, paths and the Host header."
+
