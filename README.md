@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="https://astrona.io/courses/certified-kubernetes-network-engineer-ckne">
+    <img src="https://astrona.io/courses/certified-kubernetes-network-engineer-ckne/domains/ATS084.svg" alt="ATS084: Service Networking and DNS, part of the Certified Kubernetes Network Engineer course on Astrona" width="100%">
+  </a>
+</p>
+
 # ATS084 — CKNE: Service Networking and DNS
 
 Preparation for the **Service Networking and DNS** domain of **Certified Kubernetes Network Engineer (CKNE)**.
