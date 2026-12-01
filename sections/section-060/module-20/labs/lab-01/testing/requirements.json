@@ -1,0 +1,56 @@
+{
+  "context": "kind-astro-ats-084-lab-060-02-01",
+  "cluster": "astro-ats-084-lab-060-02-01",
+  "namespace": "starfleet-084-060-02-01",
+  "resources": [
+    {
+      "kind": "deployment",
+      "name": "web-blue",
+      "namespace": "starfleet-084-060-02-01",
+      "expected": {
+        "metadata": {
+          "name": "web-blue",
+          "namespace": "starfleet-084-060-02-01"
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "deployment",
+      "name": "web-green",
+      "namespace": "starfleet-084-060-02-01",
+      "expected": {
+        "metadata": {
+          "name": "web-green",
+          "namespace": "starfleet-084-060-02-01"
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "pod",
+      "name": "shuttle",
+      "namespace": "starfleet-084-060-02-01",
+      "expected": {
+        "metadata": {
+          "name": "shuttle",
+          "namespace": "starfleet-084-060-02-01"
+        }
+      },
+      "state": "pod"
+    },
+    {
+      "kind": "grpcroutes.gateway.networking.k8s.io",
+      "name": "web-grpc",
+      "namespace": "starfleet-084-060-02-01",
+      "outcome": "grpc-route",
+      "expected": {
+        "spec": {
+          "hostnames": [
+            "grpc.lab.test"
+          ]
+        }
+      }
+    }
+  ]
+}

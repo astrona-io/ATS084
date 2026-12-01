@@ -1,12 +1,12 @@
 # yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Route By Header And Redirect A Path (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-084-lab-060-02-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -18,41 +18,38 @@ runtime:
 bootstrap:
   init:
   - name: seed-environment
-    description: "The route web sends every request to web-blue. The Service web-green exists but receives no traffic."
+    description: "The Gateway edge is programmed. The HTTPRoute web sends every request for web.lab.test to web-blue. web-blue also serves gRPC on port 9999 behind the Service web-grpc. No GRPCRoute exists."
     type: file
     source: bootstrap/setup.sh
-testing:
-  init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
-    type: file
-    source: solution/apply.sh
-validation:
-  scripts:
-  - name: route-attached
-    description: "The route is accepted with resolved references"
-    type: file
-    source: validation/validate-route-attached.sh
-    hint: "Keep parentRefs and fix backend names and ports."
-  - name: default-backend
-    description: "A request without the header returns the body of web-blue"
-    type: file
-    source: validation/validate-default-backend.sh
-    hint: "Keep a last rule that sends traffic to web-blue."
-  - name: header-match
-    description: "A request with x-env canary returns the body of web-green"
-    type: file
-    source: validation/validate-header-match.sh
-    hint: "Add a header match with the name x-env and the value canary."
-  - name: redirect
-    description: "A request for /old returns 301"
-    type: file
-    source: validation/validate-redirect.sh
-    hint: "Add a RequestRedirect filter with statusCode 301 for the prefix /old."
-  - name: report
-    description: "The report holds the live Accepted status and the rule count"
-    type: file
-    source: validation/validate-report.sh
-    hint: "Read the route status and count its rules."
 teardown:
   keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: header-match
+    description: The HTTPRoute web sends requests with the header x-env canary to web-green and all other requests to web-blue, and both answers arrive through the Gateway
+    type: file
+    source: validation/validate-header-match.sh
+    points: 1
+  - name: redirect
+    description: A rule for the path prefix /old answers with a RequestRedirect, status 301 and the prefix replaced by /, so /old/items redirects to /items
+    type: file
+    source: validation/validate-redirect.sh
+    points: 1
+  - name: grpc-route
+    description: The GRPCRoute web-grpc attaches to edge for grpc.lab.test, matches the method echo.EchoService/Echo and sends it to web-grpc on port 9999, with Accepted and ResolvedRefs True
+    type: file
+    source: validation/validate-grpc-route.sh
+    points: 1

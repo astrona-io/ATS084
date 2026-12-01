@@ -1,0 +1,19 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: GRPCRoute
+metadata:
+  name: web-grpc
+  namespace: starfleet-084-060-02-01
+spec:
+  parentRefs:
+  - name: edge
+    sectionName: http
+  hostnames:
+  - grpc.lab.test
+  rules:
+  - matches:
+    - method:
+        service: echo.EchoService
+        method: Echo
+    backendRefs:
+    - name: web-grpc
+      port: 9999

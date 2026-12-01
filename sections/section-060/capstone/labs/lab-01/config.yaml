@@ -1,12 +1,12 @@
 # yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Gateway API Capstone (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-084-lab-060-cap
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -18,51 +18,48 @@ runtime:
 bootstrap:
   init:
   - name: seed-environment
-    description: "The route catalog in outpost does not attach: the Gateway allows only its own namespace, there is no ReferenceGrant and the backend port is wrong."
+    description: "The HTTPRoute catalog in outpost-084-060-cap does not attach: the Gateway edge allows only its own namespace, no ReferenceGrant exists and the backend port is wrong."
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: listener-allows-routes
-    description: "The listener http allows routes from all namespaces"
+    description: The listener http of the Gateway edge allows routes from all namespaces, and edge accepts the HTTPRoute catalog
     type: file
     source: validation/validate-listener-allows-routes.sh
-    hint: "Set allowedRoutes.namespaces.from to All."
+    points: 1
   - name: grant-created
-    description: "The ReferenceGrant allow-outpost lets HTTPRoutes of outpost use Services"
+    description: The ReferenceGrant allow-outpost in starfleet-084-060-cap lets HTTPRoutes of outpost-084-060-cap refer to every Service
     type: file
     source: validation/validate-grant-created.sh
-    hint: "Create the grant in starfleet."
+    points: 1
   - name: weights
-    description: "The backends use port 9898 with the weights 90 and 10"
+    description: The route sends to catalog-stable and catalog-canary on port 9898 with the weights 90 and 10, and ResolvedRefs is True
     type: file
     source: validation/validate-weights.sh
-    hint: "Fix the port and set both weights."
+    points: 1
   - name: legacy-redirect
-    description: "A request for /legacy returns 301"
+    description: A rule for the path prefix /legacy answers with a RequestRedirect to / and the status code 301
     type: file
     source: validation/validate-legacy-redirect.sh
-    hint: "Add a RequestRedirect rule for the prefix /legacy."
-  - name: route-attached
-    description: "The route is accepted and its references are resolved"
-    type: file
-    source: validation/validate-route-attached.sh
-    hint: "Read status.parents of the route."
+    points: 1
   - name: traffic
-    description: "A request for catalog.lab.test returns 200"
+    description: The route is Accepted with resolved references, and a request for catalog.lab.test from shuttle reaches a catalog backend
     type: file
     source: validation/validate-traffic.sh
-    hint: "Test through the proxy Service with the Host header."
-  - name: report
-    description: "The report holds the live Accepted and ResolvedRefs status"
-    type: file
-    source: validation/validate-report.sh
-    hint: "Read both conditions of the route."
-teardown:
-  keepCluster: false
+    points: 1

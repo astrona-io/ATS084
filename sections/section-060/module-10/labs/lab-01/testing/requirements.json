@@ -1,0 +1,62 @@
+{
+  "context": "kind-astro-ats-084-lab-060-01-01",
+  "cluster": "astro-ats-084-lab-060-01-01",
+  "namespace": "starfleet-084-060-01-01",
+  "resources": [
+    {
+      "kind": "deployment",
+      "name": "web",
+      "namespace": "starfleet-084-060-01-01",
+      "expected": {
+        "metadata": {
+          "name": "web",
+          "namespace": "starfleet-084-060-01-01"
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "pod",
+      "name": "shuttle",
+      "namespace": "starfleet-084-060-01-01",
+      "expected": {
+        "metadata": {
+          "name": "shuttle",
+          "namespace": "starfleet-084-060-01-01"
+        }
+      },
+      "state": "pod"
+    },
+    {
+      "kind": "gateways.gateway.networking.k8s.io",
+      "name": "edge",
+      "namespace": "starfleet-084-060-01-01",
+      "outcome": "gateway",
+      "expected": {
+        "spec": {
+          "gatewayClassName": "eg",
+          "listeners": [
+            {
+              "name": "http",
+              "protocol": "HTTP",
+              "port": 80
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "httproutes.gateway.networking.k8s.io",
+      "name": "web",
+      "namespace": "starfleet-084-060-01-01",
+      "outcome": "route",
+      "expected": {
+        "spec": {
+          "hostnames": [
+            "web.lab.test"
+          ]
+        }
+      }
+    }
+  ]
+}

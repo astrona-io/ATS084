@@ -693,7 +693,7 @@ modules:
     pass_score: 70
 - id: module-060
   title: "Managing Traffic with the Gateway API (Gateway, HTTPRoutes)"
-  description: "Explains the Gateway API resources, how routes attach to listeners, ReferenceGrants, and how HTTPRoute matches, filters and splits traffic and reports its status."
+  description: "Explains the Gateway API resources, how routes attach to listeners, ReferenceGrants, how HTTPRoute matches, filters, splits and times out traffic and reports its status, and how GRPCRoute, TLSRoute and Ingress migration fit in."
   status: alpha
   content:
   - type: reading
@@ -709,22 +709,19 @@ modules:
     title: "Listeners, Route Attachment And References"
     path: sections/section-060/module-10/course-020-listeners-attachment-and-references.md
   - type: reading
-    title: "Publish A Service Through A Gateway - Task"
+    title: "Publish A Service Through A Gateway — Task"
     path: sections/section-060/module-10/labs/lab-01/question.md
   - type: lab
     title: "Publish A Service Through A Gateway"
     path: sections/section-060/module-10/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 35m
+    estimated_duration: 15m
     topic: service-networking-and-dns
     task_kind: build
     learning_goals:
-    - "The Gateway edge uses the class eg and an HTTP listener on port 80"
-    - "The controller accepts the Gateway edge"
-    - "The HTTPRoute web names the Gateway, the host and the Service web"
-    - "The route is attached with resolved references"
-    - "A request for web.lab.test returns 200"
-    - "The report holds the live controller name and Accepted status"
+    - "Create a Gateway with the class eg and one HTTP listener on port 80 that is Accepted and Programmed"
+    - "Attach an HTTPRoute for web.lab.test to the Gateway with Accepted and ResolvedRefs True"
+    - "Prove through the proxy Service that web.lab.test returns 200 and another hostname returns 404"
     tags:
     - ckne
     - service-networking-and-dns
@@ -733,6 +730,9 @@ modules:
     - gateway
     - httproute
     - envoy-gateway
+  - type: reading
+    title: "Publish A Service Through A Gateway — Solution"
+    path: sections/section-060/module-10/labs/lab-01/solution.md
   - type: reading
     title: "Summary"
     path: sections/section-060/module-10/course-100-summary.md
@@ -746,21 +746,22 @@ modules:
     title: "Route Status And Common Failures"
     path: sections/section-060/module-20/course-020-route-status-and-failures.md
   - type: reading
-    title: "Route By Header And Redirect A Path - Task"
+    title: "GRPCRoute, TLSRoute And Ingress"
+    path: sections/section-060/module-20/course-030-grpcroute-tlsroute-and-ingress.md
+  - type: reading
+    title: "Route By Header, Redirect A Path And Add A GRPCRoute — Task"
     path: sections/section-060/module-20/labs/lab-01/question.md
   - type: lab
-    title: "Route By Header And Redirect A Path"
+    title: "Route By Header, Redirect A Path And Add A GRPCRoute"
     path: sections/section-060/module-20/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 40m
+    estimated_duration: 20m
     topic: service-networking-and-dns
     task_kind: build
     learning_goals:
-    - "The route is accepted with resolved references"
-    - "A request without the header returns the body of web-blue"
-    - "A request with x-env canary returns the body of web-green"
-    - "A request for /old returns 301"
-    - "The report holds the live Accepted status and the rule count"
+    - "Send requests with the header x-env canary to web-green and all others to web-blue"
+    - "Redirect the path prefix /old with status 301 and the prefix replaced by /"
+    - "Attach a GRPCRoute that sends the method echo.EchoService/Echo to web-grpc with Accepted and ResolvedRefs True"
     tags:
     - ckne
     - service-networking-and-dns
@@ -771,26 +772,27 @@ modules:
     - backendrefs
     - weights
   - type: reading
+    title: "Route By Header, Redirect A Path And Add A GRPCRoute — Solution"
+    path: sections/section-060/module-20/labs/lab-01/solution.md
+  - type: reading
     title: "Summary"
     path: sections/section-060/module-20/course-100-summary.md
   - type: reading
-    title: "Gateway API Capstone - Task"
+    title: "Repair A Cross-Namespace Route — Task"
     path: sections/section-060/capstone/labs/lab-01/question.md
   - type: lab
-    title: "Gateway API Capstone"
+    title: "Repair A Cross-Namespace Route"
     path: sections/section-060/capstone/labs/lab-01
     difficulty: advanced
-    estimated_duration: 60m
+    estimated_duration: 20m
     topic: service-networking-and-dns
     task_kind: build
     learning_goals:
-    - "The listener http allows routes from all namespaces"
-    - "The ReferenceGrant allow-outpost lets HTTPRoutes of outpost use Services"
-    - "The backends use port 9898 with the weights 90 and 10"
-    - "A request for /legacy returns 301"
-    - "The route is accepted and its references are resolved"
-    - "A request for catalog.lab.test returns 200"
-    - "The report holds the live Accepted and ResolvedRefs status"
+    - "Allow routes from all namespaces on the listener http so that edge accepts the HTTPRoute catalog"
+    - "Create the ReferenceGrant allow-outpost that lets HTTPRoutes of outpost-084-060-cap use Services"
+    - "Split the route between catalog-stable and catalog-canary on port 9898 with the weights 90 and 10"
+    - "Redirect the path prefix /legacy to / with status 301"
+    - "Prove that a request for catalog.lab.test reaches a catalog backend"
     tags:
     - ckne
     - service-networking-and-dns
@@ -799,10 +801,13 @@ modules:
     - referencegrant
     - allowedroutes
     - weights
+  - type: reading
+    title: "Repair A Cross-Namespace Route — Solution"
+    path: sections/section-060/capstone/labs/lab-01/solution.md
   - type: quiz
     title: "Knowledge Check: Managing Traffic with the Gateway API (Gateway, HTTPRoutes)"
     path: sections/section-060/quiz.yaml
-    question_count: 10
+    question_count: 15
     pass_score: 70
   - type: quiz
     title: "Final Knowledge Check: Service Networking and DNS"

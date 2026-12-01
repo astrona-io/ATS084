@@ -1,12 +1,12 @@
 # yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Publish A Service Through A Gateway (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-084-lab-060-01-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -18,46 +18,38 @@ runtime:
 bootstrap:
   init:
   - name: seed-environment
-    description: "The class eg and the Service web exist. No Gateway and no route exist."
+    description: "Envoy Gateway runs and the GatewayClass eg exists. The Deployment and Service web serve on port 9898. No Gateway and no route exist."
     type: file
     source: bootstrap/setup.sh
-testing:
-  init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
-    type: file
-    source: solution/apply.sh
-validation:
-  scripts:
-  - name: gateway-created
-    description: "The Gateway edge uses the class eg and an HTTP listener on port 80"
-    type: file
-    source: validation/validate-gateway-created.sh
-    hint: "Create the Gateway with one listener on port 80."
-  - name: gateway-accepted
-    description: "The controller accepts the Gateway edge"
-    type: file
-    source: validation/validate-gateway-accepted.sh
-    hint: "Check the class name and the controller."
-  - name: route-created
-    description: "The HTTPRoute web names the Gateway, the host and the Service web"
-    type: file
-    source: validation/validate-route-created.sh
-    hint: "Set parentRefs, hostnames and backendRefs."
-  - name: route-accepted
-    description: "The route is attached with resolved references"
-    type: file
-    source: validation/validate-route-accepted.sh
-    hint: "Read status.parents of the route."
-  - name: traffic
-    description: "A request for web.lab.test returns 200"
-    type: file
-    source: validation/validate-traffic.sh
-    hint: "Test through the proxy Service with the Host header."
-  - name: report
-    description: "The report holds the live controller name and Accepted status"
-    type: file
-    source: validation/validate-report.sh
-    hint: "Read the class and the route status."
 teardown:
   keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: gateway
+    description: The Gateway edge uses the class eg with one listener http for HTTP on port 80 that allows routes from its own namespace, and it is Accepted and Programmed
+    type: file
+    source: validation/validate-gateway.sh
+    points: 1
+  - name: route
+    description: The HTTPRoute web attaches to edge for the hostname web.lab.test and sends requests to the Service web on port 9898, with Accepted and ResolvedRefs True
+    type: file
+    source: validation/validate-route.sh
+    points: 1
+  - name: traffic
+    description: A request for web.lab.test from shuttle through the proxy Service returns 200, and a request for another hostname returns 404
+    type: file
+    source: validation/validate-traffic.sh
+    points: 1

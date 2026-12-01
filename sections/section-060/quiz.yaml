@@ -241,3 +241,118 @@ questions:
     correct_option: b
     explanation: "Correct. Check hostnames, paths and the Host header."
 
+
+  - id: ats084-060-q11
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Route a gRPC method with a GRPCRoute"
+    source_readings:
+      - sections/section-060/module-20/course-030-grpcroute-tlsroute-and-ingress.md
+    prompt: "A GRPCRoute must send only the method `Echo` of the service `echo.EchoService` to the Service `web-grpc`. Which match does that?"
+    options:
+      - id: a
+        text: "`method: {service: echo.EchoService, method: Echo}`"
+        explanation: "Correct. A GRPCRoute matches the service and the method as two fields."
+      - id: b
+        text: "`path: {type: Exact, value: /echo.EchoService/Echo}`"
+        explanation: "A GRPCRoute match has no path field; that is HTTPRoute syntax."
+      - id: c
+        text: "`headers: [{name: method, value: Echo}]`"
+        explanation: "Header matches read gRPC metadata, not the method name."
+      - id: d
+        text: "`method: POST`"
+        explanation: "That is an HTTPRoute method match on the HTTP method."
+    correct_option: a
+    explanation: "Correct. A GRPCRoute matches the service and the method as two fields."
+
+  - id: ats084-060-q12
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain TLS passthrough with a TLSRoute"
+    source_readings:
+      - sections/section-060/module-20/course-030-grpcroute-tlsroute-and-ingress.md
+    prompt: "A Gateway listener has `protocol: TLS` and `tls.mode: Passthrough`. What can a TLSRoute on it match?"
+    options:
+      - id: a
+        text: "The request path."
+        explanation: "The path is inside the encrypted stream, so the proxy cannot read it."
+      - id: b
+        text: "The SNI hostname that the client sends at the start of the TLS handshake."
+        explanation: "Correct. The proxy reads only the SNI hostname and forwards the encrypted bytes."
+      - id: c
+        text: "Any HTTP header."
+        explanation: "Headers are encrypted in passthrough mode."
+      - id: d
+        text: "The client certificate."
+        explanation: "The proxy does not end the TLS connection, so it does not check certificates."
+    correct_option: b
+    explanation: "Correct. The proxy reads only the SNI hostname and forwards the encrypted bytes."
+
+  - id: ats084-060-q13
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Map an Ingress onto Gateway API objects"
+    source_readings:
+      - sections/section-060/module-20/course-030-grpcroute-tlsroute-and-ingress.md
+    prompt: "An Ingress rule has `pathType: Prefix` and `path: /api`. What does it become in an HTTPRoute?"
+    options:
+      - id: a
+        text: "A match with `path.type: Exact` and `value: /api`."
+        explanation: "Exact matches only the path `/api`, not `/api/items`."
+      - id: b
+        text: "A `URLRewrite` filter."
+        explanation: "A rewrite changes the path; it does not select requests."
+      - id: c
+        text: "A match with `path.type: PathPrefix` and `value: /api`."
+        explanation: "Correct. Both match by whole path elements."
+      - id: d
+        text: "An entry in `hostnames`."
+        explanation: "The Ingress `host` maps to `hostnames`, not the path."
+    correct_option: c
+    explanation: "Correct. Both match by whole path elements."
+
+  - id: ats084-060-q14
+    type: single_choice
+    difficulty: advanced
+    learning_objective: "Limit a request with HTTPRoute timeouts"
+    source_readings:
+      - sections/section-060/module-20/course-020-route-status-and-failures.md
+    prompt: "A rule sets `timeouts.request: 2s`. A backend takes five seconds to answer. What does the client get from Envoy Gateway?"
+    options:
+      - id: a
+        text: "The answer after five seconds."
+        explanation: "The proxy stops waiting after two seconds."
+      - id: b
+        text: "A 404."
+        explanation: "The route matched, so this is not a missing rule."
+      - id: c
+        text: "A retry to another pod, then the answer."
+        explanation: "HTTPRoute has no retry field in the standard channel of Gateway API 1.6.1."
+      - id: d
+        text: "The timeout status 504 after about two seconds."
+        explanation: "Correct. The Envoy proxy ends the request when the limit runs out."
+    correct_option: d
+    explanation: "Correct. The Envoy proxy ends the request when the limit runs out."
+
+  - id: ats084-060-q15
+    type: single_choice
+    difficulty: advanced
+    learning_objective: "Use the RequestRedirect and URLRewrite filters"
+    source_readings:
+      - sections/section-060/module-20/course-010-matches-filters-and-backends.md
+    prompt: "A rule has a `RequestRedirect` filter and a `backendRefs` entry. What happens when you apply it?"
+    options:
+      - id: a
+        text: "The API server rejects the route, because a redirect rule may not have backends."
+        explanation: "Correct. A validation rule in the HTTPRoute schema forbids both together."
+      - id: b
+        text: "The proxy redirects half of the requests."
+        explanation: "There is no split between a redirect and backends."
+      - id: c
+        text: "The proxy sends the request to the backend and ignores the redirect."
+        explanation: "The object is not stored, so the proxy never sees it."
+      - id: d
+        text: "The redirect becomes a rewrite."
+        explanation: "Filters never change type."
+    correct_option: a
+    explanation: "Correct. A validation rule in the HTTPRoute schema forbids both together."
