@@ -25,7 +25,7 @@ You should know what a Service and an EndpointSlice are, and you should be able 
 
 ## Your playground
 
-Your playground is a `kind` cluster with one control-plane node and one worker that runs Kubernetes v1.35, with Envoy Gateway 1.9.3 as the controller. The cluster has no cloud load balancer, so the proxy Service of every Gateway has the type `ClusterIP`, and you reach it from a pod inside the cluster. The cluster already runs these objects:
+Your playground is a `kind` cluster with one control-plane node and one worker that runs Kubernetes v1.37, with Envoy Gateway 1.10.0 as the controller. The cluster has no cloud load balancer, so the proxy Service of every Gateway has the type `ClusterIP`, and you reach it from a pod inside the cluster. The cluster already runs these objects:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

@@ -248,16 +248,16 @@ questions:
     learning_objective: "State the status of the IPVS and nftables modes"
     source_readings:
       - sections/section-020/module-10/course-010-kube-proxy-modes.md
-    prompt: "A team plans a new cluster on Kubernetes v1.35 and asks which kube-proxy mode to pick for scale. Which statement is correct?"
+    prompt: "A team plans a new cluster on Kubernetes v1.37 and asks which kube-proxy mode to pick for scale. Which statement is correct?"
     options:
       - id: a
         text: "All three modes were removed in favour of eBPF."
         explanation: "kube-proxy still supports iptables and nftables modes."
       - id: b
-        text: "IPVS mode is the recommended mode for large clusters and is the default in v1.35."
-        explanation: "IPVS is deprecated in v1.35, and iptables is the default."
+        text: "IPVS mode is the recommended mode for large clusters and is the default in v1.37."
+        explanation: "IPVS has been deprecated since v1.35, and iptables is the default."
       - id: c
-        text: "nftables mode is still alpha in v1.35 and should not be used."
+        text: "nftables mode is still alpha in v1.37 and should not be used."
         explanation: "nftables mode has been generally available since v1.33."
       - id: d
         text: "IPVS mode is deprecated and will be removed, so choose nftables mode, which has been generally available since v1.33."
@@ -295,11 +295,11 @@ questions:
     source_readings:
       - sections/section-020/module-10/course-010-kube-proxy-modes.md
       - sections/section-020/module-10/course-020-reading-kube-proxy-state.md
-    prompt: "A cluster sets no kube-proxy mode, neither with --proxy-mode nor in the configuration file. What runs on v1.35, and what should the administrator do?"
+    prompt: "A cluster sets no kube-proxy mode, neither with --proxy-mode nor in the configuration file. What runs on v1.37, and what should the administrator do?"
     options:
       - id: a
         text: "nftables mode runs; nothing needs to change."
-        explanation: "The default in v1.35 is iptables."
+        explanation: "The default in v1.37 is iptables."
       - id: b
         text: "iptables mode runs; set the mode explicitly, because a future release will change the default to nftables."
         explanation: "Correct. An explicit mode keeps an upgrade from changing the back end."

@@ -331,15 +331,20 @@ running every lab until they all pass.
 ### Environments and pinned versions
 
 All environments run on kind with one control-plane node and one worker.
-Pinned versions: Kubernetes 1.35.0 (kind node image with a digest), podinfo
-6.15.0, curl 8.22.0, busybox 1.36.1, Cilium chart 1.20.2 (section 020), and
-Envoy Gateway chart 1.9.3 with the Gateway API definitions it bundles, version
-1.6.1 (section 060). The Cilium and Envoy Gateway charts are checked against a
-recorded SHA-256 checksum before installation. Section 060 uses an EnvoyProxy
-resource so that the proxy Service has the type `ClusterIP`, and tests send a
-Host header from a client pod. The CKNE exam environment runs Kubernetes 1.37
-according to its Important Instructions page (checked 2026-12-01); moving the
-pins is a maintainer decision.
+Pinned versions: Kubernetes 1.37.0, the image
+`kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5`
+(the default image of kind v0.33.0), matching the CKNE exam environment, which
+runs Kubernetes 1.37 according to its Important Instructions page (checked
+2026-12-01). Also pinned: podinfo 6.15.0, curl 8.22.0, busybox 1.36.1,
+Cilium chart 1.20.5 (section 020), and Envoy Gateway chart 1.10.0 with the
+Gateway API definitions it bundles, version 1.6.1 (section 060). The Cilium
+and Envoy Gateway charts are checked against a recorded SHA-256 checksum
+before installation. Envoy Gateway 1.10 lists Kubernetes 1.34 to 1.37 as
+supported. Cilium 1.20.5 is the latest stable release, but its documented
+tested Kubernetes versions stop at 1.36; move to Cilium 1.21 once it is
+released and lists 1.37. Section 060 uses an EnvoyProxy resource so that the
+proxy Service has the type `ClusterIP`, and tests send a Host header from a
+client pod. CoreDNS is the version that the kind node image ships.
 
 Example workload names are `bridge`, `scout`, `shuttle`, `probe`, `drifter`,
 `starfleet` and `outpost`. Build only the workloads an exercise needs.

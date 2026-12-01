@@ -25,7 +25,7 @@ You should know what a readiness probe and an EndpointSlice are: the kubelet mar
 
 ## Your playground
 
-Your playground is a two-node `kind` cluster that runs Kubernetes v1.35 with the default network plugin. The cluster already runs these workloads:
+Your playground is a two-node `kind` cluster that runs Kubernetes v1.37 with the default network plugin. The cluster already runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

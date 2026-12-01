@@ -27,7 +27,7 @@ You should know how a Service sends traffic to ready pods through its EndpointSl
 
 ## Your playground
 
-Your playground is a two-node kind cluster that runs Kubernetes v1.35 with the default network plugin and kube-proxy in iptables mode. The control-plane node does not run normal workloads, so every pod below runs on the worker node:
+Your playground is a two-node kind cluster that runs Kubernetes v1.37 with the default network plugin and kube-proxy in iptables mode. The control-plane node does not run normal workloads, so every pod below runs on the worker node:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

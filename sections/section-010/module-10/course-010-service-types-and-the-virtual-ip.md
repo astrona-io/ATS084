@@ -78,7 +78,7 @@ spec:
   - 198.51.100.32
 ```
 
-The address `198.51.100.32` is from a documentation range and stands for a real address of your network. Any user who can create a Service can claim any address this way and capture its traffic inside the cluster. For that reason many clusters turn on the `DenyServiceExternalIPs` admission plugin of the API server, which rejects the field. Kubernetes v1.36 deprecated `externalIPs`; v1.35, the version of the playground, still accepts it.
+The address `198.51.100.32` is from a documentation range and stands for a real address of your network. Any user who can create a Service can claim any address this way and capture its traffic inside the cluster. For that reason many clusters turn on the `DenyServiceExternalIPs` admission plugin of the API server, which rejects the field. Kubernetes v1.36 deprecated `externalIPs`; v1.37, the version of the playground, still accepts it.
 
 ## ExternalName and headless Services
 

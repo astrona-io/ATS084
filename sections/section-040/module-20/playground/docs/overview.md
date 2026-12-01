@@ -15,7 +15,7 @@ The `test` line stops the shell when the context belongs to another cluster. Kee
 
 ## Look at the starting state
 
-This playground is a two-node kind cluster that runs Kubernetes v1.35 with the default network plugin and kube-proxy in iptables mode. The `starfleet` namespace runs one `probe` pod (podinfo on TCP port 9898) behind two Services: `probe`, of type `ClusterIP`, and `probe-edge`, of type `LoadBalancer` with `externalTrafficPolicy: Local`. It also runs the `shuttle` client pod with `curl`. The `outpost` namespace runs the `drifter` client pod with `curl`. List the objects and the node of each pod:
+This playground is a two-node kind cluster that runs Kubernetes v1.37 with the default network plugin and kube-proxy in iptables mode. The `starfleet` namespace runs one `probe` pod (podinfo on TCP port 9898) behind two Services: `probe`, of type `ClusterIP`, and `probe-edge`, of type `LoadBalancer` with `externalTrafficPolicy: Local`. It also runs the `shuttle` client pod with `curl`. The `outpost` namespace runs the `drifter` client pod with `curl`. List the objects and the node of each pod:
 
 ```sh
 kubectl -n starfleet get deployments,services,endpointslices,pods -o wide

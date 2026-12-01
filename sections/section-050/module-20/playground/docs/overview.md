@@ -15,7 +15,7 @@ The `test` line stops the shell when the context belongs to another cluster. Kee
 
 ## Look at the starting state
 
-This playground is a two-node `kind` cluster that runs Kubernetes v1.35. The `starfleet` namespace runs the `probe` Deployment, two podinfo pods on port 9898 with a readiness probe on `/readyz`, behind the `probe` Service, and a `shuttle` client pod with `curl`. The `outpost` namespace runs the `drifter` client pod. Read the shutdown and rollout settings of the `probe` Deployment:
+This playground is a two-node `kind` cluster that runs Kubernetes v1.37. The `starfleet` namespace runs the `probe` Deployment, two podinfo pods on port 9898 with a readiness probe on `/readyz`, behind the `probe` Service, and a `shuttle` client pod with `curl`. The `outpost` namespace runs the `drifter` client pod. Read the shutdown and rollout settings of the `probe` Deployment:
 
 ```sh
 kubectl -n starfleet get deployment probe -o jsonpath='{.spec.strategy}{"\n"}{.spec.template.spec.terminationGracePeriodSeconds}{"\n"}'

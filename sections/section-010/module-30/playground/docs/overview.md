@@ -11,7 +11,7 @@ The `test` line stops the shell when the context belongs to another cluster. Kee
 
 ## What is in the cluster
 
-This playground is a `kind` cluster with one control-plane node and one worker node. It runs Kubernetes v1.35.0 in dual-stack mode: every node, every pod and every Service range has an IPv4 and an IPv6 part. kind uses the IPv4 Service range `10.96.0.0/16` and the IPv6 Service range `fd00:10:96::/112` by default, with IPv4 first.
+This playground is a `kind` cluster with one control-plane node and one worker node. It runs Kubernetes v1.37.0 in dual-stack mode: every node, every pod and every Service range has an IPv4 and an IPv6 part. kind uses the IPv4 Service range `10.96.0.0/16` and the IPv6 Service range `fd00:10:96::/112` by default, with IPv4 first.
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

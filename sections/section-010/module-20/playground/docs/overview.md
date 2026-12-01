@@ -15,7 +15,7 @@ The `test` line stops the shell when the context belongs to another cluster. Kee
 
 ## What is in the cluster
 
-This playground is a `kind` cluster with one control-plane node and one worker node. It runs Kubernetes v1.35.0 with the default network plugin and kube-proxy. The setup script labels the control-plane node with `topology.kubernetes.io/zone=zone-a` and the worker node with `topology.kubernetes.io/zone=zone-b`. This is a playground, not a lab: there is no task and no grading.
+This playground is a `kind` cluster with one control-plane node and one worker node. It runs Kubernetes v1.37.0 with the default network plugin and kube-proxy. The setup script labels the control-plane node with `topology.kubernetes.io/zone=zone-a` and the worker node with `topology.kubernetes.io/zone=zone-b`. This is a playground, not a lab: there is no task and no grading.
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

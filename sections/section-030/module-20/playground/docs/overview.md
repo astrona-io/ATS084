@@ -11,7 +11,7 @@ The `test` line stops the shell when the context belongs to another cluster. Kee
 
 ## Look at the starting state
 
-The playground is a two-node `kind` cluster that runs Kubernetes v1.35.0 with the default network plugin and the default CoreDNS Deployment. These workloads already run:
+The playground is a two-node `kind` cluster that runs Kubernetes v1.37.0 with the default network plugin and the default CoreDNS Deployment. These workloads already run:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

@@ -37,7 +37,7 @@ The iptables mode walks a list of rules, while IPVS and nftables find the Servic
 
 ### iptables mode
 
-iptables is the classic back end, and it is still the default mode in Kubernetes v1.35. kube-proxy creates chains in the `nat` table. The chain `KUBE-SERVICES` is the entry point. For each Service port it holds one rule that matches the cluster IP, the protocol and the port, and that rule jumps to a chain named `KUBE-SVC-` followed by a hash.
+iptables is the classic back end, and it is still the default mode in Kubernetes v1.37. kube-proxy creates chains in the `nat` table. The chain `KUBE-SERVICES` is the entry point. For each Service port it holds one rule that matches the cluster IP, the protocol and the port, and that rule jumps to a chain named `KUBE-SVC-` followed by a hash.
 
 The `KUBE-SVC-` chain holds one rule for each endpoint. Each rule uses the `statistic` match with a probability, which gives a random spread that is close to even. Each rule jumps to a chain named `KUBE-SEP-` followed by a hash, which stands for one Service endpoint and performs the DNAT to the pod address and port. A separate `KUBE-NODEPORTS` chain handles node ports, and `KUBE-MARK-MASQ` marks packets that need source address translation.
 
@@ -49,7 +49,7 @@ IP Virtual Server (IPVS) is a layer 4 load balancer inside the Linux kernel. In 
 
 kube-proxy still uses iptables and ipset for a few jobs, such as masquerade marks. It also creates a dummy interface named `kube-ipvs0` and binds the cluster IPs to it, so the kernel accepts packets for those addresses. The node needs the IPVS kernel modules.
 
-The IPVS mode is deprecated in Kubernetes v1.35. The Kubernetes documentation says it will be disabled by default from v1.40, where the `KubeProxyIPVS` feature gate can turn it back on, and fully removed in v1.43. It never handled every Service edge case correctly. Use nftables mode instead, or iptables mode on a node whose kernel is too old for nftables.
+The IPVS mode has been deprecated since Kubernetes v1.37. The Kubernetes documentation says it will be disabled by default from v1.40, where the `KubeProxyIPVS` feature gate can turn it back on, and fully removed in v1.43. It never handled every Service edge case correctly. Use nftables mode instead, or iptables mode on a node whose kernel is too old for nftables.
 
 ### nftables mode
 
@@ -64,7 +64,7 @@ kubectl -n kube-system exec "$PROXY" -- nft list table ip kube-proxy | head -40
 
 The first command stores the name of the kube-proxy pod on the worker node. The second prints the start of the IPv4 table, with its maps, sets and chains. Because the pod shares the network of its node, the table you read is the table of the worker node.
 
-| Mode | Where Service rules live | Lookup cost | Status in v1.35 |
+| Mode | Where Service rules live | Lookup cost | Status in v1.37 |
 | --- | --- | --- | --- |
 | iptables | `nat` chains `KUBE-SERVICES`, `KUBE-SVC-*`, `KUBE-SEP-*` | Grows with the number of Services | Default mode |
 | IPVS | IPVS virtual servers and the `kube-ipvs0` interface | Hash table | Deprecated, needs kernel modules |
@@ -72,7 +72,7 @@ The first command stores the name of the kube-proxy pod on the worker node. The 
 
 ## Choosing and setting the mode
 
-kube-proxy reads its mode from the `--proxy-mode` command-line option or from the `mode` field of its configuration file. When neither sets a mode, kube-proxy uses the recommended default, which is `iptables` in v1.35. The Kubernetes documentation says that a future release will change the default to `nftables`. Set the mode explicitly on every cluster, so that an upgrade cannot change the back end without you noticing.
+kube-proxy reads its mode from the `--proxy-mode` command-line option or from the `mode` field of its configuration file. When neither sets a mode, kube-proxy uses the recommended default, which is `iptables` in v1.37. The Kubernetes documentation says that a future release will change the default to `nftables`. Set the mode explicitly on every cluster, so that an upgrade cannot change the back end without you noticing.
 
 On a kubeadm cluster, kind included, the configuration file comes from the ConfigMap `kube-proxy` in `kube-system`. Print its `mode` line:
 

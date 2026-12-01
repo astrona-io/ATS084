@@ -4,7 +4,7 @@ exam_objectives:
 ---
 # Starting Environment
 
-The cluster is a two-node kind cluster that runs Kubernetes v1.35.0 with kube-proxy. All workload pods run on the worker node.
+The cluster is a two-node kind cluster that runs Kubernetes v1.37.0 with kube-proxy. All workload pods run on the worker node.
 
 The namespace `starfleet-084-010-cap` runs the Deployment `probe` with two pods labelled `app: probe`. Each pod runs podinfo, an HTTP server, with the container ports `http` (9898) and `metrics` (9797). The namespace also runs the pod `shuttle`, a client with `curl`.
 

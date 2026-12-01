@@ -15,7 +15,7 @@ The `test` line stops the shell when the context belongs to another cluster. Kee
 
 ## Look at the starting state
 
-The playground is a `kind` cluster with one control-plane node and one worker, Kubernetes v1.35.0, no default network plugin and no kube-proxy. Cilium 1.20.2 is the network plugin and runs with `kubeProxyReplacement: true`. The `starfleet` namespace runs the `probe` pods behind the `probe` Service on port 9898 and the `shuttle` client pod. The `outpost` namespace runs the `drifter` client pod:
+The playground is a `kind` cluster with one control-plane node and one worker, Kubernetes v1.37.0, no default network plugin and no kube-proxy. Cilium 1.20.5 is the network plugin and runs with `kubeProxyReplacement: true`. The `starfleet` namespace runs the `probe` pods behind the `probe` Service on port 9898 and the `shuttle` client pod. The `outpost` namespace runs the `drifter` client pod:
 
 ```sh
 kubectl -n kube-system get daemonset

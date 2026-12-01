@@ -24,7 +24,7 @@ You should know what kube-proxy does: it watches Services and EndpointSlices and
 
 ## Your playground
 
-Your playground is a `kind` cluster with one control-plane node and one worker. It runs Kubernetes v1.35 with no default network plugin and no kube-proxy. The playground installs Cilium 1.20.2 with Helm, with kube-proxy replacement turned on. The cluster already runs these workloads:
+Your playground is a `kind` cluster with one control-plane node and one worker. It runs Kubernetes v1.37 with no default network plugin and no kube-proxy. The playground installs Cilium 1.20.5 with Helm, with kube-proxy replacement turned on. The cluster already runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

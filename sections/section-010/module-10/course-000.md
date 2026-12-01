@@ -25,7 +25,7 @@ You should know the Kubernetes basics: pods, Deployments, labels and namespaces.
 
 ## Your playground
 
-Your playground is a `kind` cluster with one control-plane node and one worker node. It runs Kubernetes v1.35.0 with the default network plugin and kube-proxy. The cluster already runs these workloads:
+Your playground is a `kind` cluster with one control-plane node and one worker node. It runs Kubernetes v1.37.0 with the default network plugin and kube-proxy. The cluster already runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

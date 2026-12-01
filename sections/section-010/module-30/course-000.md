@@ -24,7 +24,7 @@ You should know what a Service, a selector and an EndpointSlice are, and how to 
 
 ## Your playground
 
-Your playground is a dual-stack `kind` cluster that runs Kubernetes v1.35.0 with one control-plane node and one worker node. Every node and every pod has an IPv4 and an IPv6 address. The cluster already runs these workloads:
+Your playground is a dual-stack `kind` cluster that runs Kubernetes v1.37.0 with one control-plane node and one worker node. Every node and every pod has an IPv4 and an IPv6 address. The cluster already runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

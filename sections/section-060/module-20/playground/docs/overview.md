@@ -4,7 +4,7 @@ exam_objectives:
 ---
 # Routing With HTTPRoute Playground
 
-This playground is a private `kind` cluster with Kubernetes v1.35, one control plane node and one worker node. Envoy Gateway 1.9.3 runs as the Gateway API controller. It is a place to practise: there is no task, no grading and no `astrona submit`.
+This playground is a private `kind` cluster with Kubernetes v1.37, one control plane node and one worker node. Envoy Gateway 1.10.0 runs as the Gateway API controller. It is a place to practise: there is no task, no grading and no `astrona submit`.
 
 Use a host shell with the private kubeconfig. A kubeconfig is the file that tells `kubectl` which cluster to use and with which credentials. The second command stops if `kubectl` points at another cluster.
 

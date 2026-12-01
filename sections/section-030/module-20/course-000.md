@@ -27,7 +27,7 @@ You should know how a pod resolves a name: the kubelet writes `/etc/resolv.conf`
 
 ## Your playground
 
-Your playground is a two-node `kind` cluster that runs Kubernetes v1.35 with the default network plugin and the default CoreDNS Deployment. You change its Corefile freely; nothing else depends on it. The cluster already runs these workloads:
+Your playground is a two-node `kind` cluster that runs Kubernetes v1.37 with the default network plugin and the default CoreDNS Deployment. You change its Corefile freely; nothing else depends on it. The cluster already runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

@@ -38,7 +38,7 @@ Replacement needs two decisions when the cluster is built. First, kube-proxy mus
 Second, Cilium must reach the API server without a Service. The `kubernetes` Service in the `default` namespace does not work until Cilium itself runs. The Helm values `k8sServiceHost` and `k8sServicePort` give the agent a direct address. The playground installs the chart with a command of this form, with `<API_SERVER_HOST>` set to the name of the control-plane node container:
 
 ```sh
-helm upgrade --install cilium ./cilium-1.20.2.tgz --namespace kube-system \
+helm upgrade --install cilium ./cilium-1.20.5.tgz --namespace kube-system \
   --set kubeProxyReplacement=true \
   --set k8sServiceHost=<API_SERVER_HOST> \
   --set k8sServicePort=6443

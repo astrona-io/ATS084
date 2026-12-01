@@ -19,7 +19,7 @@ Each line shows a pod address, the node of the pod and the zone of that node. A 
 
 ## trafficDistribution
 
-`spec.trafficDistribution` is a Service field that states a preference for nearby endpoints. In Kubernetes v1.35 it accepts these values:
+`spec.trafficDistribution` is a Service field that states a preference for nearby endpoints. In Kubernetes v1.37 it accepts these values:
 
 - `PreferSameZone`: prefer endpoints in the zone of the client. If the zone of the client has no endpoint, use all endpoints in the cluster.
 - `PreferSameNode`: prefer endpoints on the node of the client. If that node has none, prefer the same zone, and then use the whole cluster.

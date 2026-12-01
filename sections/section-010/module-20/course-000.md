@@ -25,7 +25,7 @@ You should know the Service basics: a Service selects pods with a label selector
 
 ## Your playground
 
-Your playground is a `kind` cluster with one control-plane node and one worker node. It runs Kubernetes v1.35.0 with the default network plugin and kube-proxy. The control-plane node has the label `topology.kubernetes.io/zone=zone-a`, and the worker node has `topology.kubernetes.io/zone=zone-b`. The cluster already runs these workloads:
+Your playground is a `kind` cluster with one control-plane node and one worker node. It runs Kubernetes v1.37.0 with the default network plugin and kube-proxy. The control-plane node has the label `topology.kubernetes.io/zone=zone-a`, and the worker node has `topology.kubernetes.io/zone=zone-b`. The cluster already runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

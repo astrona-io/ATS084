@@ -24,7 +24,7 @@ You should know the Service basics: a Service has a cluster IP and a selector, a
 
 ## Your playground
 
-Your playground is a `kind` cluster with one control-plane node and one worker. It runs Kubernetes v1.35 with the default kind network plugin and kube-proxy in nftables mode. Netfilter is the packet filtering framework of the Linux kernel, and nftables is its newer rule interface. The cluster already runs these workloads:
+Your playground is a `kind` cluster with one control-plane node and one worker. It runs Kubernetes v1.37 with the default kind network plugin and kube-proxy in nftables mode. Netfilter is the packet filtering framework of the Linux kernel, and nftables is its newer rule interface. The cluster already runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

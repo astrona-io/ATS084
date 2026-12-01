@@ -27,7 +27,7 @@ You should know the Kubernetes basics: pods, Deployments, labels, selectors and 
 
 ## Your playground
 
-Your playground is a two-node kind cluster that runs Kubernetes v1.35 with the default network plugin and kube-proxy in iptables mode. It starts with a working Service that you can break and repair as you read:
+Your playground is a two-node kind cluster that runs Kubernetes v1.37 with the default network plugin and kube-proxy in iptables mode. It starts with a working Service that you can break and repair as you read:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

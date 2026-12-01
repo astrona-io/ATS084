@@ -29,7 +29,7 @@ A DNS record is one answer that a DNS server returns for a name and a record typ
 
 ## Your playground
 
-Your playground is a two-node `kind` cluster that runs Kubernetes v1.35 with the default network plugin and the default CoreDNS Deployment. The cluster already runs these workloads:
+Your playground is a two-node `kind` cluster that runs Kubernetes v1.37 with the default network plugin and the default CoreDNS Deployment. The cluster already runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |

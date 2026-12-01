@@ -25,7 +25,7 @@ You should know what a Gateway, a listener and `parentRefs` are. A Gateway is th
 
 ## Your playground
 
-Your playground is a `kind` cluster with one control-plane node and one worker that runs Kubernetes v1.35, with Envoy Gateway 1.9.3 as the controller. The proxy Service of the Gateway has the type `ClusterIP`, so you send test requests from a pod. The cluster already runs these objects:
+Your playground is a `kind` cluster with one control-plane node and one worker that runs Kubernetes v1.37, with Envoy Gateway 1.10.0 as the controller. The proxy Service of the Gateway has the type `ClusterIP`, so you send test requests from a pod. The cluster already runs these objects:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |
