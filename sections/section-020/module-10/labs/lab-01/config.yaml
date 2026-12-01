@@ -1,12 +1,13 @@
 # yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Record The kube-proxy State (LAB). UNTESTED: static checks only. Graded against the live cluster.
+# Switch kube-proxy To nftables Mode (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-084-lab-020-01-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -14,41 +15,42 @@ runtime:
     nodes:
       workers: 1
     networking:
-      kubeProxyMode: nftables
+      kubeProxyMode: iptables
       podSubnet: 10.244.0.0/16
 bootstrap:
   init:
-  - name: seed-environment
-    description: "The cluster runs kube-proxy in nftables mode. No report exists. The Service probe is healthy."
+  - name: seed-lab
     type: file
     source: bootstrap/setup.sh
-testing:
-  init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
-    type: file
-    source: solution/apply.sh
-validation:
-  scripts:
-  - name: proxy-mode-recorded
-    description: "The report holds the live kube-proxy mode"
-    type: file
-    source: validation/validate-proxy-mode-recorded.sh
-    hint: "Read the mode line of config.conf in the ConfigMap kube-proxy."
-  - name: proxy-pods-recorded
-    description: "The report holds the live number of ready kube-proxy Pods"
-    type: file
-    source: validation/validate-proxy-pods-recorded.sh
-    hint: "Use status.numberReady of the kube-proxy DaemonSet."
-  - name: probe-cluster-ip-recorded
-    description: "The report holds the live cluster IP of probe"
-    type: file
-    source: validation/validate-probe-cluster-ip-recorded.sh
-    hint: "Read spec.clusterIP of the Service probe."
-  - name: probe-endpoints-recorded
-    description: "The report holds the live number of ready probe endpoints"
-    type: file
-    source: validation/validate-probe-endpoints-recorded.sh
-    hint: "Count the ready addresses in the EndpointSlices of probe."
 teardown:
   keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: proxy-config
+    description: The mode line of config.conf in the ConfigMap kube-proxy in kube-system is nftables
+    type: file
+    source: validation/validate-proxy-config.sh
+    points: 1
+  - name: proxy-active
+    description: Both kube-proxy pods are ready and run in nftables mode, and their table ip kube-proxy holds the cluster IP of probe
+    type: file
+    source: validation/validate-proxy-active.sh
+    points: 1
+  - name: probe-node
+    description: The NodePort Service probe-node selects app=probe on port 9898 with node port 30090, shuttle reaches it through the worker node address, and the nftables table of the worker holds the node port
+    type: file
+    source: validation/validate-probe-node.sh
+    points: 1

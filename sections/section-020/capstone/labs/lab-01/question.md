@@ -1,22 +1,10 @@
----
-draft: true
-exam_objectives:
-- Understanding kube-proxy and CNI Alternatives
----
-# kube-proxy And Cilium Capstone
+# Repair A Service And Expose It On A Cilium Cluster
 
-Solve this question on: `terminal`
+The cluster runs without kube-proxy, and Cilium serves every Service. In `starfleet-084-020-cap` the Service `probe` has no endpoints, the team needs a node port that keeps client addresses, and a record of the datapath.
 
-The cluster runs without kube-proxy, and Cilium serves the Services. The Service `probe` in `starfleet` is broken, and the team needs a NodePort and a record of the datapath.
+1. Repair the Service `probe`: it must select the `probe` pods, expose port 80 and forward to the container port named `http`, so that `shuttle` gets 200 from `http://probe.starfleet-084-020-cap/healthz`.
+2. Create a NodePort Service `probe-node` in `starfleet-084-020-cap` that selects the `probe` pods, uses port 80 forwarded to `http`, uses node port 30082 and sends outside traffic only to endpoints on the node that receives it.
+3. Create the ConfigMap `datapath-report` in `starfleet-084-020-cap` with the keys `kube-proxy-pods` (the number of pods with the label `k8s-app=kube-proxy` in `kube-system`) and `cilium-agents-ready` (the ready pods of the DaemonSet `cilium`).
+4. Add the keys `probe-cluster-ip` (the cluster IP of `probe`) and `probe-endpoints` (the number of ready endpoint addresses of `probe`) to `datapath-report`.
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
-
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-084-lab-020-cap)"
-```
-
-1. Repair the Service `probe`: it must select the `probe` Pods, expose port 80 and forward to the container port named `http`.
-2. Create a NodePort Service `probe-node` in `starfleet` that selects the `probe` Pods, uses port 80 forwarded to `http`, uses node port 30082 and uses only endpoints on the node that receives the connection.
-3. Create the ConfigMap `datapath-report` in `starfleet` with the keys `kube-proxy-pods` (the number of Pods with the label `k8s-app=kube-proxy` in `kube-system`), `cilium-agents-ready` (the ready agents of the DaemonSet `cilium`), `probe-cluster-ip` and `probe-endpoints` (ready endpoint addresses of `probe`).
-
-A request from `shuttle` to `http://probe.starfleet:80/healthz` must return 200.
+Do not install kube-proxy, do not change the Cilium installation or the Deployment `probe`.

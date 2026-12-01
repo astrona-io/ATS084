@@ -1,0 +1,60 @@
+{
+  "context": "kind-astro-ats-084-lab-020-cap",
+  "cluster": "astro-ats-084-lab-020-cap",
+  "namespace": "starfleet-084-020-cap",
+  "resources": [
+    {
+      "kind": "deployment",
+      "name": "probe",
+      "namespace": "starfleet-084-020-cap",
+      "expected": {
+        "spec": {
+          "replicas": 2,
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "probe"
+              }
+            }
+          }
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "pod",
+      "name": "shuttle",
+      "namespace": "starfleet-084-020-cap",
+      "expected": {
+        "metadata": {
+          "labels": {
+            "app": "shuttle"
+          }
+        }
+      },
+      "state": "pod"
+    },
+    {
+      "outcome": "probe-node-local",
+      "kind": "service",
+      "name": "probe-node",
+      "namespace": "starfleet-084-020-cap",
+      "expected": {
+        "spec": {
+          "type": "NodePort",
+          "externalTrafficPolicy": "Local",
+          "selector": {
+            "app": "probe"
+          },
+          "ports": [
+            {
+              "port": 80,
+              "targetPort": "http",
+              "nodePort": 30082
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

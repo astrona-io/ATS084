@@ -1,32 +1,39 @@
 # CNI Plugins And kube-proxy Replacement
 
-kube-proxy is one way to implement Services, and it is not the only way. A network plugin that runs its own kernel datapath can serve Services itself, and then kube-proxy has nothing to do. This module explains what a CNI plugin is responsible for, how common plugins differ, and how an eBPF plugin replaces kube-proxy.
+kube-proxy is one way to serve Services, and it is not the only one. A network plugin that runs its own datapath in the kernel can serve Services by itself, and then the cluster needs no kube-proxy at all. The Kubernetes network model fixes the result, that every pod has an address and every Service works, but each cluster chooses the components that do the work.
 
-Keep one sentence in mind: **the Kubernetes network model fixes the result, so every Service must work, but each cluster chooses the component that does the work.**
+This module explains what a Container Network Interface (CNI) plugin is responsible for, how common plugins differ, and how Cilium replaces kube-proxy with eBPF programs. eBPF is a Linux kernel feature that runs small, verified programs at hooks inside the kernel.
 
-The module has two parts. The first part describes the plugin contract and compares common plugins. The second part explains kube-proxy replacement with Cilium and how to verify it.
+## What you will learn
 
-## Learning objectives
+After this module, you can:
 
-After this module you can:
+- state what a CNI plugin does when a pod starts and stops, and what it never does;
+- compare Flannel, Calico, Cilium and kindnet by how they connect pods, enforce policy and serve Services;
+- explain how socket-level load balancing and the programs on the network devices serve a Service without kube-proxy;
+- check that kube-proxy replacement is active with `cilium-dbg status`, `cilium-dbg service list` and `cilium-dbg bpf lb list`;
+- serve a NodePort Service on a cluster with no kube-proxy and watch its flows with `hubble observe`.
 
-- State what a CNI plugin does when a Pod starts and when it stops.
-- Compare Flannel, Calico, Cilium and kindnet by the way they connect Pods, route traffic and enforce policy.
-- Explain how socket-level and packet-level eBPF programs implement a Service without iptables rules.
-- Install a cluster without kube-proxy and check that Services still work.
+## How the module is laid out
+
+**CNI Plugins Compared** describes the contract between the container runtime and a plugin, the three common ways to connect nodes, and the plugins you meet most often. **Replacing kube-proxy With eBPF** shows how Cilium serves Services from eBPF maps, how a cluster without kube-proxy is built, and how to prove that the replacement works. A lab follows it, in which you expose a Service on a node port and record which component serves it.
 
 ## Before you start
 
-You need the kube-proxy basics: it watches Services and EndpointSlices and writes node rules. eBPF is a Linux kernel feature that runs small verified programs at hooks inside the kernel.
+You should know what kube-proxy does: it watches Services and EndpointSlices and writes packet rules on every node. An EndpointSlice is the object that lists the addresses of the pods behind a Service. You should be able to use `kubectl get`, `kubectl apply` and `kubectl exec`.
 
-Your playground is a two-node kind cluster running Kubernetes 1.35 with no default network plugin and no kube-proxy. The playground installs Cilium 1.20.2 with kube-proxy replacement turned on.
+## Your playground
+
+Your playground is a `kind` cluster with one control-plane node and one worker. It runs Kubernetes v1.35 with no default network plugin and no kube-proxy. The playground installs Cilium 1.20.2 with Helm, with kube-proxy replacement turned on. The cluster already runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |
-| `starfleet` | Deployment `probe` (2 replicas) and Service `probe` | A small HTTP server on port 9898 |
-| `starfleet` | Pod `shuttle` | A client Pod with `curl` |
-| `outpost` | Pod `drifter` | A client Pod with `curl` in another namespace |
+| `starfleet` | `probe` Deployment, two pods, label `app: probe` | A small web server (podinfo) that listens on port 9898 |
+| `starfleet` | `probe` Service | Port 9898, forwards to port 9898 of the `probe` pods |
+| `starfleet` | `shuttle` pod | A client pod with `curl` |
+| `outpost` | `drifter` pod | A client pod with `curl`, in another namespace |
+| `kube-system` | `cilium` DaemonSet | The Cilium agent on every node, with the `cilium-dbg` and `hubble` tools |
 
-Launch the playground now and keep it running while you read the parts:
+Start your playground now and keep it running while you read:
 
 <!-- astrona:playground -->

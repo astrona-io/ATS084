@@ -241,3 +241,119 @@ questions:
     correct_option: b
     explanation: "Correct. The agent keeps its own Service table."
 
+
+  - id: ats084-020-q11
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "State the status of the IPVS and nftables modes"
+    source_readings:
+      - sections/section-020/module-10/course-010-kube-proxy-modes.md
+    prompt: "A team plans a new cluster on Kubernetes v1.35 and asks which kube-proxy mode to pick for scale. Which statement is correct?"
+    options:
+      - id: a
+        text: "All three modes were removed in favour of eBPF."
+        explanation: "kube-proxy still supports iptables and nftables modes."
+      - id: b
+        text: "IPVS mode is the recommended mode for large clusters and is the default in v1.35."
+        explanation: "IPVS is deprecated in v1.35, and iptables is the default."
+      - id: c
+        text: "nftables mode is still alpha in v1.35 and should not be used."
+        explanation: "nftables mode has been generally available since v1.33."
+      - id: d
+        text: "IPVS mode is deprecated and will be removed, so choose nftables mode, which has been generally available since v1.33."
+        explanation: "Correct. The documentation points IPVS users to nftables, or iptables on old kernels."
+    correct_option: d
+    explanation: "Correct. The documentation points IPVS users to nftables, or iptables on old kernels."
+
+  - id: ats084-020-q12
+    type: single_choice
+    difficulty: advanced
+    learning_objective: "Explain the differences when moving from iptables to nftables mode"
+    source_readings:
+      - sections/section-020/module-10/course-010-kube-proxy-modes.md
+    prompt: "After a switch from iptables to nftables mode, a NodePort Service no longer answers on a secondary address of a node, but answers on its primary address. Why?"
+    options:
+      - id: a
+        text: "nftables mode defaults to --nodeport-addresses primary, so node ports answer only on the primary node addresses."
+        explanation: "Correct. Set an explicit range, such as 0.0.0.0/0, to listen on all local IPv4 addresses."
+      - id: b
+        text: "nftables mode does not support NodePort Services."
+        explanation: "It supports them, on the primary addresses by default."
+      - id: c
+        text: "The Service must be recreated after a mode change."
+        explanation: "The Service object does not change; the node rules do."
+      - id: d
+        text: "The EndpointSlice of the Service is deleted during the switch."
+        explanation: "The mode change does not touch EndpointSlices."
+    correct_option: a
+    explanation: "Correct. Set an explicit range, such as 0.0.0.0/0, to listen on all local IPv4 addresses."
+
+  - id: ats084-020-q13
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Read the active mode"
+    source_readings:
+      - sections/section-020/module-10/course-010-kube-proxy-modes.md
+      - sections/section-020/module-10/course-020-reading-kube-proxy-state.md
+    prompt: "A cluster sets no kube-proxy mode, neither with --proxy-mode nor in the configuration file. What runs on v1.35, and what should the administrator do?"
+    options:
+      - id: a
+        text: "nftables mode runs; nothing needs to change."
+        explanation: "The default in v1.35 is iptables."
+      - id: b
+        text: "iptables mode runs; set the mode explicitly, because a future release will change the default to nftables."
+        explanation: "Correct. An explicit mode keeps an upgrade from changing the back end."
+      - id: c
+        text: "IPVS mode runs; switch to iptables."
+        explanation: "IPVS is never the default."
+      - id: d
+        text: "kube-proxy refuses to start until a mode is set."
+        explanation: "kube-proxy uses the default mode."
+    correct_option: b
+    explanation: "Correct. An explicit mode keeps an upgrade from changing the back end."
+
+  - id: ats084-020-q14
+    type: single_choice
+    difficulty: advanced
+    learning_objective: "Verify kube-proxy replacement in the kernel maps"
+    source_readings:
+      - sections/section-020/module-20/course-020-replacing-kube-proxy-with-ebpf.md
+    prompt: "cilium-dbg service list on one node shows the frontend of a Service, but connections to it fail on that node only. Which command shows whether the kernel of that node holds the frontend?"
+    options:
+      - id: a
+        text: "kubectl get endpointslices for the Service."
+        explanation: "That reads the API, not the kernel of the node."
+      - id: b
+        text: "iptables-save on the node, searching for KUBE-SVC chains."
+        explanation: "A cluster without kube-proxy has no such chains."
+      - id: c
+        text: "cilium-dbg bpf lb list in the agent pod on that node."
+        explanation: "Correct. It reads the eBPF load balancer maps that the programs use."
+      - id: d
+        text: "kubectl logs daemonset/kube-proxy."
+        explanation: "The cluster runs no kube-proxy."
+    correct_option: c
+    explanation: "Correct. It reads the eBPF load balancer maps that the programs use."
+
+  - id: ats084-020-q15
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Watch Service flows with Hubble"
+    source_readings:
+      - sections/section-020/module-20/course-020-replacing-kube-proxy-with-ebpf.md
+    prompt: "You run hubble observe inside one Cilium agent pod with no Hubble Relay installed. Which flows does it show?"
+    options:
+      - id: a
+        text: "The flows of every node in the cluster."
+        explanation: "A cluster-wide view needs Hubble Relay."
+      - id: b
+        text: "The flows that the eBPF programs on the node of that agent see."
+        explanation: "Correct. The Hubble server inside each agent records the flows of its own node."
+      - id: c
+        text: "Only flows that kube-proxy translated."
+        explanation: "Hubble reads the Cilium datapath, not kube-proxy rules."
+      - id: d
+        text: "No flows, because Hubble needs Hubble UI to record anything."
+        explanation: "Hubble UI only displays flows; the agent records them."
+    correct_option: b
+    explanation: "Correct. The Hubble server inside each agent records the flows of its own node."

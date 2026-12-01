@@ -1,25 +1,9 @@
 # Understanding kube-proxy and CNI Alternatives
 
-This section explains the component that turns Service objects into packet rules on every node, and the network plugins that can replace it. It covers the kube-proxy modes, the rules that kube-proxy writes, the work of a Container Network Interface (CNI) plugin, and kube-proxy replacement with eBPF.
+A Service gives a group of pods one stable address, but no network device owns that address. Something on every node must catch a connection to the Service address and send it to one of the pods behind it. On most clusters that job belongs to kube-proxy, a small program that runs on each node and writes packet rules into the Linux kernel.
 
-Each module has a landing page, two reading parts and a summary. The readings use a private playground for hands-on steps. Each module has one graded lab, and the section ends with a capstone lab and a knowledge check.
+This section explains how kube-proxy does that work. You read the rules it writes in the iptables, IP Virtual Server (IPVS) and nftables modes, learn which mode a cluster runs and how to change it, and follow one Service from the API object down to the kernel rules and the connection tracking table.
 
-## Modules
+kube-proxy is not the only way to serve Services. A network plugin, the Container Network Interface (CNI) plugin that gives each pod its address, can bring its own datapath. Cilium is such a plugin: its eBPF programs serve every Service, and the cluster runs with no kube-proxy at all. eBPF is a Linux kernel feature that runs small, verified programs at hooks inside the kernel. You compare common plugins, build a cluster without kube-proxy and prove that its Services still work.
 
-**How kube-proxy Implements Services**
-
-- Explain what kube-proxy watches and what it writes on each node.
-- Compare the iptables, IP Virtual Server (IPVS) and nftables modes.
-- Read the active mode and the rules for one Service.
-- Explain connection tracking and why established connections survive a rule change.
-
-**CNI Plugins And kube-proxy Replacement**
-
-- State what a CNI plugin does and what it does not do.
-- Compare common plugins by how they connect Pods and enforce policy.
-- Explain how an eBPF datapath can serve Services without kube-proxy.
-- Check that kube-proxy replacement is active and that Services still work.
-
-## Labs and quiz
-
-The labs are marked UNTESTED: they passed static checks and have not been run. The capstone lab combines the skills of the section. The quiz has single-choice questions and a pass score of 70 percent.
+Every page comes with a private playground, a cluster that you start for yourself and can change freely. Graded labs follow the readings they practise, and a capstone lab and a knowledge check close the section.

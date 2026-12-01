@@ -216,7 +216,7 @@ modules:
     pass_score: 70
 - id: module-020
   title: "Understanding kube-proxy and CNI Alternatives"
-  description: "Explains how kube-proxy implements Services in each mode, how to read its state, how CNI plugins differ and how Cilium replaces kube-proxy."
+  description: "Explains how kube-proxy implements Services in each mode, how to read and change its state, how CNI plugins differ and how Cilium replaces kube-proxy with eBPF."
   status: alpha
   content:
   - type: reading
@@ -232,20 +232,19 @@ modules:
     title: "Reading kube-proxy State"
     path: sections/section-020/module-10/course-020-reading-kube-proxy-state.md
   - type: reading
-    title: "Record The kube-proxy State - Task"
+    title: "Switch kube-proxy To nftables Mode — Task"
     path: sections/section-020/module-10/labs/lab-01/question.md
   - type: lab
-    title: "Record The kube-proxy State"
+    title: "Switch kube-proxy To nftables Mode"
     path: sections/section-020/module-10/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 30m
+    estimated_duration: 15m
     topic: service-networking-and-dns
     task_kind: build
     learning_goals:
-    - "The report holds the live kube-proxy mode"
-    - "The report holds the live number of ready kube-proxy Pods"
-    - "The report holds the live cluster IP of probe"
-    - "The report holds the live number of ready probe endpoints"
+    - "Set the kube-proxy mode to nftables in the ConfigMap kube-proxy"
+    - "Restart kube-proxy so that every pod runs nftables mode and programs the probe Service"
+    - "Serve probe on node port 30090 through the nftables rules of the worker"
     tags:
     - ckne
     - service-networking-and-dns
@@ -253,6 +252,9 @@ modules:
     - nftables
     - iptables
     - conntrack
+  - type: reading
+    title: "Switch kube-proxy To nftables Mode — Solution"
+    path: sections/section-020/module-10/labs/lab-01/solution.md
   - type: reading
     title: "Summary"
     path: sections/section-020/module-10/course-100-summary.md
@@ -266,20 +268,19 @@ modules:
     title: "Replacing kube-proxy With eBPF"
     path: sections/section-020/module-20/course-020-replacing-kube-proxy-with-ebpf.md
   - type: reading
-    title: "Verify Services Without kube-proxy - Task"
+    title: "Verify Services Without kube-proxy — Task"
     path: sections/section-020/module-20/labs/lab-01/question.md
   - type: lab
     title: "Verify Services Without kube-proxy"
     path: sections/section-020/module-20/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 40m
+    estimated_duration: 15m
     topic: service-networking-and-dns
     task_kind: build
     learning_goals:
-    - "The Service probe-node is a NodePort Service on 30081"
-    - "shuttle reaches probe through the cluster IP name"
-    - "shuttle reaches probe through a node address and the node port"
-    - "The report holds the live kube-proxy and agent counts and the cluster IP"
+    - "Create the NodePort Service probe-node on node port 30081"
+    - "Reach probe-node through every node address while Cilium, not kube-proxy, serves it"
+    - "Record the live kube-proxy pod count, ready Cilium agents and KubeProxyReplacement status"
     tags:
     - ckne
     - service-networking-and-dns
@@ -289,23 +290,26 @@ modules:
     - cni
     - nodeport
   - type: reading
+    title: "Verify Services Without kube-proxy — Solution"
+    path: sections/section-020/module-20/labs/lab-01/solution.md
+  - type: reading
     title: "Summary"
     path: sections/section-020/module-20/course-100-summary.md
   - type: reading
-    title: "kube-proxy And Cilium Capstone - Task"
+    title: "Repair A Service And Expose It On A Cilium Cluster — Task"
     path: sections/section-020/capstone/labs/lab-01/question.md
   - type: lab
-    title: "kube-proxy And Cilium Capstone"
+    title: "Repair A Service And Expose It On A Cilium Cluster"
     path: sections/section-020/capstone/labs/lab-01
     difficulty: advanced
-    estimated_duration: 60m
+    estimated_duration: 20m
     topic: service-networking-and-dns
     task_kind: build
     learning_goals:
-    - "The Service probe forwards port 80 to both Pods"
-    - "The Service probe-node is a NodePort Service on 30082 with Local policy"
-    - "The report holds the live kube-proxy Pod count and ready agent count"
-    - "The report holds the live cluster IP and endpoint count of probe"
+    - "Repair the selector and target port of the Service probe"
+    - "Expose probe on node port 30082 with externalTrafficPolicy Local"
+    - "Record the live kube-proxy pod count and ready Cilium agents"
+    - "Record the live cluster IP and ready endpoint count of probe"
     tags:
     - ckne
     - service-networking-and-dns
@@ -314,10 +318,13 @@ modules:
     - service
     - nodeport
     - ebpf
+  - type: reading
+    title: "Repair A Service And Expose It On A Cilium Cluster — Solution"
+    path: sections/section-020/capstone/labs/lab-01/solution.md
   - type: quiz
     title: "Knowledge Check: Understanding kube-proxy and CNI Alternatives"
     path: sections/section-020/quiz.yaml
-    question_count: 10
+    question_count: 15
     pass_score: 70
 - id: module-030
   title: "Customizing coreDNS for Services"

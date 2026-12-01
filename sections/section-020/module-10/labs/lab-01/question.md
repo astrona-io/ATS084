@@ -1,25 +1,9 @@
----
-draft: true
-exam_objectives:
-- Understanding kube-proxy and CNI Alternatives
----
-# Record The kube-proxy State
+# Switch kube-proxy To nftables Mode
 
-Solve this question on: `terminal`
+The cluster runs kube-proxy in iptables mode. The platform team wants every node to use the nftables mode, and the `probe` pods in `starfleet-084-020-01-01` must be reachable on a node port.
 
-The platform team wants a record of how Services are implemented on this cluster. Read the values from the live cluster. Do not guess them.
+1. Change the kube-proxy configuration in the ConfigMap `kube-proxy` in `kube-system` so that its `mode` is `nftables`.
+2. Make both kube-proxy pods run in nftables mode, so that each one programs the cluster IP of the Service `probe` in its nftables table `ip kube-proxy`.
+3. Create a NodePort Service `probe-node` in `starfleet-084-020-01-01` that selects the `probe` pods, listens on port 9898, forwards to container port 9898 and uses node port 30090. `shuttle` must reach it at `http://<worker node address>:30090/healthz`.
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
-
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-084-lab-020-01-01)"
-```
-
-Create the ConfigMap `proxy-report` in the namespace `starfleet` with these keys:
-
-1. `proxy-mode`: the value of `mode` in the `config.conf` file of the ConfigMap `kube-proxy` in `kube-system`.
-2. `proxy-pods-ready`: the number of kube-proxy Pods that are ready, from the status of the DaemonSet `kube-proxy`.
-3. `probe-cluster-ip`: the cluster IP of the Service `probe` in `starfleet`.
-4. `probe-endpoints`: the number of ready endpoint addresses of the Service `probe`.
-
-The grader reads the same values from the live API and compares them with your ConfigMap. Do not change kube-proxy or any workload.
+Do not delete or replace the DaemonSet `kube-proxy`, and do not change the Deployment `probe` or the Service `probe`.

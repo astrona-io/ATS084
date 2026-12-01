@@ -1,18 +1,11 @@
 # Summary
 
-The Kubernetes network model fixes the result: every Pod has its own address, Pods reach each other without address translation and every Service works. It leaves the implementation to a CNI plugin and, for Services, to kube-proxy or to the plugin itself. The container runtime calls the plugin with `ADD` when a Pod starts and with `DEL` when it stops, and the plugin creates the interface, assigns the address and connects the Pod to the network.
+The Kubernetes network model fixes the result: every pod has its own address, pods reach each other without address translation, and every Service works. It leaves the work to a Container Network Interface (CNI) plugin and, for Services, to kube-proxy or to the plugin itself. The container runtime calls the plugin with `ADD` when a pod starts and with `DEL` when it stops, finds it through the configuration in `/etc/cni/net.d` and the binaries in `/opt/cni/bin`, and the plugin creates the interface, assigns the address and connects the pod.
 
-## What you learned
+Plugins differ in how they connect nodes and what else they do. Flannel uses a VXLAN overlay and does not enforce NetworkPolicy. Calico routes pods, can share routes with BGP, enforces policy and can replace kube-proxy with its eBPF data plane. Cilium uses an eBPF data path, enforces policy by identity, shows flows through Hubble and can replace kube-proxy. kindnet is the small default plugin of kind test clusters. Changing the plugin of a running cluster is a migration, not a setting.
 
-Plugins differ in how they connect nodes and what else they enforce. Flannel uses a VXLAN overlay and does not enforce NetworkPolicy. Calico routes Pods, can share routes with BGP and enforces policy. Cilium uses an eBPF data path, enforces policy by identity and can replace kube-proxy. kindnet is a small plugin for test clusters. A change of plugin is a migration of the whole cluster.
+Cilium serves Services from eBPF maps that its agent fills from the same Services and EndpointSlices that kube-proxy reads. For connections from pods, Socket LB chooses the backend at the `connect()` call, so the packets carry the pod address from the start; `socketLB.hostNamespaceOnly` moves pod traffic back to translation at the tc hook when a workload needs the original cluster IP. Node port and other outside traffic is translated at the tc hook of the node device. A cluster without kube-proxy is built without the kube-proxy add-on, and the agent gets a direct API server address through `k8sServiceHost` and `k8sServicePort`.
 
-An eBPF plugin serves Services with maps in the kernel. For connections from Pods it chooses the backend at the `connect()` call, so packets carry the Pod address from the start. For node ports and outside traffic it translates packets at the network device. A cluster without kube-proxy needs the kube-proxy phase skipped at creation, and the plugin needs a direct address for the API server because the Service for the API server does not work before the plugin runs.
-
-You check the replacement with the agent status and the list of Services that the agent knows. You also confirm that no kube-proxy DaemonSet and no `KUBE-SVC` chains exist. Debugging moves from iptables or nftables rules to the tools of the plugin.
-
-- A CNI plugin connects Pods and does not create Services.
-- Running both kube-proxy and a replacement gives two components on the same packets.
-- `kubeProxyReplacement=true` stops the agent when the kernel lacks a feature.
-- The kernel version limits which plugins and modes can run.
+You prove the replacement with the `KubeProxyReplacement` line of `cilium-dbg status`, the frontends in `cilium-dbg service list`, the kernel maps in `cilium-dbg bpf lb list`, and a request that succeeds while no kube-proxy pod and no `KUBE-SVC` chain exist. `hubble observe` in an agent shows the flows of its node, and a cluster-wide or browser view needs Hubble Relay and Hubble UI. All of these tools talk to one agent, so a fault on one node is read on that node.
 
 <!-- astrona:playground:destroy -->

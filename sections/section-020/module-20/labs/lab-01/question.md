@@ -1,21 +1,9 @@
----
-draft: true
-exam_objectives:
-- Understanding kube-proxy and CNI Alternatives
----
 # Verify Services Without kube-proxy
 
-Solve this question on: `terminal`
+The cluster has no kube-proxy: Cilium serves every Service with eBPF programs. The team needs the `probe` pods in `starfleet-084-020-02-01` on a node port, and a record that proves which component serves Services.
 
-This cluster runs without kube-proxy. Cilium serves the Services. Show that Services and node ports work and record the facts.
+1. Create a NodePort Service `probe-node` in `starfleet-084-020-02-01` that selects the `probe` pods, listens on TCP port 9898, forwards to container port 9898 and uses node port 30081.
+2. Make sure `shuttle` reaches `probe-node` at `http://<node address>:30081/healthz` through the InternalIP address of each node, and that the Cilium agent lists the node port 30081 frontend.
+3. Create the ConfigMap `datapath-report` in `starfleet-084-020-02-01` with the keys `kube-proxy-pods` (the number of pods with the label `k8s-app=kube-proxy` in `kube-system`), `cilium-agents-ready` (the ready pods of the DaemonSet `cilium`) and `kube-proxy-replacement` (the first word after `KubeProxyReplacement:` in `cilium-dbg status`).
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
-
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-084-lab-020-02-01)"
-```
-
-1. Create a NodePort Service `probe-node` in `starfleet` that selects the `probe` Pods, uses port 9898 and uses the node port 30081.
-2. Create the ConfigMap `datapath-report` in `starfleet` with these keys: `kube-proxy-pods`, the number of Pods that have the label `k8s-app=kube-proxy` in `kube-system`; `cilium-agents-ready`, the number of ready Cilium agent Pods from the DaemonSet `cilium`; `probe-cluster-ip`, the cluster IP of the Service `probe`.
-
-A request from `shuttle` to `http://probe.starfleet:9898/healthz` must return 200, and a request from `shuttle` to port 30081 on the internal address of a node must return 200.
+Do not install kube-proxy, and do not change the Cilium installation, the Deployment `probe` or the Service `probe`.

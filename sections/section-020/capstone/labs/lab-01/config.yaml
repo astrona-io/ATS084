@@ -4,9 +4,10 @@ apiVersion: astrona.io/v1
 metadata:
   name: ats-084-lab-020-cap
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -19,37 +20,43 @@ runtime:
       podSubnet: 10.244.0.0/16
 bootstrap:
   init:
-  - name: seed-environment
-    description: "Cilium replaces kube-proxy. The Service `probe` has a wrong selector and no target port. No NodePort Service and no report exist."
+  - name: seed-lab
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: probe-repaired
-    description: "The Service probe forwards port 80 to both Pods"
+    description: The Service probe selects app=probe, exposes port 80 forwarded to the container port named http, has 2 ready endpoints and answers shuttle with 200
     type: file
     source: validation/validate-probe-repaired.sh
-    hint: "Fix the selector and use targetPort http."
-  - name: probe-node-settings
-    description: "The Service probe-node is a NodePort Service on 30082 with Local policy"
+    points: 1
+  - name: probe-node-local
+    description: The NodePort Service probe-node uses node port 30082, externalTrafficPolicy Local and target port http, shuttle reaches it through the worker address, and Cilium lists the 30082 frontend
     type: file
-    source: validation/validate-probe-node-settings.sh
-    hint: "Set nodePort 30082, targetPort http and externalTrafficPolicy Local."
-  - name: report-proxy-and-agents
-    description: "The report holds the live kube-proxy Pod count and ready agent count"
+    source: validation/validate-probe-node-local.sh
+    points: 1
+  - name: report-datapath
+    description: The ConfigMap datapath-report holds the live kube-proxy pod count (0) and the ready Cilium agent count
     type: file
-    source: validation/validate-report-proxy-and-agents.sh
-    hint: "Count Pods with k8s-app=kube-proxy and read numberReady of the cilium DaemonSet."
+    source: validation/validate-report-datapath.sh
+    points: 1
   - name: report-probe
-    description: "The report holds the live cluster IP and endpoint count of probe"
+    description: The ConfigMap datapath-report holds the live cluster IP of probe and its ready endpoint count after the repair
     type: file
     source: validation/validate-report-probe.sh
-    hint: "Read the cluster IP and count the ready endpoints."
-teardown:
-  keepCluster: false
+    points: 1

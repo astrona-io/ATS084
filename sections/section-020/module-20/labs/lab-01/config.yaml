@@ -4,9 +4,10 @@ apiVersion: astrona.io/v1
 metadata:
   name: ats-084-lab-020-02-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -19,37 +20,38 @@ runtime:
       podSubnet: 10.244.0.0/16
 bootstrap:
   init:
-  - name: seed-environment
-    description: "Cilium replaces kube-proxy. The Service `probe` exists. No NodePort Service and no report exist."
+  - name: seed-lab
     type: file
     source: bootstrap/setup.sh
-testing:
-  init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
-    type: file
-    source: solution/apply.sh
-validation:
-  scripts:
-  - name: probe-node-created
-    description: "The Service probe-node is a NodePort Service on 30081"
-    type: file
-    source: validation/validate-probe-node-created.sh
-    hint: "Create probe-node with type NodePort and nodePort 30081."
-  - name: cluster-ip-reachable
-    description: "shuttle reaches probe through the cluster IP name"
-    type: file
-    source: validation/validate-cluster-ip-reachable.sh
-    hint: "Call http://probe.starfleet:9898/healthz from shuttle."
-  - name: node-port-reachable
-    description: "shuttle reaches probe through a node address and the node port"
-    type: file
-    source: validation/validate-node-port-reachable.sh
-    hint: "Use the InternalIP of a node and port 30081."
-  - name: report-values
-    description: "The report holds the live kube-proxy and agent counts and the cluster IP"
-    type: file
-    source: validation/validate-report-values.sh
-    hint: "Count Pods with k8s-app=kube-proxy, read numberReady of the cilium DaemonSet and the cluster IP of probe."
 teardown:
   keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: probe-node
+    description: The NodePort Service probe-node selects app=probe on TCP port 9898, forwards to container port 9898 and uses node port 30081
+    type: file
+    source: validation/validate-probe-node.sh
+    points: 1
+  - name: node-port-served
+    description: With no kube-proxy in the cluster, shuttle reaches probe-node through the address of each node, and cilium-dbg service list shows the 30081 frontend
+    type: file
+    source: validation/validate-node-port-served.sh
+    points: 1
+  - name: datapath-report
+    description: The ConfigMap datapath-report holds the live kube-proxy pod count, the ready Cilium agent count and the KubeProxyReplacement status of the agent
+    type: file
+    source: validation/validate-datapath-report.sh
+    points: 1

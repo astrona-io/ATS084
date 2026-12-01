@@ -1,33 +1,38 @@
 # How kube-proxy Implements Services
 
-A Service address is virtual. Something on every node must notice each Service and each endpoint, and must turn the virtual address into a Pod address. On most clusters that component is kube-proxy. This module explains what it watches, which rules it writes in each mode, and how to read them.
+A Service address is virtual. No pod and no network interface owns the cluster IP of a Service, yet a request to it reaches a pod. Something on every node must notice each Service and each endpoint, and must turn the virtual address into a pod address. On most clusters that component is kube-proxy.
 
-Keep one sentence in mind: **kube-proxy does not carry packets. It programs the kernel of each node, and the kernel rewrites and forwards the packets.**
+kube-proxy does not carry packets. It runs on every node, watches the API server, and programs the kernel of its node. The kernel then rewrites and forwards each packet by itself. This module explains what kube-proxy watches, which rules it writes in each of its modes, and how you read those rules when a Service does not answer.
 
-The module has two parts. The first part describes the three modes and the rule structure each one builds. The second part shows how to read the active mode, the rules of one Service and the connection tracking table.
+## What you will learn
 
-## Learning objectives
+After this module, you can:
 
-After this module you can:
+- explain what kube-proxy watches and what it writes on each node;
+- compare the iptables, IP Virtual Server (IPVS) and nftables modes, including the deprecation of IPVS and the differences you meet when you move to nftables;
+- read which mode a cluster asks for and which mode actually runs, and change the mode;
+- follow one Service from its cluster IP and EndpointSlice into the node rules;
+- explain how connection tracking keeps an established connection on its pod when the rules change.
 
-- Explain what kube-proxy watches and what it writes on each node.
-- Compare the iptables, IPVS and nftables modes.
-- Describe the chain structure of the iptables and nftables modes.
-- Read the active mode of kube-proxy from its configuration.
-- Explain how connection tracking keeps established connections working when rules change.
+## How the module is laid out
+
+**The kube-proxy Modes** describes what kube-proxy reads and the rule structure that each mode builds in the kernel. **Reading kube-proxy State** then shows where the mode is set, how to follow one Service through the rules, and how the connection tracking table and the health and metrics ports help you find a fault. A lab follows it, in which you move a cluster from iptables to nftables mode and prove that the new rules serve a node port.
 
 ## Before you start
 
-You need the Service basics: a Service has a cluster IP and a selector, and EndpointSlices list the Pod addresses.
+You should know the Service basics: a Service has a cluster IP and a selector, and its EndpointSlices list the addresses of the ready pods it selects. You should be able to use `kubectl get`, `kubectl apply` and `kubectl exec`.
 
-Your playground is a two-node kind cluster running Kubernetes 1.35. The cluster runs kube-proxy in nftables mode with the default network plugin. Netfilter is the packet filtering framework of the Linux kernel, and nftables is its newer rule interface.
+## Your playground
+
+Your playground is a `kind` cluster with one control-plane node and one worker. It runs Kubernetes v1.35 with the default kind network plugin and kube-proxy in nftables mode. Netfilter is the packet filtering framework of the Linux kernel, and nftables is its newer rule interface. The cluster already runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |
-| `starfleet` | Deployment `probe` (2 replicas) and Service `probe` | A small HTTP server on port 9898 |
-| `starfleet` | Pod `shuttle` | A client Pod with `curl` |
-| `outpost` | Pod `drifter` | A client Pod with `curl` in another namespace |
+| `starfleet` | `probe` Deployment, two pods, label `app: probe` | A small web server (podinfo) that listens on port 9898 |
+| `starfleet` | `probe` Service | Port 9898, forwards to port 9898 of the `probe` pods |
+| `starfleet` | `shuttle` pod | A client pod with `curl` |
+| `outpost` | `drifter` pod | A client pod with `curl`, in another namespace |
 
-Launch the playground now and keep it running while you read the parts:
+Start your playground now and keep it running while you read:
 
 <!-- astrona:playground -->
