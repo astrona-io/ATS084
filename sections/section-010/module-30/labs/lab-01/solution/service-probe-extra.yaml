@@ -1,10 +1,10 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: probe-fixed 10.96.0.50
+  name: probe-extra
   namespace: starfleet-084-010-03-01
 spec:
-  clusterIP: 
+  clusterIP: 10.97.0.20
   selector:
     app: probe
   ports:

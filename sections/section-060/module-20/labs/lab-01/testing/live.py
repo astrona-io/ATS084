@@ -86,7 +86,9 @@ def redirect_rule():
 if wants('header-match'):
     rule = canary_rule()
     assert backends(rule) == [('web-green', 9898)], 'The canary rule must send requests to the Service web-green on port 9898 only'
-    defaults = [item for item in web_rules() if not item.get('matches')]
+    # The HTTPRoute CRD defaults a rule without matches to one PathPrefix / match.
+    catch_all = [{}, {'path': {'type': 'PathPrefix', 'value': '/'}}]
+    defaults = [item for item in web_rules() if all(match in catch_all for match in item.get('matches') or [])]
     assert defaults and backends(defaults[-1]) == [('web-blue', 9898)], 'Keep a last rule without matches that sends requests to web-blue on port 9898'
     expect_attached(HTTPROUTE, 'web', NS)
     canary = request('web.lab.test', headers=['x-env: canary'])

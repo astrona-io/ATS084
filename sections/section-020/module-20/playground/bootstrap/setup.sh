@@ -6,7 +6,6 @@ if [[ "$(kubectl config current-context)" != "kind-astro-ats-084-playground-020-
   exit 1
 fi
 bootstrap_directory="$(cd "$(dirname "$0")" && pwd)"
-kubectl wait --for=condition=Ready nodes --all --timeout=180s
 chart_path="$(mktemp)"
 trap 'rm -f "$chart_path"' EXIT
 curl --fail --silent --show-error --location --max-time 120 https://helm.cilium.io/cilium-1.21.0-pre.4.tgz -o "$chart_path"
