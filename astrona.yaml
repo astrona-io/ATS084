@@ -1,4 +1,4 @@
-# Course manifest. Reading pages stay draft until review. Labs and playgrounds are UNTESTED: static checks only.
+# Course manifest. Reading pages stay draft until review. Labs and playgrounds are
 training:
   id: ATS084
   title: 'CKNE: Service Networking and DNS'

@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Cilium Without kube-proxy (PLAYGROUND). UNTESTED: static checks only. Ungraded sandbox: no task, no submit.
+# Cilium Without kube-proxy (PLAYGROUND). Ungraded sandbox: no task, no submit.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-084-playground-020-02

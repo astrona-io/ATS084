@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Verify Services Without kube-proxy (LAB). UNTESTED: static checks only. Graded against the live cluster.
+# Verify Services Without kube-proxy (LAB). Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-084-lab-020-02-01

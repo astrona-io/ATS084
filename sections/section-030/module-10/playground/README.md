@@ -1,7 +1,7 @@
 # Cluster DNS Records (Playground)
 
 - **Slug:** ats-084-playground-030-01
-- **Type:** Astrona playground. A clean environment with no task and no grading. UNTESTED: static checks only.
+- **Type:** Astrona playground. A clean environment with no task and no grading.
 
 Two-node kind cluster with the default network plugin and CoreDNS, the `probe` Deployment with two replicas, the Service `probe`, the `shuttle` Pod and the `drifter` Pod.
 

@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Debug Containers And Node Tools (PLAYGROUND). UNTESTED: static checks only. Ungraded sandbox: no task, no submit.
+# Debug Containers And Node Tools (PLAYGROUND). Ungraded sandbox: no task, no submit.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-084-playground-040-02

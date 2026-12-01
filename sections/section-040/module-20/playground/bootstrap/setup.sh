@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Creates the starting state. UNTESTED: static checks only.
+# Creates the starting state.
 set -euo pipefail
 if [[ "$(kubectl config current-context)" != "kind-astro-ats-084-playground-040-02" ]]; then
   printf 'Refusing to operate on another Kubernetes context\n' >&2

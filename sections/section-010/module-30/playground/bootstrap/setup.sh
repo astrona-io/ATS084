@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Creates the starting state. UNTESTED: static checks only.
+# Creates the starting state.
 set -euo pipefail
 context="${ASTRONA_KUBE_CONTEXT:-kind-astro-ats-084-playground-010-03}"
 if [[ "$(kubectl config current-context)" != "$context" ]]; then
