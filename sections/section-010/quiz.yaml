@@ -16,7 +16,7 @@ questions:
     difficulty: beginner
     learning_objective: "Explain why a ClusterIP is a virtual address"
     source_readings:
-      - sections/section-010/module-01/course-01-service-types-and-the-virtual-ip.md
+      - sections/section-010/module-10/course-010-service-types-and-the-virtual-ip.md
     prompt: "A client Pod connects to the cluster IP of a Service. Which statement describes where the cluster IP lives?"
     options:
       - id: a
@@ -39,7 +39,7 @@ questions:
     difficulty: beginner
     learning_objective: "Name the Service types"
     source_readings:
-      - sections/section-010/module-01/course-01-service-types-and-the-virtual-ip.md
+      - sections/section-010/module-10/course-010-service-types-and-the-virtual-ip.md
     prompt: "Which Service type allocates no cluster IP and makes the cluster DNS return the addresses of the ready Pods?"
     options:
       - id: a
@@ -62,7 +62,7 @@ questions:
     difficulty: beginner
     learning_objective: "Explain how a selector becomes EndpointSlices"
     source_readings:
-      - sections/section-010/module-01/course-02-selectors-and-endpointslices.md
+      - sections/section-010/module-10/course-020-selectors-and-endpointslices.md
     prompt: "A Service exists, but clients get no answer and `kubectl describe service` shows no endpoints. The Pods are running and ready. What is the most likely cause?"
     options:
       - id: a
@@ -85,7 +85,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Create a Service without a selector"
     source_readings:
-      - sections/section-010/module-01/course-02-selectors-and-endpointslices.md
+      - sections/section-010/module-10/course-020-selectors-and-endpointslices.md
     prompt: "You create a Service without a selector and an EndpointSlice with the backend address, but the Service has no endpoints. Which field of the EndpointSlice is most likely missing?"
     options:
       - id: a
@@ -108,7 +108,7 @@ questions:
     difficulty: beginner
     learning_objective: "Map port, targetPort and nodePort"
     source_readings:
-      - sections/section-010/module-02/course-01-ports-and-protocols.md
+      - sections/section-010/module-20/course-010-ports-and-protocols.md
     prompt: "A Service has `port: 80` and no `targetPort`. The container listens on 9898. What happens to a connection to the Service?"
     options:
       - id: a
@@ -131,7 +131,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Write a multi-port Service"
     source_readings:
-      - sections/section-010/module-02/course-01-ports-and-protocols.md
+      - sections/section-010/module-20/course-010-ports-and-protocols.md
     prompt: "A Service exposes two ports. What does the API server require?"
     options:
       - id: a
@@ -154,7 +154,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain externalTrafficPolicy"
     source_readings:
-      - sections/section-010/module-02/course-02-traffic-policies-and-affinity.md
+      - sections/section-010/module-20/course-020-traffic-policies-and-affinity.md
     prompt: "A NodePort Service uses `externalTrafficPolicy: Local`. A node receives a connection and has no ready local endpoint. What happens?"
     options:
       - id: a
@@ -177,7 +177,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Configure session affinity"
     source_readings:
-      - sections/section-010/module-02/course-02-traffic-policies-and-affinity.md
+      - sections/section-010/module-20/course-020-traffic-policies-and-affinity.md
     prompt: "What does `sessionAffinity: ClientIP` use to keep a client on one Pod?"
     options:
       - id: a
@@ -200,7 +200,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain trafficDistribution"
     source_readings:
-      - sections/section-010/module-02/course-02-traffic-policies-and-affinity.md
+      - sections/section-010/module-20/course-020-traffic-policies-and-affinity.md
     prompt: "How does `trafficDistribution: PreferClose` differ from `internalTrafficPolicy: Local`?"
     options:
       - id: a
@@ -223,7 +223,7 @@ questions:
     difficulty: beginner
     learning_objective: "Name what a NodePort Service adds"
     source_readings:
-      - sections/section-010/module-01/course-01-service-types-and-the-virtual-ip.md
+      - sections/section-010/module-10/course-010-service-types-and-the-virtual-ip.md
     prompt: "What is the default range of node ports?"
     options:
       - id: a

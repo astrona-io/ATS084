@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "CKS reusable question bank v1",
+  "title": "CKNE reusable question bank v1",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -26,11 +26,11 @@
       "minLength": 1
     },
     "course_id": {
-      "pattern": "^(ATS031|ATS032|ATS033|ATS034|ATS035|ATS036)$",
+      "pattern": "^(ATS083|ATS084|ATS085|ATS086|ATS087)$",
       "type": "string"
     },
     "exam_code": {
-      "const": "CKS"
+      "const": "CKNE"
     },
     "status": {
       "enum": [

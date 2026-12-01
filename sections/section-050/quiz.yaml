@@ -16,7 +16,7 @@ questions:
     difficulty: beginner
     learning_objective: "State the job of each probe"
     source_readings:
-      - sections/section-050/module-01/course-01-startup-liveness-and-readiness-probes.md
+      - sections/section-050/module-10/course-010-startup-liveness-and-readiness-probes.md
     prompt: "What happens when a readiness probe fails?"
     options:
       - id: a
@@ -39,7 +39,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Use a startup probe"
     source_readings:
-      - sections/section-050/module-01/course-01-startup-liveness-and-readiness-probes.md
+      - sections/section-050/module-10/course-010-startup-liveness-and-readiness-probes.md
     prompt: "Why use a startup probe for a slow application?"
     options:
       - id: a
@@ -62,7 +62,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Compute probe timing"
     source_readings:
-      - sections/section-050/module-01/course-01-startup-liveness-and-readiness-probes.md
+      - sections/section-050/module-10/course-010-startup-liveness-and-readiness-probes.md
     prompt: "A liveness probe has periodSeconds 10 and failureThreshold 3. About how long after the application stops answering is the container restarted?"
     options:
       - id: a
@@ -85,7 +85,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Choose what a liveness probe checks"
     source_readings:
-      - sections/section-050/module-01/course-01-startup-liveness-and-readiness-probes.md
+      - sections/section-050/module-10/course-010-startup-liveness-and-readiness-probes.md
     prompt: "What is the risk of a liveness probe that checks a shared database?"
     options:
       - id: a
@@ -108,7 +108,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Read endpoint conditions"
     source_readings:
-      - sections/section-050/module-01/course-02-readiness-and-the-endpoint-list.md
+      - sections/section-050/module-10/course-020-readiness-and-the-endpoint-list.md
     prompt: "Which conditions does the endpoint of a terminating Pod that still passes its probe have?"
     options:
       - id: a
@@ -131,7 +131,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Know what a missing probe does"
     source_readings:
-      - sections/section-050/module-01/course-02-readiness-and-the-endpoint-list.md
+      - sections/section-050/module-10/course-020-readiness-and-the-endpoint-list.md
     prompt: "What happens to a Deployment without a readiness probe during a rollout?"
     options:
       - id: a
@@ -154,7 +154,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain the shutdown race"
     source_readings:
-      - sections/section-050/module-02/course-01-the-pod-shutdown-sequence.md
+      - sections/section-050/module-20/course-010-the-pod-shutdown-sequence.md
     prompt: "Why can requests fail when a Pod is deleted without a preStop delay?"
     options:
       - id: a
@@ -177,7 +177,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Size the grace period"
     source_readings:
-      - sections/section-050/module-02/course-01-the-pod-shutdown-sequence.md
+      - sections/section-050/module-20/course-010-the-pod-shutdown-sequence.md
     prompt: "What must the grace period cover?"
     options:
       - id: a
@@ -200,7 +200,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Use a disruption budget"
     source_readings:
-      - sections/section-050/module-02/course-02-rollouts-disruption-budgets-and-drains.md
+      - sections/section-050/module-20/course-020-rollouts-disruption-budgets-and-drains.md
     prompt: "Which events does a PodDisruptionBudget limit?"
     options:
       - id: a
@@ -223,7 +223,7 @@ questions:
     difficulty: advanced
     learning_objective: "Find a blocking budget"
     source_readings:
-      - sections/section-050/module-02/course-02-rollouts-disruption-budgets-and-drains.md
+      - sections/section-050/module-20/course-020-rollouts-disruption-budgets-and-drains.md
     prompt: "A Deployment has 3 replicas and a PodDisruptionBudget with minAvailable 3. What happens during a node drain?"
     options:
       - id: a

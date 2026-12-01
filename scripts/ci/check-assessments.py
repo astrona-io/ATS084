@@ -27,7 +27,7 @@ def check_bank(root, path, bank, readings, anchor, ids):
 
 def validate(root):
     schema = json.loads((Path(__file__).with_name('question-bank.schema.json')).read_text())
-    # The final domain quiz covers the whole course, so the 5-15 module bank size does not apply.
+    # The final domain quiz covers the whole course, so the 5-15 section bank size does not apply.
     final_quiz = json.loads(json.dumps(schema))
     final_quiz['properties']['questions'].pop('maxItems')
     course = yaml.safe_load((root / 'astrona.yaml').read_text())

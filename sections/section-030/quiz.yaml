@@ -16,7 +16,7 @@ questions:
     difficulty: beginner
     learning_objective: "Write the full name of a Service"
     source_readings:
-      - sections/section-030/module-01/course-01-service-and-pod-dns-records.md
+      - sections/section-030/module-10/course-010-service-and-pod-dns-records.md
     prompt: "What is the full name of the Service web in the namespace shop with the default cluster domain?"
     options:
       - id: a
@@ -39,7 +39,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Compare record types by Service kind"
     source_readings:
-      - sections/section-030/module-01/course-01-service-and-pod-dns-records.md
+      - sections/section-030/module-10/course-010-service-and-pod-dns-records.md
     prompt: "What does a query for a headless Service with three ready Pods return?"
     options:
       - id: a
@@ -62,7 +62,7 @@ questions:
     difficulty: beginner
     learning_objective: "Describe an ExternalName Service"
     source_readings:
-      - sections/section-030/module-01/course-01-service-and-pod-dns-records.md
+      - sections/section-030/module-10/course-010-service-and-pod-dns-records.md
     prompt: "What does an ExternalName Service do?"
     options:
       - id: a
@@ -85,7 +85,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain Pod address records"
     source_readings:
-      - sections/section-030/module-01/course-01-service-and-pod-dns-records.md
+      - sections/section-030/module-10/course-010-service-and-pod-dns-records.md
     prompt: "What does a query for 10-244-1-7.starfleet.pod.cluster.local prove about a Pod?"
     options:
       - id: a
@@ -108,7 +108,7 @@ questions:
     difficulty: beginner
     learning_objective: "Read the resolver file"
     source_readings:
-      - sections/section-030/module-01/course-02-how-a-pod-resolves-a-name.md
+      - sections/section-030/module-10/course-020-how-a-pod-resolves-a-name.md
     prompt: "Which address does the nameserver line of a Pod resolver file hold by default?"
     options:
       - id: a
@@ -131,7 +131,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain ndots"
     source_readings:
-      - sections/section-030/module-01/course-02-how-a-pod-resolves-a-name.md
+      - sections/section-030/module-10/course-020-how-a-pod-resolves-a-name.md
     prompt: "With ndots 5, how is the name example.org looked up?"
     options:
       - id: a
@@ -154,7 +154,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Locate the Corefile"
     source_readings:
-      - sections/section-030/module-02/course-01-the-corefile-and-its-plugins.md
+      - sections/section-030/module-20/course-010-the-corefile-and-its-plugins.md
     prompt: "Where does CoreDNS read its configuration in a Kubernetes cluster?"
     options:
       - id: a
@@ -177,7 +177,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Apply a rewrite rule"
     source_readings:
-      - sections/section-030/module-02/course-01-the-corefile-and-its-plugins.md
+      - sections/section-030/module-20/course-010-the-corefile-and-its-plugins.md
     prompt: "What does a rewrite name exact rule change?"
     options:
       - id: a
@@ -200,7 +200,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Choose a DNS policy"
     source_readings:
-      - sections/section-030/module-02/course-02-pod-dns-policy-and-tuning.md
+      - sections/section-030/module-20/course-020-pod-dns-policy-and-tuning.md
     prompt: "What does dnsPolicy Default give a Pod?"
     options:
       - id: a
@@ -223,7 +223,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Tune lookups"
     source_readings:
-      - sections/section-030/module-02/course-02-pod-dns-policy-and-tuning.md
+      - sections/section-030/module-20/course-020-pod-dns-policy-and-tuning.md
     prompt: "What is a valid way to reduce extra queries for external names in one workload?"
     options:
       - id: a

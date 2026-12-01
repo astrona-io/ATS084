@@ -16,7 +16,7 @@ questions:
     difficulty: beginner
     learning_objective: "Explain what kube-proxy watches and writes"
     source_readings:
-      - sections/section-020/module-01/course-01-kube-proxy-modes.md
+      - sections/section-020/module-10/course-010-kube-proxy-modes.md
     prompt: "What does kube-proxy do on each node?"
     options:
       - id: a
@@ -39,7 +39,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Describe the iptables chain structure"
     source_readings:
-      - sections/section-020/module-01/course-01-kube-proxy-modes.md
+      - sections/section-020/module-10/course-010-kube-proxy-modes.md
     prompt: "In iptables mode, which chain type performs the DNAT to one Pod address?"
     options:
       - id: a
@@ -62,7 +62,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Compare the kube-proxy modes"
     source_readings:
-      - sections/section-020/module-01/course-01-kube-proxy-modes.md
+      - sections/section-020/module-10/course-010-kube-proxy-modes.md
     prompt: "Which statement about the lookup cost is correct?"
     options:
       - id: a
@@ -85,7 +85,7 @@ questions:
     difficulty: beginner
     learning_objective: "Read the active mode"
     source_readings:
-      - sections/section-020/module-01/course-02-reading-kube-proxy-state.md
+      - sections/section-020/module-10/course-020-reading-kube-proxy-state.md
     prompt: "Where does the kube-proxy mode come from on a kubeadm-based cluster?"
     options:
       - id: a
@@ -108,7 +108,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain connection tracking"
     source_readings:
-      - sections/section-020/module-01/course-02-reading-kube-proxy-state.md
+      - sections/section-020/module-10/course-020-reading-kube-proxy-state.md
     prompt: "An endpoint is removed from a Service. What happens to a TCP connection that is already open to that Pod?"
     options:
       - id: a
@@ -131,7 +131,7 @@ questions:
     difficulty: beginner
     learning_objective: "State what a CNI plugin does"
     source_readings:
-      - sections/section-020/module-02/course-01-cni-plugins-compared.md
+      - sections/section-020/module-20/course-010-cni-plugins-compared.md
     prompt: "What does a CNI plugin do when the runtime calls it with ADD?"
     options:
       - id: a
@@ -154,7 +154,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Compare common plugins"
     source_readings:
-      - sections/section-020/module-02/course-01-cni-plugins-compared.md
+      - sections/section-020/module-20/course-010-cni-plugins-compared.md
     prompt: "Which requirement excludes Flannel as the only networking component?"
     options:
       - id: a
@@ -177,7 +177,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain socket-level load balancing"
     source_readings:
-      - sections/section-020/module-02/course-02-replacing-kube-proxy-with-ebpf.md
+      - sections/section-020/module-20/course-020-replacing-kube-proxy-with-ebpf.md
     prompt: "How does Cilium choose a backend for a connection from a Pod to a cluster IP?"
     options:
       - id: a
@@ -200,7 +200,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Install without kube-proxy"
     source_readings:
-      - sections/section-020/module-02/course-02-replacing-kube-proxy-with-ebpf.md
+      - sections/section-020/module-20/course-020-replacing-kube-proxy-with-ebpf.md
     prompt: "Why does Cilium need k8sServiceHost and k8sServicePort when it replaces kube-proxy?"
     options:
       - id: a
@@ -223,7 +223,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Verify the replacement"
     source_readings:
-      - sections/section-020/module-02/course-02-replacing-kube-proxy-with-ebpf.md
+      - sections/section-020/module-20/course-020-replacing-kube-proxy-with-ebpf.md
     prompt: "Which check shows that Cilium serves a Service on a cluster without kube-proxy?"
     options:
       - id: a

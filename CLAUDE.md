@@ -146,11 +146,11 @@ Strict guidelines:
   - `README.md`, `# Introduction`: what the introduction covers and its three
     pages, named in prose (no links), ending with the topic the course starts
     with.
-  - `course-01-welcome.md`, `# Welcome To The Course`: who the course is for,
+  - `course-010-welcome.md`, `# Welcome To The Course`: who the course is for,
     the exam domain and what the reader can do at the end, the words the
     course uses, the example app, how the course is laid out and how to read
     a page.
-  - `course-02-get-your-machine-ready.md`, `# Get Your Machine Ready`: the
+  - `course-020-get-your-machine-ready.md`, `# Get Your Machine Ready`: the
     tools to install, the `astrona` commands used every day, and what to do
     when a start goes wrong.
   - `course-03-how-this-course-is-made.md`, `# How This Course Is Made`: how

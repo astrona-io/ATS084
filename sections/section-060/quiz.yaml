@@ -16,7 +16,7 @@ questions:
     difficulty: beginner
     learning_objective: "Name the role of each resource"
     source_readings:
-      - sections/section-060/module-01/course-01-roles-and-resources.md
+      - sections/section-060/module-10/course-010-roles-and-resources.md
     prompt: "Which resource names the controller that handles Gateways?"
     options:
       - id: a
@@ -39,7 +39,7 @@ questions:
     difficulty: beginner
     learning_objective: "Know what the CRDs do"
     source_readings:
-      - sections/section-060/module-01/course-01-roles-and-resources.md
+      - sections/section-060/module-10/course-010-roles-and-resources.md
     prompt: "What happens when the Gateway API CRDs are installed without a controller?"
     options:
       - id: a
@@ -62,7 +62,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Find who owns what"
     source_readings:
-      - sections/section-060/module-01/course-01-roles-and-resources.md
+      - sections/section-060/module-10/course-010-roles-and-resources.md
     prompt: "Who normally creates HTTPRoutes?"
     options:
       - id: a
@@ -85,7 +85,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Understand two-sided attachment"
     source_readings:
-      - sections/section-060/module-01/course-02-listeners-attachment-and-references.md
+      - sections/section-060/module-10/course-020-listeners-attachment-and-references.md
     prompt: "A route in the namespace `outpost` shows `NotAllowedByListeners`. What is the cause?"
     options:
       - id: a
@@ -108,7 +108,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Place a ReferenceGrant"
     source_readings:
-      - sections/section-060/module-01/course-02-listeners-attachment-and-references.md
+      - sections/section-060/module-10/course-020-listeners-attachment-and-references.md
     prompt: "Where is the ReferenceGrant created for a route in `outpost` that uses a Service in `starfleet`?"
     options:
       - id: a
@@ -131,7 +131,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Know the data path"
     source_readings:
-      - sections/section-060/module-01/course-02-listeners-attachment-and-references.md
+      - sections/section-060/module-10/course-020-listeners-attachment-and-references.md
     prompt: "How does the Envoy proxy of a Gateway send a request to a backend?"
     options:
       - id: a
@@ -154,7 +154,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Predict rule precedence"
     source_readings:
-      - sections/section-060/module-02/course-01-matches-filters-and-backends.md
+      - sections/section-060/module-20/course-010-matches-filters-and-backends.md
     prompt: "A rule has the prefix `/` and a header match. Another rule has only the prefix `/`. A request carries the header. Which rule handles it?"
     options:
       - id: a
@@ -177,7 +177,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Use weights"
     source_readings:
-      - sections/section-060/module-02/course-01-matches-filters-and-backends.md
+      - sections/section-060/module-20/course-010-matches-filters-and-backends.md
     prompt: "Two backends have the weights 90 and 10. What share of requests does the second backend receive on average?"
     options:
       - id: a
@@ -200,7 +200,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Read status reasons"
     source_readings:
-      - sections/section-060/module-02/course-02-route-status-and-failures.md
+      - sections/section-060/module-20/course-020-route-status-and-failures.md
     prompt: "A route is accepted but `ResolvedRefs` is False with `RefNotPermitted`. What is missing?"
     options:
       - id: a
@@ -223,7 +223,7 @@ questions:
     difficulty: advanced
     learning_objective: "Separate proxy errors from application errors"
     source_readings:
-      - sections/section-060/module-02/course-02-route-status-and-failures.md
+      - sections/section-060/module-20/course-020-route-status-and-failures.md
     prompt: "A request returns 404 with an empty generic body from the proxy. What does it mean?"
     options:
       - id: a
