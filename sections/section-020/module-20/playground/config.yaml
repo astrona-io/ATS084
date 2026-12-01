@@ -16,6 +16,8 @@ runtime:
     - quay.io/cilium/hubble-relay:v1.21.0-pre.4
     - quay.io/cilium/hubble-ui:v0.13.6
     - quay.io/cilium/hubble-ui-backend:v0.13.6
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    - curlimages/curl:8.22.0
     nodes:
       workers: 1
     networking:

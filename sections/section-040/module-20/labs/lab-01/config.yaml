@@ -11,6 +11,10 @@ runtime:
   type: kind
   kind:
     image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    - curlimages/curl:8.22.0
+    - busybox:1.36.1
     nodes:
       workers: 1
     networking:

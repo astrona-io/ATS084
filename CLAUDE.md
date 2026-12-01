@@ -360,19 +360,40 @@ before installation. Envoy Gateway 1.10 lists Kubernetes 1.34 to 1.37 as
 supported. The course pins a Cilium pre-release on purpose: the 1.21 line is
 the first one whose documentation lists Kubernetes 1.37 as tested (1.20.x
 stops at 1.36). Move to Cilium v1.21.0 GA when it ships, and take the new
-image tags from `helm template` of that chart. The Cilium values set
-`useDigest: false`, and every Cilium environment preloads the images that
-`helm template` of 1.21.0-pre.4 renders: `quay.io/cilium/cilium`,
-`operator-generic` and `hubble-relay` at `v1.21.0-pre.4`, `cilium-envoy` at
-`v1.40.2-1793191753-2b268f098fb50df0c1201524291992f48a959074`, and
-`hubble-ui` and `hubble-ui-backend` at `v0.13.6`. Cilium runs with Hubble
+image tags from `helm template` of that chart. Cilium runs with Hubble
 Relay and Hubble UI, and the Cilium playground and labs (section 020 module 20
 and capstone) open Hubble UI as a browser tab: `svc/hubble-ui` port 80 on host
 port 28081. Cilium's Gateway API support is not turned on; section 060 uses
-Envoy Gateway. `nicolaka/netshoot` is pinned as
-`v0.17@sha256:7c6d613e96cbd29bc74f2d1d35035eeb2ec5e7b1cfbbc3277bd697bc3db7b40a`. Section 060 uses an EnvoyProxy resource so that the
-proxy Service has the type `ClusterIP`, and tests send a Host header from a
-client pod. CoreDNS is the version that the kind node image ships.
+Envoy Gateway. Section 060 uses an EnvoyProxy resource so that the proxy
+Service has the type `ClusterIP` and the proxy image is set by tag, and tests
+send a Host header from a client pod. CoreDNS and the other kind system images
+are the versions that the kind node image ships.
+
+**Preload every image, in every environment.** Every lab and playground
+`config.yaml` lists in `runtime.kind.preloadImages` each image that the
+environment pulls: its workloads (`ghcr.io/stefanprodan/podinfo:6.15.0`,
+`curlimages/curl:8.22.0`), images used by bootstrap, grader, solution and
+module-page commands (`busybox:1.36.1`, `nicolaka/netshoot:v0.17`), and the
+images that installed charts render. When you add an image anywhere, add it to
+the `preloadImages` of every environment that uses it. Preload by tag, never
+by digest, and make the manifest or chart values use exactly that tag:
+
+- Cilium (section 020 module 20 and capstone): the values set
+  `useDigest: false`, so the pods use the tags that `helm template` of
+  1.21.0-pre.4 renders: `quay.io/cilium/cilium`, `operator-generic` and
+  `hubble-relay` at `v1.21.0-pre.4`, `cilium-envoy` at
+  `v1.40.2-1793191753-2b268f098fb50df0c1201524291992f48a959074`, and
+  `hubble-ui` and `hubble-ui-backend` at `v0.13.6`.
+- Envoy Gateway (section 060): `docker.io/envoyproxy/gateway:v1.10.0` (the
+  controller and the proxy's shutdown manager, from `helm template`) and
+  `docker.io/envoyproxy/envoy:distroless-v1.40.2`, the default proxy image of
+  Envoy Gateway 1.10.0, set by tag in the EnvoyProxy resource
+  (`envoyDeployment.container.image`). The tag resolves to
+  `sha256:09ca6f2140a61ad8df11779a4a30d52b48433d444466328494f9188c9c35eded`,
+  the digest the 1.10.0 source pins (checked 2026-12-01).
+- `nicolaka/netshoot:v0.17` resolves to
+  `sha256:7c6d613e96cbd29bc74f2d1d35035eeb2ec5e7b1cfbbc3277bd697bc3db7b40a`
+  (checked 2026-12-01); pages use the tag so that the preloaded image is used.
 
 Example workload names are `bridge`, `scout`, `shuttle`, `probe`, `drifter`,
 `starfleet` and `outpost`. Build only the workloads an exercise needs.
