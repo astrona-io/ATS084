@@ -1,0 +1,1 @@
+    rewrite name exact status.lab.test probe.starfleet-084-030-cap.svc.cluster.local

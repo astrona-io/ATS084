@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 370" width="840" height="370" role="img" aria-labelledby="title desc">
+  <title id="title">How CoreDNS routes a query through server blocks and plugins</title>
+  <desc id="desc">A query for a name under corp.test goes to the corp.test:53 server block, which forwards it to 192.0.2.53. Every other name goes to the .:53 block, where the plugins run in their built-in order: rewrite, hosts, kubernetes, forward. The hosts plugin passes unknown names on only with fallthrough; without it, it answers NXDOMAIN.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; stroke-dasharray: 6 5; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="box" x="20" y="150" width="150" height="60" rx="8"/>
+  <text x="95" y="174" text-anchor="middle">query</text>
+  <text class="code" x="95" y="196" text-anchor="middle">name?</text>
+  <rect class="frame" x="210" y="20" width="610" height="220" rx="10"/>
+  <text class="code strong" x="226" y="44">.:53</text>
+  <text class="label" x="270" y="44">every other name, plugins in built-in order</text>
+  <path class="line" d="M170 170 C 190 170, 190 110, 228 110" marker-end="url(#arrow)"/>
+  <rect class="box" x="230" y="80" width="125" height="60" rx="8"/>
+  <text class="code strong" x="292" y="106" text-anchor="middle">rewrite</text>
+  <text class="label" x="292" y="126" text-anchor="middle">changes the name</text>
+  <rect class="box" x="380" y="80" width="125" height="60" rx="8"/>
+  <text class="code strong" x="442" y="106" text-anchor="middle">hosts</text>
+  <text class="label" x="442" y="126" text-anchor="middle">fixed entries</text>
+  <rect class="box" x="530" y="80" width="125" height="60" rx="8"/>
+  <text class="code strong" x="592" y="106" text-anchor="middle">kubernetes</text>
+  <text class="label" x="592" y="126" text-anchor="middle">cluster names</text>
+  <rect class="box" x="680" y="80" width="125" height="60" rx="8"/>
+  <text class="code strong" x="742" y="106" text-anchor="middle">forward</text>
+  <text class="label" x="742" y="126" text-anchor="middle">upstream</text>
+  <path class="okline" d="M355 110 H378" marker-end="url(#arrowok)"/>
+  <path class="okline" d="M505 110 H528" marker-end="url(#arrowok)"/>
+  <path class="okline" d="M655 110 H678" marker-end="url(#arrowok)"/>
+  <text class="label good" x="517" y="70" text-anchor="middle">fallthrough</text>
+  <path class="dashed" d="M442 140 V180" marker-end="url(#arrowbad)"/>
+  <rect class="drop" x="330" y="182" width="230" height="46" rx="8"/>
+  <text x="445" y="210" text-anchor="middle">no fallthrough: NXDOMAIN</text>
+  <rect class="frame" x="210" y="270" width="610" height="80" rx="10"/>
+  <text class="code strong" x="226" y="294">corp.test:53</text>
+  <text class="label" x="340" y="294">longest matching zone wins</text>
+  <rect class="ask" x="530" y="292" width="270" height="44" rx="8"/>
+  <text class="code" x="665" y="319" text-anchor="middle">forward . 192.0.2.53</text>
+  <path class="line" d="M170 190 C 190 190, 190 314, 228 314" marker-end="url(#arrow)"/>
+  <text class="label" x="190" y="262" text-anchor="end">*.corp.test</text>
+</svg>

@@ -1,0 +1,90 @@
+{
+  "context": "kind-astro-ats-084-lab-030-01-01",
+  "cluster": "astro-ats-084-lab-030-01-01",
+  "namespace": "starfleet-084-030-01-01",
+  "resources": [
+    {
+      "kind": "deployment",
+      "name": "probe",
+      "namespace": "starfleet-084-030-01-01",
+      "expected": {
+        "metadata": {
+          "name": "probe",
+          "namespace": "starfleet-084-030-01-01"
+        },
+        "spec": {
+          "replicas": 2
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "pod",
+      "name": "shuttle",
+      "namespace": "starfleet-084-030-01-01",
+      "expected": {
+        "metadata": {
+          "name": "shuttle",
+          "namespace": "starfleet-084-030-01-01"
+        }
+      },
+      "state": "pod"
+    },
+    {
+      "kind": "service",
+      "name": "probe-pods",
+      "namespace": "starfleet-084-030-01-01",
+      "outcome": "headless-service",
+      "expected": {
+        "spec": {
+          "clusterIP": "None",
+          "selector": {
+            "app": "probe"
+          }
+        }
+      }
+    },
+    {
+      "kind": "pod",
+      "name": "beacon",
+      "namespace": "starfleet-084-030-01-01",
+      "outcome": "beacon-record",
+      "expected": {
+        "metadata": {
+          "labels": {
+            "app": "probe"
+          }
+        },
+        "spec": {
+          "hostname": "beacon",
+          "subdomain": "probe-pods"
+        }
+      },
+      "state": "pod"
+    },
+    {
+      "kind": "service",
+      "name": "probe-alias",
+      "namespace": "outpost-084-030-01-01",
+      "outcome": "alias-service",
+      "expected": {
+        "spec": {
+          "type": "ExternalName",
+          "externalName": "probe.starfleet-084-030-01-01.svc.cluster.local"
+        }
+      }
+    },
+    {
+      "kind": "configmap",
+      "name": "dns-report",
+      "namespace": "starfleet-084-030-01-01",
+      "outcome": "dns-report",
+      "expected": {
+        "metadata": {
+          "name": "dns-report"
+        }
+      }
+    }
+  ],
+  "behavior": []
+}

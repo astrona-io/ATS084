@@ -154,7 +154,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Compare record types by Service kind"
     source_readings:
-      - sections/section-030/module-10/course-010-service-and-pod-dns-records.md
+      - sections/section-030/module-10/course-010-service-dns-records.md
     prompt: "What does a query for a headless Service with three ready Pods return?"
     options:
       - id: a
@@ -177,7 +177,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain ndots"
     source_readings:
-      - sections/section-030/module-10/course-020-how-a-pod-resolves-a-name.md
+      - sections/section-030/module-10/course-030-how-a-pod-resolves-a-name.md
     prompt: "With ndots 5, how is the name example.org looked up?"
     options:
       - id: a
@@ -200,7 +200,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Tune lookups"
     source_readings:
-      - sections/section-030/module-20/course-020-pod-dns-policy-and-tuning.md
+      - sections/section-030/module-20/course-030-pod-dns-policy-and-tuning.md
     prompt: "What is a valid way to reduce extra queries for external names in one workload?"
     options:
       - id: a

@@ -1,33 +1,42 @@
 # Customizing The Corefile And Pod DNS
 
-The default DNS setup fits most clusters, and some clusters need more. A team may want to send one zone to its own DNS server, rename a legacy host, lower the cost of external lookups or give one Pod a different resolver. This module shows where each of those changes is made and how to check it.
+The default DNS setup of a cluster fits most workloads, and some clusters need more. A team may want to keep an old host name working after a move, send a company domain to its own DNS server, pin a legacy system to a fixed address, or cut the number of queries that one busy workload sends. Each of these changes is made in one of two places.
 
-Keep one sentence in mind: **the cluster-wide behavior lives in the Corefile of CoreDNS, and the behavior of one Pod lives in its DNS policy and `dnsConfig`.**
+Cluster-wide behavior lives in the Corefile, the configuration file of CoreDNS, which is stored in the ConfigMap `coredns` in `kube-system`. A change there affects every pod. The behavior of one workload lives in the `dnsPolicy` and `dnsConfig` fields of its pod, which the kubelet turns into the resolver file of that pod. This module covers both, and the habit of changing CoreDNS without breaking it.
 
-The module has two parts. The first part reads the Corefile and shows how to change it. The second part covers the DNS settings of a single Pod and the tuning of `ndots` and replicas.
+## What you will learn
 
-## Learning objectives
+After this module, you can:
 
-After this module you can:
+- name the job of each plugin in the default Corefile and say which ones must stay;
+- edit the `coredns` ConfigMap safely: save a copy, change it, read the logs and restore the copy if needed;
+- add a rewrite rule, a stub zone as an extra server block, and host entries with `fallthrough`;
+- choose between the four DNS policies of a pod, including `ClusterFirstWithHostNet` and `None`;
+- set `dnsConfig` fields and lower `ndots` for one workload;
+- explain what more CoreDNS replicas, `autopath` and NodeLocal DNSCache change.
 
-- Name the job of each plugin in the default Corefile.
-- Add a rewrite rule and a stub zone, and explain how CoreDNS reloads the change.
-- Choose between the four DNS policies of a Pod.
-- Set `dnsConfig` fields and lower `ndots` for one workload.
-- Explain what NodeLocal DNSCache and more CoreDNS replicas change.
+## How the module is laid out
+
+You start with **The Corefile And Its Plugins**, which reads the default file line by line and shows how a change reaches the running CoreDNS pods. **Rewrite Rules, Stub Zones And Host Entries** then uses that editing loop for three common changes. **Pod DNS Policy And Tuning** closes the module with the DNS settings of a single pod and the ways to reduce the load on cluster DNS.
+
+The lab comes after the last part, because it combines Corefile changes with a tuned pod.
 
 ## Before you start
 
-You need to know the lookup path of a Pod: the resolver file of the Pod, the search list and the `kube-dns` Service. A ConfigMap is an API object that holds configuration text, and CoreDNS reads its configuration from a ConfigMap that is mounted as a file.
+You should know how a pod resolves a name: the kubelet writes `/etc/resolv.conf` with the cluster IP of the `kube-dns` Service as nameserver, a search list that starts with the namespace of the pod, and `ndots:5`, and CoreDNS answers cluster names from Services and pods. You should also be able to use `kubectl edit`, `kubectl apply` and `kubectl logs`.
 
-Your playground is a two-node kind cluster running Kubernetes 1.35 with the default network plugin and the default CoreDNS Deployment.
+## Your playground
+
+Your playground is a two-node `kind` cluster that runs Kubernetes v1.35 with the default network plugin and the default CoreDNS Deployment. You change its Corefile freely; nothing else depends on it. The cluster already runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |
-| `starfleet` | Deployment `probe` (2 replicas) and Service `probe` | A small HTTP server (podinfo) on port 9898 |
-| `starfleet` | Pod `shuttle` | A client Pod with `curl` |
-| `outpost` | Pod `drifter` | A client Pod with `curl` in another namespace |
+| `starfleet` | `probe` Deployment, two pods, label `app: probe` | A small web server (podinfo) on port 9898 |
+| `starfleet` | `probe` Service | A ClusterIP Service on port 9898, port name `http` |
+| `starfleet` | `shuttle` pod | A client pod with `curl` |
+| `outpost` | `drifter` pod | A client pod with `curl`, in another namespace |
+| `kube-system` | `coredns` Deployment and ConfigMap | The DNS server of the cluster and its Corefile |
 
-Launch the playground now and keep it running while you read the parts:
+Start your playground now and keep it running while you read:
 
 <!-- astrona:playground -->

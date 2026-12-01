@@ -16,7 +16,7 @@ questions:
     difficulty: beginner
     learning_objective: "Write the full name of a Service"
     source_readings:
-      - sections/section-030/module-10/course-010-service-and-pod-dns-records.md
+      - sections/section-030/module-10/course-010-service-dns-records.md
     prompt: "What is the full name of the Service web in the namespace shop with the default cluster domain?"
     options:
       - id: a
@@ -39,7 +39,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Compare record types by Service kind"
     source_readings:
-      - sections/section-030/module-10/course-010-service-and-pod-dns-records.md
+      - sections/section-030/module-10/course-010-service-dns-records.md
     prompt: "What does a query for a headless Service with three ready Pods return?"
     options:
       - id: a
@@ -62,7 +62,7 @@ questions:
     difficulty: beginner
     learning_objective: "Describe an ExternalName Service"
     source_readings:
-      - sections/section-030/module-10/course-010-service-and-pod-dns-records.md
+      - sections/section-030/module-10/course-010-service-dns-records.md
     prompt: "What does an ExternalName Service do?"
     options:
       - id: a
@@ -85,7 +85,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain Pod address records"
     source_readings:
-      - sections/section-030/module-10/course-010-service-and-pod-dns-records.md
+      - sections/section-030/module-10/course-020-pod-dns-records-and-hostnames.md
     prompt: "What does a query for 10-244-1-7.starfleet.pod.cluster.local prove about a Pod?"
     options:
       - id: a
@@ -108,7 +108,7 @@ questions:
     difficulty: beginner
     learning_objective: "Read the resolver file"
     source_readings:
-      - sections/section-030/module-10/course-020-how-a-pod-resolves-a-name.md
+      - sections/section-030/module-10/course-030-how-a-pod-resolves-a-name.md
     prompt: "Which address does the nameserver line of a Pod resolver file hold by default?"
     options:
       - id: a
@@ -131,7 +131,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain ndots"
     source_readings:
-      - sections/section-030/module-10/course-020-how-a-pod-resolves-a-name.md
+      - sections/section-030/module-10/course-030-how-a-pod-resolves-a-name.md
     prompt: "With ndots 5, how is the name example.org looked up?"
     options:
       - id: a
@@ -177,7 +177,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Apply a rewrite rule"
     source_readings:
-      - sections/section-030/module-20/course-010-the-corefile-and-its-plugins.md
+      - sections/section-030/module-20/course-020-rewrite-stub-zones-and-hosts.md
     prompt: "What does a rewrite name exact rule change?"
     options:
       - id: a
@@ -200,7 +200,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Choose a DNS policy"
     source_readings:
-      - sections/section-030/module-20/course-020-pod-dns-policy-and-tuning.md
+      - sections/section-030/module-20/course-030-pod-dns-policy-and-tuning.md
     prompt: "What does dnsPolicy Default give a Pod?"
     options:
       - id: a
@@ -223,7 +223,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Tune lookups"
     source_readings:
-      - sections/section-030/module-20/course-020-pod-dns-policy-and-tuning.md
+      - sections/section-030/module-20/course-030-pod-dns-policy-and-tuning.md
     prompt: "What is a valid way to reduce extra queries for external names in one workload?"
     options:
       - id: a
@@ -241,3 +241,117 @@ questions:
     correct_option: b
     explanation: "Correct. Both avoid the search suffixes."
 
+  - id: ats084-030-q11
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Give one pod its own DNS name"
+    source_readings:
+      - sections/section-030/module-10/course-020-pod-dns-records-and-hostnames.md
+    prompt: "A pod in the namespace starfleet sets hostname beacon and subdomain probe-pods. What else must exist for beacon.probe-pods.starfleet.svc.cluster.local to resolve?"
+    options:
+      - id: a
+        text: "A ClusterIP Service named beacon in starfleet."
+        explanation: "The Service must be headless and carry the subdomain name."
+      - id: b
+        text: "A headless Service named probe-pods in starfleet that selects the ready pod."
+        explanation: "Correct. The headless Service with the subdomain name publishes the record."
+      - id: c
+        text: "A rewrite rule in the Corefile."
+        explanation: "Kubernetes publishes the name without a Corefile change."
+      - id: d
+        text: "Nothing; the two fields create the record."
+        explanation: "The fields only choose the name; the headless Service creates the record."
+    correct_option: b
+    explanation: "Correct. The headless Service with the subdomain name publishes the record."
+
+  - id: ats084-030-q12
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain setHostnameAsFQDN"
+    source_readings:
+      - sections/section-030/module-10/course-020-pod-dns-records-and-hostnames.md
+    prompt: "A pod sets setHostnameAsFQDN to true. What changes?"
+    options:
+      - id: a
+        text: "CoreDNS publishes an extra A record for the pod."
+        explanation: "The field changes the host name inside the container, not DNS records."
+      - id: b
+        text: "The hostname command in the container prints the fully qualified domain name."
+        explanation: "Correct. A name longer than 64 characters keeps the pod from starting."
+      - id: c
+        text: "The pod uses the resolver of the node."
+        explanation: "That is dnsPolicy Default."
+      - id: d
+        text: "The search list of the pod gets the subdomain."
+        explanation: "The field does not change the search list."
+    correct_option: b
+    explanation: "Correct. A name longer than 64 characters keeps the pod from starting."
+
+  - id: ats084-030-q13
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Configure the hosts plugin"
+    source_readings:
+      - sections/section-030/module-20/course-020-rewrite-stub-zones-and-hosts.md
+    prompt: "A hosts block with one entry is added to the root server block without fallthrough. What happens to a lookup of a Service name?"
+    options:
+      - id: a
+        text: "It resolves as before."
+        explanation: "Without fallthrough the hosts plugin does not pass the name on."
+      - id: b
+        text: "The hosts plugin answers that the name does not exist, so the Service name stops resolving."
+        explanation: "Correct. fallthrough is needed to reach the kubernetes plugin."
+      - id: c
+        text: "CoreDNS refuses to load the Corefile."
+        explanation: "The Corefile is valid; it only behaves differently."
+      - id: d
+        text: "The name is forwarded upstream."
+        explanation: "The query never reaches forward."
+    correct_option: b
+    explanation: "Correct. fallthrough is needed to reach the kubernetes plugin."
+
+  - id: ats084-030-q14
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Choose a DNS policy"
+    source_readings:
+      - sections/section-030/module-20/course-030-pod-dns-policy-and-tuning.md
+    prompt: "A pod runs with hostNetwork true and must resolve Service names. Which dnsPolicy does it need?"
+    options:
+      - id: a
+        text: "ClusterFirst"
+        explanation: "For a host-network pod, ClusterFirst falls back to the behavior of Default."
+      - id: b
+        text: "Default"
+        explanation: "Default uses the resolver of the node, which does not know the cluster domain."
+      - id: c
+        text: "ClusterFirstWithHostNet"
+        explanation: "Correct. It gives a host-network pod the cluster DNS settings."
+      - id: d
+        text: "None with no dnsConfig"
+        explanation: "None needs at least one nameserver in dnsConfig."
+    correct_option: c
+    explanation: "Correct. It gives a host-network pod the cluster DNS settings."
+
+  - id: ats084-030-q15
+    type: single_choice
+    difficulty: advanced
+    learning_objective: "Write the SRV name of a named port"
+    source_readings:
+      - sections/section-030/module-10/course-010-service-dns-records.md
+    prompt: "The Service probe in starfleet has a TCP port named http. Which name does an SRV query use for that port?"
+    options:
+      - id: a
+        text: "http.tcp.probe.starfleet.svc.cluster.local"
+        explanation: "The port name and protocol each start with an underscore."
+      - id: b
+        text: "_http._tcp.probe.starfleet.svc.cluster.local"
+        explanation: "Correct. Port name, protocol, then the Service name."
+      - id: c
+        text: "_tcp._http.probe.starfleet.svc.cluster.local"
+        explanation: "The port name comes before the protocol."
+      - id: d
+        text: "probe._http.starfleet.svc.cluster.local"
+        explanation: "The underscored labels come first."
+    correct_option: b
+    explanation: "Correct. Port name, protocol, then the Service name."

@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: probe-pods
+  namespace: starfleet-084-030-cap
+spec:
+  clusterIP: None
+  selector:
+    app: probe
+  ports:
+  - name: http
+    protocol: TCP
+    port: 9898
+    targetPort: 9898

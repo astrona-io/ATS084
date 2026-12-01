@@ -1,0 +1,5 @@
+corp.test:53 {
+    errors
+    cache 30
+    forward . 192.0.2.53
+}

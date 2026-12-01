@@ -1,22 +1,10 @@
----
-draft: true
-exam_objectives:
-- Customizing coreDNS for Services
----
-# Publish Headless And Alias Records
+# Publish Headless, Pod And Alias Records
 
-Solve this question on: `terminal`
+In namespace `starfleet-084-030-01-01`, clients must reach each `probe` pod by name, the pod `beacon` must get its own stable DNS name, and the client `drifter` in `outpost-084-030-01-01` must reach `probe` through a local name.
 
-The team wants a headless Service for the `probe` Pods, an alias in the other namespace and a record of the DNS facts of the cluster. Read the values from the live cluster. Do not guess them.
+1. Create a headless Service `probe-pods` in `starfleet-084-030-01-01` that selects `app: probe` and has one TCP port 9898 named `http`.
+2. Recreate the pod `beacon` with the same container, the label `app: probe`, the hostname `beacon` and the subdomain `probe-pods`, so that `shuttle` reaches `http://beacon.probe-pods.starfleet-084-030-01-01.svc.cluster.local:9898/healthz`.
+3. Create an ExternalName Service `probe-alias` in `outpost-084-030-01-01` that points to the full DNS name of the Service `probe`, so that `drifter` reaches `http://probe-alias:9898/healthz`.
+4. Create a ConfigMap `dns-report` in `starfleet-084-030-01-01` with the keys `cluster-domain` (the cluster domain that CoreDNS serves), `first-search` (the first search domain in the `/etc/resolv.conf` of `shuttle`) and `kube-dns-ip` (the cluster IP of the Service `kube-dns`).
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
-
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-084-lab-030-01-01)"
-```
-
-1. Create a headless Service `probe-pods` in `starfleet` that selects the `probe` Pods and uses port 9898.
-2. Create an ExternalName Service `probe-alias` in `outpost` whose target is the full name of the Service `probe` in `starfleet` (cluster domain `cluster.local`).
-3. Create the ConfigMap `dns-report` in `starfleet` with the keys `cluster-domain` (the domain in the `kubernetes` line of the Corefile of CoreDNS), `first-search` (the first `search` entry in `/etc/resolv.conf` of the Pod `shuttle`) and `kube-dns-ip` (the cluster IP of the Service `kube-dns` in `kube-system`).
-
-A request from `drifter` to `http://probe-alias:9898/healthz` must return 200. Do not change CoreDNS or the existing workloads.
+Do not change the Service `probe`, the Deployment `probe` or the CoreDNS configuration.

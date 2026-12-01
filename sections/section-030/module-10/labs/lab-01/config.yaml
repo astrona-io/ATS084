@@ -1,12 +1,11 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Publish Headless And Alias Records (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-084-lab-030-01-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -17,42 +16,43 @@ runtime:
       podSubnet: 10.244.0.0/16
 bootstrap:
   init:
-  - name: seed-environment
-    description: "The Service probe resolves and works. No headless Service, no alias and no report exist."
+  - name: seed-lab
     type: file
     source: bootstrap/setup.sh
-testing:
-  init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
-    type: file
-    source: solution/apply.sh
-validation:
-  scripts:
-  - name: headless-created
-    description: "The Service probe-pods is headless and has two ready endpoints"
-    type: file
-    source: validation/validate-headless-created.sh
-    hint: "Set clusterIP None and select app probe."
-  - name: alias-created
-    description: "The Service probe-alias is an ExternalName Service for probe"
-    type: file
-    source: validation/validate-alias-created.sh
-    hint: "Use type ExternalName and the full name of probe."
-  - name: alias-resolves
-    description: "drifter reaches probe through the alias"
-    type: file
-    source: validation/validate-alias-resolves.sh
-    hint: "Call http://probe-alias:9898/healthz from drifter."
-  - name: report-domain-and-search
-    description: "The report holds the live cluster domain and first search entry"
-    type: file
-    source: validation/validate-report-domain-and-search.sh
-    hint: "Read the kubernetes line of the Corefile and the search line of shuttle."
-  - name: report-dns-ip
-    description: "The report holds the live cluster IP of kube-dns"
-    type: file
-    source: validation/validate-report-dns-ip.sh
-    hint: "Read spec.clusterIP of the Service kube-dns."
 teardown:
   keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: headless-service
+    description: The Service probe-pods is headless, selects app=probe, names its TCP port 9898 http and lists at least two ready endpoints
+    type: file
+    source: validation/validate-headless-service.sh
+    points: 1
+  - name: beacon-record
+    description: The pod beacon has hostname beacon, subdomain probe-pods and label app=probe, and shuttle reaches it by its fully qualified name
+    type: file
+    source: validation/validate-beacon-record.sh
+    points: 1
+  - name: alias-service
+    description: The ExternalName Service probe-alias in outpost-084-030-01-01 points to the full name of probe, and drifter reaches probe through it
+    type: file
+    source: validation/validate-alias-service.sh
+    points: 1
+  - name: dns-report
+    description: The ConfigMap dns-report holds the live cluster domain, the first search domain of shuttle and the cluster IP of kube-dns
+    type: file
+    source: validation/validate-dns-report.sh
+    points: 1

@@ -1,12 +1,11 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# CoreDNS Capstone (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-084-lab-030-cap
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -17,47 +16,48 @@ runtime:
       podSubnet: 10.244.0.0/16
 bootstrap:
   init:
-  - name: seed-environment
-    description: "The Service probe-pods is a ClusterIP Service, and probe-alias points to the wrong name. No rewrite, no tuned Pod and no report exist."
+  - name: seed-lab
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: headless-repaired
-    description: "The Service probe-pods is headless with two ready endpoints"
+    description: The Service probe-pods is headless, selects app=probe, names its TCP port 9898 http and lists at least two ready endpoints
     type: file
     source: validation/validate-headless-repaired.sh
-    hint: "Delete probe-pods and create it with clusterIP None."
+    points: 1
   - name: alias-repaired
-    description: "drifter reaches probe through the alias"
+    description: The ExternalName Service probe-alias points to probe.starfleet-084-030-cap.svc.cluster.local and drifter reaches probe through it
     type: file
     source: validation/validate-alias-repaired.sh
-    hint: "Point probe-alias at probe.starfleet.svc.cluster.local."
-  - name: rewrite-works
-    description: "shuttle reaches probe through the rewritten name"
+    points: 1
+  - name: rewrite-name
+    description: The root server block keeps its default plugins and rewrites status.lab.test to the Service probe, CoreDNS is ready, and shuttle reaches probe through status.lab.test
     type: file
-    source: validation/validate-rewrite-works.sh
-    hint: "Add a rewrite name exact rule and wait for the reload."
+    source: validation/validate-rewrite-name.sh
+    points: 1
   - name: tuned-pod
-    description: "The Pod tuned runs with ndots 1"
+    description: The pod tuned uses dnsPolicy None with kube-dns as its only nameserver, the search domain starfleet-084-030-cap.svc.cluster.local and ndots 1, and reaches probe by its short name
     type: file
     source: validation/validate-tuned-pod.sh
-    hint: "Create a Pod named tuned in starfleet with dnsConfig ndots 1."
-  - name: coredns-intact
-    description: "CoreDNS is ready and keeps the kubernetes and forward plugins"
-    type: file
-    source: validation/validate-coredns-intact.sh
-    hint: "Add lines to the Corefile and do not remove existing plugins."
+    points: 1
   - name: report-values
-    description: "The report holds the live domain, DNS Service address and endpoint count"
+    description: The ConfigMap dns-report holds the live cluster domain, the cluster IP of kube-dns and the number of ready endpoint addresses of probe-pods
     type: file
     source: validation/validate-report-values.sh
-    hint: "Read the Corefile, the kube-dns Service and the endpoints of probe-pods."
-teardown:
-  keepCluster: false
+    points: 1

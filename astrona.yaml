@@ -328,7 +328,7 @@ modules:
     pass_score: 70
 - id: module-030
   title: "Customizing coreDNS for Services"
-  description: "Explains the DNS records of Services and Pods, how a Pod resolves a name, how to change the Corefile of CoreDNS and how to set the DNS policy of a Pod."
+  description: "Explains the DNS records of Services and Pods, how a Pod resolves a name, how to change the Corefile of CoreDNS safely and how to set the DNS policy of a Pod."
   status: alpha
   content:
   - type: reading
@@ -338,27 +338,29 @@ modules:
     title: "Cluster DNS Records And Resolution"
     path: sections/section-030/module-10/course-000.md
   - type: reading
-    title: "Service And Pod DNS Records"
-    path: sections/section-030/module-10/course-010-service-and-pod-dns-records.md
+    title: "Service DNS Records"
+    path: sections/section-030/module-10/course-010-service-dns-records.md
+  - type: reading
+    title: "Pod DNS Records And Hostnames"
+    path: sections/section-030/module-10/course-020-pod-dns-records-and-hostnames.md
   - type: reading
     title: "How A Pod Resolves A Name"
-    path: sections/section-030/module-10/course-020-how-a-pod-resolves-a-name.md
+    path: sections/section-030/module-10/course-030-how-a-pod-resolves-a-name.md
   - type: reading
-    title: "Publish Headless And Alias Records - Task"
+    title: "Publish Headless, Pod And Alias Records — Task"
     path: sections/section-030/module-10/labs/lab-01/question.md
   - type: lab
-    title: "Publish Headless And Alias Records"
+    title: "Publish Headless, Pod And Alias Records"
     path: sections/section-030/module-10/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 35m
+    estimated_duration: 15m
     topic: service-networking-and-dns
     task_kind: build
     learning_goals:
-    - "The Service probe-pods is headless and has two ready endpoints"
-    - "The Service probe-alias is an ExternalName Service for probe"
-    - "drifter reaches probe through the alias"
-    - "The report holds the live cluster domain and first search entry"
-    - "The report holds the live cluster IP of kube-dns"
+    - "The headless Service probe-pods selects the probe pods on the named port http"
+    - "The pod beacon has its own DNS name through hostname, subdomain and probe-pods"
+    - "The ExternalName Service probe-alias lets drifter reach probe"
+    - "The report holds the live cluster domain, first search domain and kube-dns address"
     tags:
     - ckne
     - service-networking-and-dns
@@ -367,6 +369,9 @@ modules:
     - headless
     - externalname
     - resolv-conf
+  - type: reading
+    title: "Publish Headless, Pod And Alias Records — Solution"
+    path: sections/section-030/module-10/labs/lab-01/solution.md
   - type: reading
     title: "Summary"
     path: sections/section-030/module-10/course-100-summary.md
@@ -377,23 +382,26 @@ modules:
     title: "The Corefile And Its Plugins"
     path: sections/section-030/module-20/course-010-the-corefile-and-its-plugins.md
   - type: reading
-    title: "Pod DNS Policy And Tuning"
-    path: sections/section-030/module-20/course-020-pod-dns-policy-and-tuning.md
+    title: "Rewrite Rules, Stub Zones And Host Entries"
+    path: sections/section-030/module-20/course-020-rewrite-stub-zones-and-hosts.md
   - type: reading
-    title: "Rewrite A Name And Tune A Pod - Task"
+    title: "Pod DNS Policy And Tuning"
+    path: sections/section-030/module-20/course-030-pod-dns-policy-and-tuning.md
+  - type: reading
+    title: "Rewrite, Stub And Hosts Entries In The Corefile — Task"
     path: sections/section-030/module-20/labs/lab-01/question.md
   - type: lab
-    title: "Rewrite A Name And Tune A Pod"
+    title: "Rewrite, Stub And Hosts Entries In The Corefile"
     path: sections/section-030/module-20/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 45m
+    estimated_duration: 20m
     topic: service-networking-and-dns
     task_kind: build
     learning_goals:
-    - "shuttle reaches probe through the rewritten name"
-    - "The Corefile has a corp.test server block that forwards to 192.0.2.53"
-    - "The Pod tuned runs with ndots 2"
-    - "CoreDNS is ready and keeps the kubernetes and forward plugins"
+    - "shuttle reaches probe through the rewritten name status.lab.test"
+    - "A corp.test server block forwards to 192.0.2.53 while the root block stays intact"
+    - "The hosts plugin answers legacy.lab.test and passes other names on with fallthrough"
+    - "The pod tuned runs with ndots 2 and still reaches probe by its short name"
     tags:
     - ckne
     - service-networking-and-dns
@@ -404,24 +412,26 @@ modules:
     - ndots
     - dnsconfig
   - type: reading
+    title: "Rewrite, Stub And Hosts Entries In The Corefile — Solution"
+    path: sections/section-030/module-20/labs/lab-01/solution.md
+  - type: reading
     title: "Summary"
     path: sections/section-030/module-20/course-100-summary.md
   - type: reading
-    title: "CoreDNS Capstone - Task"
+    title: "Repair And Customize Cluster DNS — Task"
     path: sections/section-030/capstone/labs/lab-01/question.md
   - type: lab
-    title: "CoreDNS Capstone"
+    title: "Repair And Customize Cluster DNS"
     path: sections/section-030/capstone/labs/lab-01
     difficulty: advanced
-    estimated_duration: 60m
+    estimated_duration: 20m
     topic: service-networking-and-dns
     task_kind: build
     learning_goals:
-    - "The Service probe-pods is headless with two ready endpoints"
-    - "drifter reaches probe through the alias"
-    - "shuttle reaches probe through the rewritten name"
-    - "The Pod tuned runs with ndots 1"
-    - "CoreDNS is ready and keeps the kubernetes and forward plugins"
+    - "The Service probe-pods is headless with at least two ready endpoints"
+    - "drifter reaches probe through the repaired alias probe-alias"
+    - "shuttle reaches probe through the rewritten name while CoreDNS stays intact"
+    - "The pod tuned uses dnsPolicy None with kube-dns, one search domain and ndots 1"
     - "The report holds the live domain, DNS Service address and endpoint count"
     tags:
     - ckne
@@ -432,10 +442,13 @@ modules:
     - externalname
     - rewrite
     - ndots
+  - type: reading
+    title: "Repair And Customize Cluster DNS — Solution"
+    path: sections/section-030/capstone/labs/lab-01/solution.md
   - type: quiz
     title: "Knowledge Check: Customizing coreDNS for Services"
     path: sections/section-030/quiz.yaml
-    question_count: 10
+    question_count: 15
     pass_score: 70
 - id: module-040
   title: "Troubleshooting Service Network Traffic"

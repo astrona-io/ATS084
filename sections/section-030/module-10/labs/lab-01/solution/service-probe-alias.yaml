@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: probe-alias
+  namespace: outpost-084-030-01-01
+spec:
+  type: ExternalName
+  externalName: probe.starfleet-084-030-01-01.svc.cluster.local

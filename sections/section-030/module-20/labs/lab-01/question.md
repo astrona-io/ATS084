@@ -1,22 +1,10 @@
----
-draft: true
-exam_objectives:
-- Customizing coreDNS for Services
----
-# Rewrite A Name And Tune A Pod
+# Rewrite, Stub And Hosts Entries In The Corefile
 
-Solve this question on: `terminal`
+Old clients in namespace `starfleet-084-030-02-01` still call `status.lab.test` and `legacy.lab.test`, and the `corp.test` domain lives on its own DNS server. Change the CoreDNS configuration (ConfigMap `coredns` in `kube-system`) and keep every plugin that is already in it.
 
-A legacy client calls `status.lab.test`, and the team moved that service into the cluster as `probe`. Change CoreDNS so that the old name works. Keep every existing plugin.
+1. In the root server block, add a `rewrite` rule so that `status.lab.test` is answered with the records of the Service `probe` in `starfleet-084-030-02-01`; `shuttle` must reach `http://status.lab.test:9898/healthz`.
+2. Add a separate server block for `corp.test` on port 53 that forwards every query to `192.0.2.53`.
+3. In the root server block, add a `hosts` plugin that answers `legacy.lab.test` with `192.0.2.10` and passes every other name on to the next plugin.
+4. Create a pod `tuned` in `starfleet-084-030-02-01` with one container that runs `curlimages/curl:8.22.0`, keeps running, and sets the DNS option `ndots` to 2.
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
-
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-084-lab-030-02-01)"
-```
-
-1. Add a `rewrite` rule to the root server block of the Corefile so that `status.lab.test` is answered with the records of `probe.starfleet.svc.cluster.local`.
-2. Add a stub zone server block for `corp.test` on port 53 that forwards to `192.0.2.53`.
-3. Create a Pod `tuned` in `starfleet` that uses the image `curlimages/curl:8.22.0`, keeps running and sets the DNS option `ndots` to 2.
-
-A request from `shuttle` to `http://status.lab.test:9898/healthz` must return 200. CoreDNS reloads the file by itself, so allow up to two minutes after your change.
+Do not restart or delete CoreDNS, and do not change the Service `probe` or the pods `shuttle` and `lookup`.

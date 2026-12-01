@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Creates the starting state. UNTESTED: static checks only.
 set -euo pipefail
-if [[ "$(kubectl config current-context)" != "kind-astro-ats-084-lab-030-01-01" ]]; then
+context="${ASTRONA_KUBE_CONTEXT:-kind-astro-ats-084-lab-030-01-01}"
+if [[ "$(kubectl config current-context)" != "$context" ]]; then
   printf 'Refusing to operate on another Kubernetes context\n' >&2
   exit 1
 fi
-bootstrap_directory="$(cd "$(dirname "$0")" && pwd)"
+lab_directory="$(cd "$(dirname "$0")/.." && pwd)"
 kubectl wait --for=condition=Ready nodes --all --timeout=180s
-kubectl apply -f "$bootstrap_directory/manifests/start.yaml"
-kubectl -n starfleet rollout status deployment/probe --timeout=180s
-kubectl -n starfleet wait --for=condition=Ready pod/shuttle --timeout=120s
-kubectl -n outpost wait --for=condition=Ready pod/drifter --timeout=120s
+kubectl apply -f "$lab_directory/bootstrap/manifests/start.yaml"
+kubectl -n starfleet-084-030-01-01 rollout status deployment/probe --timeout=180s
+kubectl -n starfleet-084-030-01-01 wait --for=condition=Ready pod/beacon --timeout=180s
+kubectl -n starfleet-084-030-01-01 wait --for=condition=Ready pod/shuttle --timeout=180s
+kubectl -n outpost-084-030-01-01 wait --for=condition=Ready pod/drifter --timeout=180s

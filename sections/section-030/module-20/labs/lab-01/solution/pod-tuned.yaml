@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: tuned
+  namespace: starfleet-084-030-02-01
+  labels:
+    app: tuned
+spec:
+  dnsConfig:
+    options:
+    - name: ndots
+      value: "2"
+  containers:
+  - name: client
+    image: curlimages/curl:8.22.0
+    command: ["sh", "-c", "while true; do sleep 30; done"]

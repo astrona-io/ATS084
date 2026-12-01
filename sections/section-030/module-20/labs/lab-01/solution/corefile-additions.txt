@@ -1,0 +1,5 @@
+    rewrite name exact status.lab.test probe.starfleet-084-030-02-01.svc.cluster.local
+    hosts {
+        192.0.2.10 legacy.lab.test
+        fallthrough
+    }

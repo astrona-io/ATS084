@@ -1,25 +1,9 @@
 # Customizing coreDNS for Services
 
-This section explains how a Pod turns a Service name into an address and how you change that behavior. It covers the Domain Name System (DNS) records that Kubernetes creates, the search path that a Pod uses to expand short names, the CoreDNS configuration file that is called the Corefile, and the per-Pod DNS settings.
+Almost every call between workloads in a Kubernetes cluster starts with a name. A client pod does not know the address of a Service, so it asks the Domain Name System (DNS), the service that turns names into addresses. In a cluster, that DNS server is CoreDNS. It runs as a normal Deployment in the `kube-system` namespace and answers from the Services and pods that it reads from the Kubernetes API server.
 
-Each module has a landing page, two reading parts and a summary. The readings use a private playground for hands-on steps. Each module has one graded lab, and the section ends with a capstone lab and a knowledge check.
+This section explains that path from both ends. On the client side, you learn which names Kubernetes publishes for Services and pods, what the kubelet writes into the resolver file of each pod, and why a short name such as `probe` works in one namespace and fails in another. On the server side, you learn how CoreDNS reads its configuration file, the Corefile, and how you change it safely: a rewrite rule for an old name, a separate DNS server for one company domain, and fixed host entries.
 
-## Modules
+DNS settings also exist for each pod. A pod can choose a DNS policy, add its own nameservers and search domains, or lower the number of extra queries that its resolver sends. You learn when each of these settings helps and when it quietly breaks Service names.
 
-**Cluster DNS Records And Resolution**
-
-- Name the records that Kubernetes creates for ClusterIP, headless and ExternalName Services and for Pods.
-- Explain what a Pod finds in `/etc/resolv.conf` and why a short name works.
-- Explain the search list, the `ndots` option and the extra queries that they cause.
-- Explain how CoreDNS answers cluster names and forwards other names.
-
-**Customizing The Corefile And Pod DNS**
-
-- Read the Corefile and name the job of each common plugin.
-- Add a rewrite rule, a stub zone and a forwarder, and understand how a change is reloaded.
-- Choose a DNS policy for a Pod and set `dnsConfig` fields.
-- Tune `ndots` and the number of CoreDNS replicas.
-
-## Labs and quiz
-
-The labs are marked UNTESTED: they passed static checks and have not been run. The capstone lab combines the skills of the section. The quiz has single-choice questions and a pass score of 70 percent.
+The work is hands-on. You read the real resolver file of a pod, call Services by short and full names, and change the live Corefile of a cluster. The labs then ask you to publish DNS names, edit CoreDNS without breaking it, and repair a cluster where several of these settings are wrong.

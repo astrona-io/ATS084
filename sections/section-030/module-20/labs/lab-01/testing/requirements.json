@@ -1,0 +1,66 @@
+{
+  "context": "kind-astro-ats-084-lab-030-02-01",
+  "cluster": "astro-ats-084-lab-030-02-01",
+  "namespace": "starfleet-084-030-02-01",
+  "resources": [
+    {
+      "kind": "deployment",
+      "name": "probe",
+      "namespace": "starfleet-084-030-02-01",
+      "expected": {
+        "metadata": {
+          "name": "probe",
+          "namespace": "starfleet-084-030-02-01"
+        },
+        "spec": {
+          "replicas": 2
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "pod",
+      "name": "shuttle",
+      "namespace": "starfleet-084-030-02-01",
+      "expected": {
+        "metadata": {
+          "name": "shuttle",
+          "namespace": "starfleet-084-030-02-01"
+        }
+      },
+      "state": "pod"
+    },
+    {
+      "kind": "pod",
+      "name": "lookup",
+      "namespace": "starfleet-084-030-02-01",
+      "expected": {
+        "metadata": {
+          "name": "lookup",
+          "namespace": "starfleet-084-030-02-01"
+        }
+      },
+      "state": "pod"
+    },
+    {
+      "kind": "pod",
+      "name": "tuned",
+      "namespace": "starfleet-084-030-02-01",
+      "outcome": "tuned-pod",
+      "expected": {
+        "spec": {
+          "dnsConfig": {
+            "options": [
+              {
+                "name": "ndots",
+                "value": "2"
+              }
+            ]
+          }
+        }
+      },
+      "state": "pod"
+    }
+  ],
+  "behavior": []
+}

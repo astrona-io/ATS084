@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: tuned
+  namespace: starfleet-084-030-cap
+  labels:
+    app: tuned
+spec:
+  dnsPolicy: "None"
+  dnsConfig:
+    nameservers:
+    - <KUBE_DNS_IP>
+    searches:
+    - starfleet-084-030-cap.svc.cluster.local
+    options:
+    - name: ndots
+      value: "1"
+  containers:
+  - name: client
+    image: curlimages/curl:8.22.0
+    command: ["sh", "-c", "while true; do sleep 30; done"]
