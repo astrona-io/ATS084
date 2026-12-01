@@ -1,20 +1,10 @@
 #!/usr/bin/env bash
-# Reference solution. Run only by `astrona test`.
 set -euo pipefail
-kubectl -n starfleet patch service probe --type merge -p '{"spec":{"sessionAffinity":"ClientIP","sessionAffinityConfig":{"clientIP":{"timeoutSeconds":600}}}}'
-kubectl -n starfleet patch service probe --type json -p '[{"op":"replace","path":"/spec/ports","value":[{"name":"http","port":80,"targetPort":"http"},{"name":"metrics","port":9797,"targetPort":"metrics"}]}]'
-kubectl -n starfleet apply -f - <<'YAML'
-apiVersion: v1
-kind: Service
-metadata:
-  name: probe-node
-  namespace: starfleet
-spec:
-  type: NodePort
-  externalTrafficPolicy: Local
-  selector:
-    app: probe
-  ports:
-  - port: 80
-    targetPort: http
-YAML
+context="${ASTRONA_KUBE_CONTEXT:-kind-astro-ats-084-lab-010-02-01}"
+if [[ "$(kubectl config current-context)" != "$context" ]]; then
+  printf 'Refusing to operate on another Kubernetes context\n' >&2
+  exit 1
+fi
+solution_directory="$(cd "$(dirname "$0")" && pwd)"
+kubectl apply -f "$solution_directory/service-probe.yaml"
+kubectl apply -f "$solution_directory/service-probe-node.yaml"

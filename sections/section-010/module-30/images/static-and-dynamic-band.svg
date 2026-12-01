@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 300" width="840" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">Static band and dynamic band of a Service range</title>
+  <desc id="desc">The Service range 10.96.0.0/16 is split in two. The lower static band, 10.96.0.1 to 10.96.1.0, holds fixed addresses such as 10.96.0.1 for the kubernetes Service, 10.96.0.10 for kube-dns and 10.96.0.50 for probe-fixed. The upper dynamic band holds the rest. The API server picks dynamic addresses from the upper band first and uses the static band only when the upper band is full.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .box, .ask, .ok { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <text class="strong" x="30" y="36">Service range <tspan class="code">10.96.0.0/16</tspan></text>
+  <rect class="ask" x="30" y="60" width="220" height="70" rx="8"/>
+  <text x="140" y="88" text-anchor="middle" class="strong">static band</text>
+  <text x="140" y="112" text-anchor="middle" class="code">10.96.0.1 – 10.96.1.0</text>
+  <rect class="ok" x="250" y="60" width="560" height="70" rx="8"/>
+  <text x="530" y="88" text-anchor="middle" class="strong">dynamic band</text>
+  <text x="530" y="112" text-anchor="middle" class="code">10.96.1.1 – 10.96.255.254</text>
+  <rect class="box" x="30" y="190" width="220" height="86" rx="8"/>
+  <text x="44" y="214" class="code">10.96.0.1  kubernetes</text>
+  <text x="44" y="238" class="code">10.96.0.10 kube-dns</text>
+  <text x="44" y="262" class="code">10.96.0.50 probe-fixed</text>
+  <path class="line" d="M140 186 V134" marker-end="url(#arrow)"/>
+  <text class="label" x="150" y="164">spec.clusterIP set by you</text>
+  <rect class="box" x="430" y="190" width="200" height="56" rx="8"/>
+  <text x="530" y="222" text-anchor="middle"><tspan class="code">kube-apiserver</tspan></text>
+  <path class="okline" d="M530 186 V134" marker-end="url(#arrowok)"/>
+  <text class="label" x="540" y="164">1. picks here first</text>
+  <path class="line" d="M430 218 C330 218 300 160 250 134" marker-end="url(#arrow)"/>
+  <text class="label" x="300" y="234">2. only when full</text>
+</svg>

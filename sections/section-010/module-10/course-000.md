@@ -1,34 +1,39 @@
 # Service Types, Selectors And EndpointSlices
 
-Pods are temporary. A Pod gets a new IP address every time it is created, and a Deployment replaces Pods during every rollout. A client cannot follow those addresses. A Kubernetes Service solves this by giving a set of Pods one stable name and one stable address. This module explains the Service types, what the control plane creates for a Service, and how the Pods behind it are chosen.
+Pods are temporary. A pod gets a new IP address every time it is created, and a Deployment replaces pods during every rollout. A client cannot follow those addresses, so it needs something that stays the same.
 
-Keep one sentence in mind: **a Service is an object that stores a stable address and a selector, and the EndpointSlices that the control plane builds from the selector list the real Pod addresses.** You will create Services of several types, read their EndpointSlices and see why a wrong selector gives a Service with no backends.
+A Service is the Kubernetes object that gives a set of pods one stable name and one stable address. The Service itself stores only the address, the ports and a selector. The EndpointSlice objects that the control plane builds from the selector hold the real pod addresses, and kube-proxy on each node turns both into packet rules.
 
-The module has two parts. The first part describes the Service types and the virtual IP address of a ClusterIP Service. The second part explains how the selector, the EndpointSlice controller and the endpoint conditions decide which Pods receive traffic.
+## What you will learn
 
-## Learning objectives
+After this module, you can:
 
-After this module you can:
+- name the Service types ClusterIP, NodePort, LoadBalancer and ExternalName, and say what a headless Service is;
+- explain why a cluster IP is a virtual address and which component turns it into a pod address;
+- say what `externalIPs` and `loadBalancerClass` do and who must provide the address or the load balancer;
+- explain how a selector becomes EndpointSlices, and read them to find the pods that receive traffic;
+- create a Service without a selector and attach an EndpointSlice that you manage yourself;
+- explain what `publishNotReadyAddresses` changes for pods that are not ready.
 
-- Name the Service types ClusterIP, NodePort, LoadBalancer, ExternalName and headless, and say what each one creates.
-- Explain why a ClusterIP is a virtual address and which component turns it into a Pod address.
-- Explain how a selector produces EndpointSlices.
-- Create a Service without a selector and attach endpoints by hand.
-- Read a Service and its EndpointSlices to find the Pods that receive traffic.
+## How the module is laid out
+
+You start with **Service Types And The Virtual IP**, which describes what each type creates and what a cluster IP really is. A lab follows it, where you repair a Service and create one Service of each kind. **Selectors And EndpointSlices** then follows the path from a pod label to an endpoint, and it covers headless Services and EndpointSlices that you write by hand. The summary closes the module.
 
 ## Before you start
 
-You need Kubernetes basics: Pods, Deployments, labels and the commands `kubectl get`, `kubectl describe` and `kubectl apply`.
+You should know the Kubernetes basics: pods, Deployments, labels and namespaces. A label is a key and value pair on an object, and a selector is a query that matches labels. You should also be able to use `kubectl get`, `kubectl describe`, `kubectl apply` and `kubectl exec`.
 
-Your playground is a two-node kind cluster running Kubernetes 1.35 with the default network plugin and kube-proxy. A label is a key and value pair on an object, and a selector is a query that matches labels.
+## Your playground
+
+Your playground is a `kind` cluster with one control-plane node and one worker node. It runs Kubernetes v1.35.0 with the default network plugin and kube-proxy. The cluster already runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |
-| `starfleet` | Deployment `probe` (2 replicas) | A small HTTP server on port 9898 with the label `app: probe` |
-| `starfleet` | Service `probe` | A ClusterIP Service that selects `app: probe` |
-| `starfleet` | Pod `shuttle` | A client Pod with `curl` |
-| `outpost` | Pod `drifter` | A client Pod with `curl` in another namespace |
+| `starfleet` | `probe` Deployment, two pods, label `app: probe` | A small HTTP server (podinfo) on port 9898 |
+| `starfleet` | `probe` Service | A ClusterIP Service on port 9898 that selects `app: probe` |
+| `starfleet` | `shuttle` pod | A client pod with `curl` |
+| `outpost` | `drifter` pod | A client pod with `curl`, in another namespace |
 
-`kubectl` already points at the playground cluster. Launch the playground now and keep it running while you read the parts:
+`kubectl` already points at the playground cluster. Start your playground now and keep it running while you read:
 
 <!-- astrona:playground -->

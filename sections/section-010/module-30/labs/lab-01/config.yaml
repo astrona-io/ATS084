@@ -1,0 +1,58 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-084-lab-010-03-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    nodes:
+      workers: 1
+    networking:
+      ipFamily: dual
+bootstrap:
+  init:
+  - name: seed-lab
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: probe-dual-stack
+    description: The Service probe is RequireDualStack with ipFamilies IPv4 then IPv6, keeps its original IPv4 cluster IP, and shuttle reaches its IPv6 cluster IP
+    type: file
+    source: validation/validate-probe-dual-stack.sh
+    points: 1
+  - name: probe-static-ip
+    description: The Service probe-fixed has cluster IP 10.96.0.50, selects app=probe, owns the IPAddress 10.96.0.50, and shuttle reaches it
+    type: file
+    source: validation/validate-probe-static-ip.sh
+    points: 1
+  - name: servicecidr-extra
+    description: The ServiceCIDR starfleet-extra holds only 10.97.0.0/24 and its Ready condition is True
+    type: file
+    source: validation/validate-servicecidr-extra.sh
+    points: 1
+  - name: probe-extra-ip
+    description: The Service probe-extra has cluster IP 10.97.0.20, selects app=probe, owns the IPAddress 10.97.0.20, and shuttle reaches it
+    type: file
+    source: validation/validate-probe-extra-ip.sh
+    points: 1

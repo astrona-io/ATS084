@@ -424,4 +424,94 @@ questions:
         explanation: "The connection would fail earlier."
     correct_option: a
     explanation: "Correct. Check hostnames, paths and the Host header."
+  - id: ats084-final-q19
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: Choose a fixed cluster IP in the static band of a Service range
+    source_readings:
+      - sections/section-010/module-30/course-010-clusterip-allocation.md
+    prompt: The Service range of a cluster is 10.96.0.0/16. A team needs a fixed cluster IP that a Service with an empty clusterIP is unlikely to take first. Which address should it choose?
+    options:
+      - id: a
+        text: 10.96.0.40
+        explanation: Correct. The static band of a /16 range runs from 10.96.0.1 to 10.96.1.0, and dynamic allocation uses the upper band first.
+      - id: b
+        text: 10.96.200.40
+        explanation: This address is in the upper, dynamic band, which the API server fills first.
+      - id: c
+        text: 10.97.0.40
+        explanation: This address is outside every ServiceCIDR, so the API server rejects it.
+      - id: d
+        text: 10.96.255.255
+        explanation: This is the broadcast address of the range and is not usable, and the end of the range is in the dynamic band.
+    correct_option: a
+    explanation: Correct. The static band of a /16 range runs from 10.96.0.1 to 10.96.1.0, and dynamic allocation uses the upper band first.
 
+  - id: ats084-final-q20
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: Explain why a ServiceCIDR stays after it is deleted
+    source_readings:
+      - sections/section-010/module-30/course-010-clusterip-allocation.md
+    prompt: An administrator deletes the ServiceCIDR extra-range, but the object stays with a deletion time stamp and its Ready condition shows the reason OrphanIPAddress. What keeps it?
+    options:
+      - id: a
+        text: 'A bug: a ServiceCIDR cannot be deleted once it is created.'
+        explanation: It can be deleted after the Services that use its addresses are removed or moved.
+      - id: b
+        text: The finalizer networking.k8s.io/service-cidr-finalizer, because IPAddress objects in its range still belong to Services.
+        explanation: Correct. The control plane removes the finalizer only when no IPAddress depends on the range any more.
+      - id: c
+        text: kube-proxy, which must first remove its rules on every node.
+        explanation: kube-proxy does not hold ServiceCIDR objects; a finalizer on the object does.
+      - id: d
+        text: The ServiceCIDR kubernetes, which owns every other ServiceCIDR.
+        explanation: ServiceCIDR objects have no owner relation to the default ServiceCIDR.
+    correct_option: b
+    explanation: Correct. The control plane removes the finalizer only when no IPAddress depends on the range any more.
+
+  - id: ats084-final-q21
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: Predict the result of changing an existing Service to dual-stack
+    source_readings:
+      - sections/section-010/module-30/course-020-dual-stack-services.md
+    prompt: In a dual-stack cluster with IPv4 first, a Service has ipFamilyPolicy SingleStack and one IPv4 cluster IP. You apply it again with ipFamilyPolicy RequireDualStack and ipFamilies IPv4, IPv6. What happens?
+    options:
+      - id: a
+        text: The Service gets two new cluster IPs, one per family.
+        explanation: The existing IPv4 address stays, so clients that use it keep working.
+      - id: b
+        text: The Service gets an IPv6 address that replaces the IPv4 address in clusterIP.
+        explanation: clusterIP holds the first family, which stays IPv4.
+      - id: c
+        text: The Service keeps its IPv4 cluster IP and gets a second cluster IP from the IPv6 Service range.
+        explanation: Correct. The API server allocates only the missing family and keeps the primary address.
+      - id: d
+        text: The API server rejects the change, because ipFamilyPolicy is immutable.
+        explanation: ipFamilyPolicy can change; only the primary family in ipFamilies cannot.
+    correct_option: c
+    explanation: Correct. The API server allocates only the missing family and keeps the primary address.
+
+  - id: ats084-final-q22
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: Choose an ipFamilyPolicy for clusters that may or may not be dual-stack
+    source_readings:
+      - sections/section-010/module-30/course-020-dual-stack-services.md
+    prompt: One Service manifest must work on a single-stack cluster and also get two cluster IPs on a dual-stack cluster. Which ipFamilyPolicy fits?
+    options:
+      - id: a
+        text: RequireDualStack
+        explanation: The API server rejects this Service on a single-stack cluster.
+      - id: b
+        text: SingleStack
+        explanation: It gives one cluster IP even on a dual-stack cluster.
+      - id: c
+        text: No ipFamilyPolicy at all
+        explanation: An empty policy defaults to SingleStack, so the Service gets one cluster IP.
+      - id: d
+        text: PreferDualStack
+        explanation: Correct. It gives two cluster IPs on a dual-stack cluster and falls back to one on a single-stack cluster.
+    correct_option: d
+    explanation: Correct. It gives two cluster IPs on a dual-stack cluster and falls back to one on a single-stack cluster.

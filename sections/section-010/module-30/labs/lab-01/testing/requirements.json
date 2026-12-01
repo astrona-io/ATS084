@@ -1,0 +1,104 @@
+{
+  "context": "kind-astro-ats-084-lab-010-03-01",
+  "cluster": "astro-ats-084-lab-010-03-01",
+  "namespace": "starfleet-084-010-03-01",
+  "resources": [
+    {
+      "kind": "deployment",
+      "name": "probe",
+      "namespace": "starfleet-084-010-03-01",
+      "expected": {
+        "metadata": {
+          "name": "probe",
+          "namespace": "starfleet-084-010-03-01"
+        },
+        "spec": {
+          "replicas": 2
+        }
+      },
+      "state": "deployment"
+    },
+    {
+      "kind": "pod",
+      "name": "shuttle",
+      "namespace": "starfleet-084-010-03-01",
+      "expected": {
+        "metadata": {
+          "name": "shuttle",
+          "namespace": "starfleet-084-010-03-01"
+        }
+      },
+      "state": "pod"
+    },
+    {
+      "kind": "configmap",
+      "name": "probe-start",
+      "namespace": "starfleet-084-010-03-01",
+      "expected": {
+        "metadata": {
+          "name": "probe-start"
+        }
+      }
+    },
+    {
+      "kind": "service",
+      "name": "probe",
+      "namespace": "starfleet-084-010-03-01",
+      "outcome": "probe-dual-stack",
+      "expected": {
+        "spec": {
+          "ipFamilyPolicy": "RequireDualStack",
+          "ipFamilies": [
+            "IPv4",
+            "IPv6"
+          ],
+          "selector": {
+            "app": "probe"
+          }
+        }
+      }
+    },
+    {
+      "kind": "service",
+      "name": "probe-fixed",
+      "namespace": "starfleet-084-010-03-01",
+      "outcome": "probe-static-ip",
+      "expected": {
+        "spec": {
+          "clusterIP": "10.96.0.50",
+          "selector": {
+            "app": "probe"
+          }
+        }
+      }
+    },
+    {
+      "kind": "servicecidr",
+      "name": "starfleet-extra",
+      "namespace": null,
+      "outcome": "servicecidr-extra",
+      "expected": {
+        "spec": {
+          "cidrs": [
+            "10.97.0.0/24"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "service",
+      "name": "probe-extra",
+      "namespace": "starfleet-084-010-03-01",
+      "outcome": "probe-extra-ip",
+      "expected": {
+        "spec": {
+          "clusterIP": "10.97.0.20",
+          "selector": {
+            "app": "probe"
+          }
+        }
+      }
+    }
+  ],
+  "behavior": []
+}

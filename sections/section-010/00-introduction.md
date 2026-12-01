@@ -1,25 +1,11 @@
 # Configuring L4 Services
 
-This section explains how Kubernetes exposes a set of Pods at one stable address on Layer 4 (L4) of the network model, that is, by IP address, protocol and port. It covers the Service types, the way a selector produces EndpointSlices, how ports and protocols are mapped, and the traffic policies and session affinity that change where a connection goes.
+Pods come and go, and every new pod gets a new IP address. A Kubernetes Service gives a set of pods one stable name and one stable address at Layer 4 (L4) of the network model, the transport layer, where a connection is identified by IP address, protocol and port. This section teaches how to build Services, how Kubernetes finds the pods behind them, and how to steer each connection to the right pod.
 
-Each module has a landing page, two reading parts and a summary. The readings use a private playground for hands-on steps. Each module has one graded lab, and the section ends with a capstone lab and a knowledge check.
+You start with the Service types and what each one creates: the virtual cluster IP that kube-proxy turns into a pod address, node ports, load balancers with their class, external addresses, ExternalName aliases and headless Services. From there you follow a selector into the EndpointSlices that list the real pod addresses, and you write an EndpointSlice by hand for a backend that a selector cannot reach.
 
-## Modules
+Next, you map Service ports to container ports, including named ports, Services with several ports and the supported protocols. You then narrow where a connection goes: to a pod on the same node with the traffic policies, to the same pod for one client with session affinity, and to a pod in the client's own zone or node with topology-aware routing.
 
-**Service Types, Selectors And EndpointSlices**
+The section ends with how the API server allocates cluster IP addresses from the Service range, and how a Service gets IPv4 and IPv6 addresses in a dual-stack cluster. Each topic has a playground to try the commands in, graded labs that read like exam tasks, a capstone lab that combines the skills, and a knowledge check.
 
-- Name the five Service types and say what each one creates.
-- Explain why a ClusterIP is a virtual address that no network interface owns.
-- Explain how a selector becomes EndpointSlices, and what a Service without a selector needs.
-- Read the Service and EndpointSlice objects to find out which Pods receive traffic.
-
-**Ports, Traffic Policies And Session Affinity**
-
-- Map `port`, `targetPort` and `nodePort`, including named ports and multi-port Services.
-- Choose the right protocol for TCP, UDP and SCTP traffic.
-- Explain `externalTrafficPolicy`, `internalTrafficPolicy` and `trafficDistribution`.
-- Configure client IP session affinity and say what it does not guarantee.
-
-## Labs and quiz
-
-The labs are marked UNTESTED: they passed static checks and have not been run. The capstone lab combines the skills of the section. The quiz has single-choice questions and a pass score of 70 percent.
+By the end of the section, you can create the right Service for a workload, explain which component turns a Service address into a pod address, and find out from the Service and its EndpointSlices why a connection does or does not reach a pod.

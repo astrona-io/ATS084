@@ -1,59 +1,69 @@
 # Selectors And EndpointSlices
 
-A cluster IP only helps when something knows which Pod addresses stand behind it. Kubernetes keeps that list in EndpointSlice objects, and it builds them from the selector of the Service. This part follows the path from a label on a Pod to a rule on a node, and it shows what to read when the list is empty.
+A cluster IP helps only when something knows which pod addresses stand behind it. Kubernetes keeps that list in EndpointSlice objects, and it builds them from the selector of the Service.
+
+This part follows the path from a label on a pod to a rule on a node. It then shows what to read when the list is empty, how headless Services use the same list, and how to write the list yourself when the backend is not a pod that a selector can find.
 
 ## From selector to EndpointSlice
 
-A Service selector is a set of label requirements. The EndpointSlice controller runs inside the kube-controller-manager. It watches Services and Pods, and for each Service with a selector it creates EndpointSlice objects in the same namespace. Each slice holds the IP addresses and ports of the Pods that match the selector, and it carries the label `kubernetes.io/service-name` with the name of the Service.
+A Service selector is a set of label requirements. The EndpointSlice controller runs inside the kube-controller-manager. It watches Services and pods, and for each Service with a selector it creates EndpointSlice objects in the same namespace. Each slice holds the addresses and ports of the pods that match the selector. It carries two labels: `kubernetes.io/service-name` with the name of the Service, and `endpointslice.kubernetes.io/managed-by: endpointslice-controller.k8s.io`, which says that the controller owns it.
 
-An EndpointSlice is the newer replacement for the Endpoints object. A single Endpoints object listed every address of a Service, so a Service with thousands of Pods produced one very large object that every node downloaded on every change. EndpointSlices split the list. A slice holds up to 100 endpoints by default, and a change to one Pod updates only one small slice.
+An EndpointSlice replaces the older Endpoints object. One Endpoints object listed every address of a Service, so a Service with thousands of pods produced one very large object that every node downloaded on every change. EndpointSlices split the list. A slice holds up to 100 endpoints by default, and a change to one pod updates only one small slice.
 
-```mermaid
-flowchart LR
-    S["Service probe (selector app: probe)"] --> C["EndpointSlice controller"]
-    P["Pods with label app: probe"] --> C
-    C --> E["EndpointSlice probe-xxxxx"]
-    E --> K["kube-proxy on every node"]
-    K --> R["Packet rules for the cluster IP"]
-```
+![Diagram: the EndpointSlice controller reads the Service selector and the pod labels, writes an EndpointSlice, and kube-proxy on every node turns it into packet rules](images/endpointslice-flow.svg)
 
-The controller adds only Pods that have an IP address. It records a set of conditions for each endpoint: `ready`, `serving` and `terminating`. The `ready` condition follows the readiness of the Pod. A Pod that is not ready has `ready: false` and does not receive new connections from the normal Service rules.
+The drawing shows who does the work: the controller writes the slice, and kube-proxy reads it.
 
-## Try it
+The controller adds only pods that have an IP address. For each endpoint it records three conditions. `ready` is true when the pod is ready and not terminating. `serving` follows the readiness of the pod even while it terminates. `terminating` is true while the pod shuts down. kube-proxy sends new connections only to ready endpoints. When a Service has no ready endpoint at all, kube-proxy can fall back to endpoints that are still serving while they terminate, so open work can finish during a rollout.
 
-List the slices of the Service and read one.
-
+List the slices of the Service `probe` and read one:
 
 ```sh
 kubectl -n starfleet get endpointslices -l kubernetes.io/service-name=probe
 kubectl -n starfleet get endpointslices -l kubernetes.io/service-name=probe -o yaml
-```
-
-The YAML shows `addressType`, a list of `endpoints` with an `addresses` field and a `targetRef` that names the Pod, and a `ports` list. Compare the addresses with the Pod IP addresses.
-
-```sh
 kubectl -n starfleet get pods -l app=probe -o wide
 ```
 
-The addresses in the slice and the `IP` column of the Pods are the same values. The Service itself holds no addresses.
+The YAML shows `addressType`, a list of `endpoints` with `addresses`, `conditions`, `nodeName` and a `targetRef` that names the pod, and a `ports` list. The addresses in the slice and the `IP` column of the pods are the same values. The Service object itself holds no addresses.
 
 ## What a wrong selector does
 
-The selector must match the labels of the Pods exactly. A selector that matches nothing is valid, so the API server accepts it, and the Service is created with a cluster IP and an empty EndpointSlice. A client then connects to a cluster IP that has no rule target. The connection is refused or it times out, depending on the proxy mode.
+The selector must match the labels of the pods exactly. A selector that matches nothing is still valid, so the API server accepts it. The Service gets a cluster IP and an empty EndpointSlice, and a client that connects gets a refused connection or a timeout.
 
-Create a Service whose selector matches no Pod to see this.
+Create a Service whose selector matches no pod:
 
 ```sh
 kubectl -n starfleet create service clusterip broken --tcp=9898:9898
-kubectl -n starfleet get endpointslices -l kubernetes.io/service-name=broken
 kubectl -n starfleet describe service broken
 ```
 
-`kubectl create service clusterip` sets the selector `app: broken`. No Pod has that label, so the describe output shows `Endpoints: <none>`. The fix is always on one side: change the selector or change the Pod labels. Edit the object that is wrong, and check the slice again.
+`kubectl create service clusterip` sets the selector `app: broken`. No pod has that label, so the description shows no endpoints. The fix is on one side: change the selector or change the pod labels. Change the object that is wrong, and then read the slice again.
+
+## Headless Services, with and without a selector
+
+A headless Service (`clusterIP: None`) with a selector still gets EndpointSlices from the controller. kube-proxy ignores it, because there is no virtual IP to match. The cluster DNS reads the slices instead and answers a lookup of the Service name with one address record for each ready endpoint.
+
+A headless Service without a selector gets no EndpointSlice from the controller. The cluster DNS then answers from the EndpointSlices that someone else wrote for the Service, as described below. If no slice exists, the name has no address.
+
+### publishNotReadyAddresses
+
+Some applications must find their peers before they are ready. A database cluster, for example, must find the other members to elect a leader, and only then does its readiness probe pass. The field `spec.publishNotReadyAddresses: true` tells the EndpointSlice controller to mark every matching pod as ready, whatever its readiness probe says.
+
+```yaml
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app: probe
+```
+
+The DNS then returns the addresses of pods that are still starting. The field affects every consumer of the slice, so on a Service with a cluster IP kube-proxy also sends traffic to pods that are not ready. Use the field on a headless Service for peer discovery, and keep a second, normal Service for client traffic.
 
 ## Services without a selector
 
-A Service can have no selector. The control plane then creates no EndpointSlice, and you create the slice yourself. This is useful when the backend is outside the cluster, such as a database on a fixed address, or when you move a workload into the cluster step by step.
+A Service can have no selector. The control plane then creates no EndpointSlice, and you write the slice yourself. This is useful when the backend is outside the cluster, such as a database on a fixed address, or when the backend is a pod in another namespace, which a selector can never reach.
+
+Save this as `service-legacy.yaml`:
 
 ```yaml
 apiVersion: v1
@@ -63,8 +73,26 @@ metadata:
   namespace: starfleet
 spec:
   ports:
-  - port: 9898
----
+  - name: http
+    port: 9898
+    targetPort: 9898
+```
+
+Apply it:
+
+```sh
+kubectl apply -f service-legacy.yaml
+```
+
+Then read the address of the `drifter` pod in `outpost`; it stands in for a backend that the selector cannot reach. It runs `curl` and listens on no port, so the slice below only shows the mechanism:
+
+```sh
+kubectl -n outpost get pod drifter -o jsonpath='{.status.podIP}{"\n"}'
+```
+
+Save this as `endpointslice-legacy-manual.yaml`, and replace `<DRIFTER_IP>` with the address that the command printed:
+
+```yaml
 apiVersion: discovery.k8s.io/v1
 kind: EndpointSlice
 metadata:
@@ -72,23 +100,46 @@ metadata:
   namespace: starfleet
   labels:
     kubernetes.io/service-name: legacy
+    endpointslice.kubernetes.io/managed-by: staff
 addressType: IPv4
 ports:
-- port: 9898
+- name: http
+  protocol: TCP
+  port: 9898
 endpoints:
 - addresses:
-  - 192.0.2.10
+  - "<DRIFTER_IP>"
+  conditions:
+    ready: true
 ```
 
-The label `kubernetes.io/service-name` ties the slice to the Service. Without it, the Service does not use the slice. The address `192.0.2.10` is a documentation address that stands for the real backend, and you must replace it with the reachable address of your service. Kubernetes does not check that the address is alive. If the endpoint conditions are missing, the consumers treat the endpoint as ready.
+Apply it:
+
+```sh
+kubectl apply -f endpointslice-legacy-manual.yaml
+```
+
+Then check the result. The Service now lists the address as its endpoint:
+
+```sh
+kubectl -n starfleet describe service legacy
+```
+
+The label `kubernetes.io/service-name` links the slice to the Service; without it, kube-proxy and the DNS do not use the slice. The label `endpointslice.kubernetes.io/managed-by` names the person or tool that owns the slice. Choose your own value, such as `staff`, and never the value of the controller, or the controller may change or delete your slice. The port `name` in the slice must match the port `name` in the Service. Kubernetes does not check that the address answers. If the `ready` condition is missing, consumers treat the endpoint as ready.
 
 ## Reading the result
 
-Three commands tell you which Pods receive traffic. `kubectl get service` shows the type, the cluster IP and the ports. `kubectl get endpointslices -l kubernetes.io/service-name=<name>` shows the addresses and their count. `kubectl describe service <name>` shows the selector, the ports and the endpoints in one view.
+Three commands tell you which pods receive traffic. `kubectl get service` shows the type, the cluster IP and the ports. `kubectl get endpointslices -l kubernetes.io/service-name=<name>` shows the addresses and their count. `kubectl describe service <name>` shows the selector, the ports and the endpoints in one view.
 
-You now know the chain: the Pod labels and the selector produce the slices, and the node rules follow the slices. The open question is how a port on the Service becomes a port on the Pod, and how the path of a connection can be narrowed to local Pods or to one Pod for one client.
+You now know the chain: the pod labels and the selector produce the slices, and kube-proxy and the DNS follow the slices. The open question is how a port on the Service becomes a port on the pod, and how the choice of endpoint can be narrowed.
 
 ## Common pitfalls
 
 > [!WARNING]
-> A Service in one namespace selects only Pods in its own namespace. A selector never crosses a namespace. Also, an empty selector map (`selector: {}`) is not the same as a missing selector. Check `kubectl get endpointslices` before you debug the application.
+> A selector matches pods only in the namespace of the Service. For a backend in another namespace, use a Service without a selector and a manual EndpointSlice, or an ExternalName Service.
+>
+> A manual EndpointSlice needs the label `kubernetes.io/service-name`, a port name that matches the Service port, and a `managed-by` value of your own.
+>
+> `publishNotReadyAddresses: true` also sends Service traffic to pods that are not ready. Do not set it on the Service that clients use.
+>
+> Check `kubectl get endpointslices` before you debug the application: an empty slice means a selector fault, not an application fault.

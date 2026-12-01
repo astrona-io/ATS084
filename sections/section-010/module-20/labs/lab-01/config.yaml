@@ -1,12 +1,11 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Map Named Ports And Pin A Client (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-084-lab-010-02-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -17,42 +16,43 @@ runtime:
       podSubnet: 10.244.0.0/16
 bootstrap:
   init:
-  - name: seed-environment
-    description: "The Service `probe` listens on port 80 but has no `targetPort`, so it sends traffic to port 80 of the Pods. No metrics Service and no NodePort Service exist."
+  - name: seed-lab
     type: file
     source: bootstrap/setup.sh
-testing:
-  init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
-    type: file
-    source: solution/apply.sh
-validation:
-  scripts:
-  - name: http-port-works
-    description: "shuttle reaches probe on port 80"
-    type: file
-    source: validation/validate-http-port-works.sh
-    hint: "Use targetPort http on the port 80 entry."
-  - name: metrics-port-works
-    description: "shuttle reaches the metrics port of probe"
-    type: file
-    source: validation/validate-metrics-port-works.sh
-    hint: "Add a port named metrics with targetPort metrics."
-  - name: target-ports-are-named
-    description: "The Service forwards to the named container ports"
-    type: file
-    source: validation/validate-target-ports-are-named.sh
-    hint: "Use the names http and metrics as targetPort values."
-  - name: client-affinity-set
-    description: "The Service keeps clients on one Pod for 600 seconds"
-    type: file
-    source: validation/validate-client-affinity-set.sh
-    hint: "Set sessionAffinity ClientIP and timeoutSeconds 600."
-  - name: probe-node-local
-    description: "The NodePort Service probe-node uses local endpoints"
-    type: file
-    source: validation/validate-probe-node-local.sh
-    hint: "Set externalTrafficPolicy: Local on the NodePort Service probe-node."
 teardown:
   keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: http-port
+    description: "The Service probe has a port named http on 80 that forwards to the container port named http, and shuttle gets HTTP 200 on probe:80/healthz"
+    type: file
+    source: validation/validate-http-port.sh
+    points: 1
+  - name: metrics-port
+    description: "The Service probe has a port named metrics on 9797 that forwards to the container port named metrics, and shuttle gets HTTP 200 on probe:9797/metrics"
+    type: file
+    source: validation/validate-metrics-port.sh
+    points: 1
+  - name: client-affinity
+    description: "The Service probe keeps each client IP address on one pod with ClientIP session affinity and a timeout of 600 seconds"
+    type: file
+    source: validation/validate-client-affinity.sh
+    points: 1
+  - name: probe-node-local
+    description: "The Service probe-node is a NodePort Service with externalTrafficPolicy Local, port 80 forwarding to the container port named http, and both probe pods as endpoints"
+    type: file
+    source: validation/validate-probe-node-local.sh
+    points: 1
