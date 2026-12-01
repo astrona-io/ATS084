@@ -1,0 +1,165 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: edge-proxy
+  namespace: envoy-gateway-system
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyDeployment:
+        container:
+          image: docker.io/envoyproxy/envoy:distroless-v1.40.2
+      envoyService:
+        type: ClusterIP
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: eg
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+  parametersRef:
+    group: gateway.envoyproxy.io
+    kind: EnvoyProxy
+    name: edge-proxy
+    namespace: envoy-gateway-system
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: starfleet-084-060-02-02
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: outpost-084-060-02-02
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog-stable
+  namespace: starfleet-084-060-02-02
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: catalog-stable
+  template:
+    metadata:
+      labels:
+        app: catalog-stable
+    spec:
+      containers:
+      - name: catalog-stable
+        image: ghcr.io/stefanprodan/podinfo:6.15.0
+        command:
+        - ./podinfo
+        - --port=9898
+        - --port-metrics=9797
+        - --ui-message=stable-backend
+        ports:
+        - containerPort: 9898
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 9898
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog-stable
+  namespace: starfleet-084-060-02-02
+spec:
+  selector:
+    app: catalog-stable
+  ports:
+  - port: 9898
+    targetPort: 9898
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog-canary
+  namespace: starfleet-084-060-02-02
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: catalog-canary
+  template:
+    metadata:
+      labels:
+        app: catalog-canary
+    spec:
+      containers:
+      - name: catalog-canary
+        image: ghcr.io/stefanprodan/podinfo:6.15.0
+        command:
+        - ./podinfo
+        - --port=9898
+        - --port-metrics=9797
+        - --ui-message=canary-backend
+        ports:
+        - containerPort: 9898
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 9898
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog-canary
+  namespace: starfleet-084-060-02-02
+spec:
+  selector:
+    app: catalog-canary
+  ports:
+  - port: 9898
+    targetPort: 9898
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: edge
+  namespace: starfleet-084-060-02-02
+spec:
+  gatewayClassName: eg
+  listeners:
+  - name: http
+    protocol: HTTP
+    port: 80
+    allowedRoutes:
+      namespaces:
+        from: Same
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: catalog
+  namespace: outpost-084-060-02-02
+spec:
+  parentRefs:
+  - name: edge
+    namespace: starfleet-084-060-02-02
+  hostnames:
+  - catalog.lab.test
+  rules:
+  - backendRefs:
+    - name: catalog-stable
+      namespace: starfleet-084-060-02-02
+      port: 80
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: shuttle
+  namespace: starfleet-084-060-02-02
+  labels:
+    app: shuttle
+spec:
+  containers:
+  - name: client
+    image: curlimages/curl:8.22.0
+    command: ["sh", "-c", "while true; do sleep 30; done"]

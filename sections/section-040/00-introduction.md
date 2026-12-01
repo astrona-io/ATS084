@@ -12,7 +12,7 @@ It then goes below `kubectl get`. You add ephemeral debug containers to running 
 
 ## How this section works
 
-Each module has its own playground: a private kind cluster that runs Kubernetes v1.37. Start it from the first page of the module and keep it running while you read, because the pages have commands to try. When a page teaches a skill you can be graded on, a lab follows it. A capstone lab at the end combines the skills, and a short knowledge check closes the section.
+Each module has its own playground: a private kind cluster that runs Kubernetes v1.37. Start it from the first page of the module and keep it running while you read, because the pages have commands to try. When a page teaches a skill you can be graded on, a lab follows it. A short knowledge check closes the section.
 
 ## By the end of this section
 

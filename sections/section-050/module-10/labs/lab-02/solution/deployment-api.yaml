@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: starfleet-084-050-01-02
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      readinessGates:
+      - conditionType: starfleet.io/lb-registered
+      containers:
+      - name: api
+        image: ghcr.io/stefanprodan/podinfo:6.15.0
+        ports:
+        - containerPort: 9898
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 9898
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          failureThreshold: 2
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 9898
+          periodSeconds: 5

@@ -1,0 +1,57 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-084-lab-050-01-02
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    - curlimages/curl:8.22.0
+    nodes:
+      workers: 1
+    networking:
+      podSubnet: 10.244.0.0/16
+bootstrap:
+  init:
+  - name: seed-lab
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    description: Apply the reference solution
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: probes-fixed
+    description: The api container has an HTTP liveness probe on /healthz and an HTTP readiness probe on /readyz, both on port 9898 with periodSeconds 5
+    type: file
+    source: validation/validate-probes-fixed.sh
+    points: 1
+  - name: readiness-gate
+    description: The api pod template has the readiness gate starfleet.io/lb-registered and every api pod has that condition set to True
+    type: file
+    source: validation/validate-readiness-gate.sh
+    points: 1
+  - name: rolled-out
+    description: Three api pods with the readiness gate are ready endpoints of the Service api and shuttle gets HTTP 200 from it
+    type: file
+    source: validation/validate-rolled-out.sh
+    points: 1

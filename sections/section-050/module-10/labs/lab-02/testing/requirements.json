@@ -1,0 +1,73 @@
+{
+  "context": "kind-astro-ats-084-lab-050-01-02",
+  "cluster": "astro-ats-084-lab-050-01-02",
+  "namespace": "starfleet-084-050-01-02",
+  "resources": [
+    {
+      "kind": "pod",
+      "name": "shuttle",
+      "namespace": "starfleet-084-050-01-02",
+      "expected": {
+        "metadata": {
+          "name": "shuttle",
+          "namespace": "starfleet-084-050-01-02",
+          "labels": {
+            "app": "shuttle"
+          }
+        }
+      },
+      "state": "pod"
+    },
+    {
+      "kind": "pod",
+      "name": "drifter",
+      "namespace": "outpost-084-050-01-02",
+      "expected": {
+        "metadata": {
+          "name": "drifter",
+          "namespace": "outpost-084-050-01-02",
+          "labels": {
+            "app": "drifter"
+          }
+        }
+      },
+      "state": "pod"
+    },
+    {
+      "kind": "service",
+      "name": "api",
+      "namespace": "starfleet-084-050-01-02",
+      "expected": {
+        "spec": {
+          "selector": {
+            "app": "api"
+          }
+        }
+      }
+    },
+    {
+      "kind": "deployment",
+      "name": "api",
+      "namespace": "starfleet-084-050-01-02",
+      "outcome": "rolled-out",
+      "expected": {
+        "metadata": {
+          "name": "api",
+          "namespace": "starfleet-084-050-01-02"
+        },
+        "spec": {
+          "replicas": 3,
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "api"
+              }
+            }
+          }
+        }
+      },
+      "state": "deployment"
+    }
+  ],
+  "behavior": []
+}

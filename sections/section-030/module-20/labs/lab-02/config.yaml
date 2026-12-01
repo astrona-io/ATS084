@@ -1,0 +1,56 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-084-lab-030-02-02
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    - curlimages/curl:8.22.0
+    nodes:
+      workers: 1
+    networking:
+      podSubnet: 10.244.0.0/16
+bootstrap:
+  init:
+  - name: seed-lab
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: tuned-resolver
+    description: The pod tuned runs with dnsPolicy None and the cluster IP of kube-dns as its only nameserver
+    type: file
+    source: validation/validate-tuned-resolver.sh
+    points: 1
+  - name: tuned-lookup
+    description: The pod tuned has starfleet-084-030-02-02.svc.cluster.local as its only search domain and ndots 1, its resolv.conf shows them, and it reaches probe by the short name
+    type: file
+    source: validation/validate-tuned-lookup.sh
+    points: 1
+  - name: scout-host-network
+    description: The pod scout runs on the host network with dnsPolicy ClusterFirstWithHostNet and reaches probe by its Service name
+    type: file
+    source: validation/validate-scout-host-network.sh
+    points: 1

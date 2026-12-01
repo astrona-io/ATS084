@@ -6,4 +6,4 @@ This section explains how kube-proxy does that work. You read the rules it write
 
 kube-proxy is not the only way to serve Services. A network plugin, the Container Network Interface (CNI) plugin that gives each pod its address, can bring its own datapath. Cilium is such a plugin: its eBPF programs serve every Service, and the cluster runs with no kube-proxy at all. eBPF is a Linux kernel feature that runs small, verified programs at hooks inside the kernel. You compare common plugins, build a cluster without kube-proxy and prove that its Services still work.
 
-Every page comes with a private playground, a cluster that you start for yourself and can change freely. Graded labs follow the readings they practise, and a capstone lab and a knowledge check close the section.
+Every page comes with a private playground, a cluster that you start for yourself and can change freely. Graded labs follow the readings they practise, and a knowledge check closes the section.
