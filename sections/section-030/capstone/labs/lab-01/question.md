@@ -1,24 +1,11 @@
----
-draft: true
-exam_objectives:
-- Customizing coreDNS for Services
----
-# CoreDNS Capstone
+# Repair And Customize Cluster DNS
 
-Solve this question on: `terminal`
+The DNS setup for namespace `starfleet-084-030-cap` is half done: the per-pod Service is not headless, the alias in `outpost-084-030-cap` points nowhere, and an old client still calls `status.lab.test`.
 
-The cluster DNS setup is incomplete. Fix it and record the facts.
+1. Make the Service `probe-pods` in `starfleet-084-030-cap` headless. It must still select `app: probe` and have one TCP port 9898 named `http`.
+2. Point the ExternalName Service `probe-alias` in `outpost-084-030-cap` at the full DNS name of the Service `probe`, so that `drifter` reaches `http://probe-alias:9898/healthz`.
+3. In the root server block of the Corefile, add a `rewrite` rule so that `status.lab.test` is answered with the records of the Service `probe`; `shuttle` must reach `http://status.lab.test:9898/healthz`.
+4. Create a pod `tuned` in `starfleet-084-030-cap` that runs `curlimages/curl:8.22.0` and keeps running, with `dnsPolicy: None`, the cluster IP of `kube-dns` as its only nameserver, `starfleet-084-030-cap.svc.cluster.local` as its only search domain and the option `ndots` set to 1.
+5. Create a ConfigMap `dns-report` in `starfleet-084-030-cap` with the keys `cluster-domain` (the cluster domain that CoreDNS serves), `kube-dns-ip` (the cluster IP of the Service `kube-dns`) and `headless-addresses` (the number of ready endpoint addresses of `probe-pods`).
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
-
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-084-lab-030-cap)"
-```
-
-1. The Service `probe-pods` in `starfleet` must be headless. A cluster IP cannot be changed on an existing Service, so recreate it. It must select the `probe` Pods and use port 9898.
-2. The ExternalName Service `probe-alias` in `outpost` must point to the full name of the Service `probe` in `starfleet`.
-3. Add a `rewrite` rule to the Corefile so that `status.lab.test` is answered with the records of `probe.starfleet.svc.cluster.local`. Keep every existing plugin.
-4. Create a Pod `tuned` in `starfleet` with the image `curlimages/curl:8.22.0` that keeps running and sets the DNS option `ndots` to 1.
-5. Create the ConfigMap `dns-report` in `starfleet` with the keys `cluster-domain` (the domain in the `kubernetes` line of the Corefile), `kube-dns-ip` (the cluster IP of the Service `kube-dns`) and `headless-addresses` (the number of ready endpoint addresses of `probe-pods`).
-
-A request from `drifter` to `http://probe-alias:9898/healthz` and a request from `shuttle` to `http://status.lab.test:9898/healthz` must both return 200. CoreDNS reloads the file by itself, so allow up to two minutes.
+Keep every plugin that is already in the Corefile, and do not change the Deployment `probe` or the Service `probe`.

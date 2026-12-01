@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fault-report
+  namespace: starfleet-084-040-cap
+data:
+  shipping-cause: target-port
+  inventory-cause: listen-address
+  returns-cause: protocol

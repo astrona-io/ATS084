@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" width="840" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">The order of checks for a failing Service</title>
+  <desc id="desc">Eight stages checked from top to bottom: the Service exists in the right namespace, the selector matches the pod labels, the EndpointSlice lists ready endpoints, the target port matches the container port, the pods are ready, the name resolves, kube-proxy wrote rules on the node, and no NetworkPolicy drops the traffic. Each stage has one command. The first stage that fails is the cause.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .policy { fill: #fff7e0; stroke: #b7791f; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="frame" x="20" y="20" width="560" height="520" rx="10"/>
+  <text class="label" x="36" y="42">Check from top to bottom</text>
+
+  <rect class="box" x="40" y="56" width="520" height="48" rx="8"/>
+  <text class="strong" x="56" y="76">1. Service exists in the client's namespace</text>
+  <text class="code" x="56" y="95">kubectl get services -A --field-selector metadata.name=probe</text>
+
+  <rect class="box" x="40" y="116" width="520" height="48" rx="8"/>
+  <text class="strong" x="56" y="136">2. Selector matches the pod labels</text>
+  <text class="code" x="56" y="155">kubectl get pods --show-labels</text>
+
+  <rect class="box" x="40" y="176" width="520" height="48" rx="8"/>
+  <text class="strong" x="56" y="196">3. EndpointSlice lists ready endpoints</text>
+  <text class="code" x="56" y="215">kubectl get endpointslices -l kubernetes.io/service-name=probe</text>
+
+  <rect class="box" x="40" y="236" width="520" height="48" rx="8"/>
+  <text class="strong" x="56" y="256">4. targetPort is the port the container listens on</text>
+  <text class="code" x="56" y="275">PORTS column of the slice, containerPort of the pod</text>
+
+  <rect class="box" x="40" y="296" width="520" height="48" rx="8"/>
+  <text class="strong" x="56" y="316">5. Pods are Ready, not only Running</text>
+  <text class="code" x="56" y="335">kubectl describe pod (Readiness probe failed)</text>
+
+  <rect class="box" x="40" y="356" width="520" height="48" rx="8"/>
+  <text class="strong" x="56" y="376">6. Name resolves from the client pod</text>
+  <text class="code" x="56" y="395">probe.starfleet.svc.cluster.local</text>
+
+  <rect class="box" x="40" y="416" width="520" height="48" rx="8"/>
+  <text class="strong" x="56" y="436">7. kube-proxy wrote rules on the node</text>
+  <text class="code" x="56" y="455">iptables-save -t nat | grep &lt;cluster IP&gt;</text>
+
+  <rect class="policy" x="40" y="476" width="520" height="48" rx="8"/>
+  <text class="strong" x="56" y="496">8. No NetworkPolicy drops the traffic</text>
+  <text class="code" x="56" y="515">kubectl get networkpolicy</text>
+
+  <path class="line" d="M300 104 V114" marker-end="url(#arrow)"/>
+  <path class="line" d="M300 164 V174" marker-end="url(#arrow)"/>
+  <path class="line" d="M300 224 V234" marker-end="url(#arrow)"/>
+  <path class="line" d="M300 284 V294" marker-end="url(#arrow)"/>
+  <path class="line" d="M300 344 V354" marker-end="url(#arrow)"/>
+  <path class="line" d="M300 404 V414" marker-end="url(#arrow)"/>
+  <path class="line" d="M300 464 V474" marker-end="url(#arrow)"/>
+
+  <rect class="drop" x="640" y="236" width="180" height="96" rx="8"/>
+  <text class="strong bad" x="656" y="262">A stage fails</text>
+  <text x="656" y="286">Stop here and repair</text>
+  <text x="656" y="306">this stage, then run</text>
+  <text x="656" y="326">the failing request again</text>
+  <path class="dashed" d="M562 260 H636" marker-end="url(#arrowbad)"/>
+</svg>

@@ -1,55 +1,85 @@
 # yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# kube-proxy And Cilium Capstone (LAB). UNTESTED: static checks only. Graded against the live cluster.
+# kube-proxy And Cilium Capstone (LAB). Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-084-lab-020-cap
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
-    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - quay.io/cilium/cilium:v1.21.0-pre.4
+    - quay.io/cilium/operator-generic:v1.21.0-pre.4
+    - quay.io/cilium/cilium-envoy:v1.40.2-1793191753-2b268f098fb50df0c1201524291992f48a959074
+    - quay.io/cilium/hubble-relay:v1.21.0-pre.4
+    - quay.io/cilium/hubble-ui:v0.13.6
+    - quay.io/cilium/hubble-ui-backend:v0.13.6
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    - curlimages/curl:8.22.0
     nodes:
       workers: 1
     networking:
       disableDefaultCNI: true
       kubeProxyMode: none
       podSubnet: 10.244.0.0/16
+  portForwards:
+  - name: hubble-ui
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28081
+    targetPort: 80
+    scheme: http
+    description: Hubble UI service map and flow list
+tabs:
+- name: hubble-ui
+  title: Hubble UI
+  type: browser
+  portForward: hubble-ui
+  path: /
 bootstrap:
   init:
-  - name: seed-environment
-    description: "Cilium replaces kube-proxy. The Service `probe` has a wrong selector and no target port. No NodePort Service and no report exist."
+  - name: seed-lab
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
-    description: Apply the reference solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: probe-repaired
-    description: "The Service probe forwards port 80 to both Pods"
+    description: The Service probe selects app=probe, exposes port 80 forwarded to the container port named http, has 2 ready endpoints and answers shuttle with 200
     type: file
     source: validation/validate-probe-repaired.sh
-    hint: "Fix the selector and use targetPort http."
-  - name: probe-node-settings
-    description: "The Service probe-node is a NodePort Service on 30082 with Local policy"
+    points: 1
+  - name: probe-node-local
+    description: The NodePort Service probe-node uses node port 30082, externalTrafficPolicy Local and target port http, shuttle reaches it through the worker address, and Cilium lists the 30082 frontend
     type: file
-    source: validation/validate-probe-node-settings.sh
-    hint: "Set nodePort 30082, targetPort http and externalTrafficPolicy Local."
-  - name: report-proxy-and-agents
-    description: "The report holds the live kube-proxy Pod count and ready agent count"
+    source: validation/validate-probe-node-local.sh
+    points: 1
+  - name: report-datapath
+    description: The ConfigMap datapath-report holds the live kube-proxy pod count (0) and the ready Cilium agent count
     type: file
-    source: validation/validate-report-proxy-and-agents.sh
-    hint: "Count Pods with k8s-app=kube-proxy and read numberReady of the cilium DaemonSet."
+    source: validation/validate-report-datapath.sh
+    points: 1
   - name: report-probe
-    description: "The report holds the live cluster IP and endpoint count of probe"
+    description: The ConfigMap datapath-report holds the live cluster IP of probe and its ready endpoint count after the repair
     type: file
     source: validation/validate-report-probe.sh
-    hint: "Read the cluster IP and count the ready endpoints."
-teardown:
-  keepCluster: false
+    points: 1

@@ -1,0 +1,62 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-084-lab-030-02-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    - curlimages/curl:8.22.0
+    - busybox:1.36.1
+    nodes:
+      workers: 1
+    networking:
+      podSubnet: 10.244.0.0/16
+bootstrap:
+  init:
+  - name: seed-lab
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: rewrite-name
+    description: The root server block keeps its default plugins and rewrites status.lab.test to the Service probe, CoreDNS is ready, and shuttle reaches probe through status.lab.test
+    type: file
+    source: validation/validate-rewrite-name.sh
+    points: 1
+  - name: stub-zone
+    description: A separate corp.test server block on port 53 forwards to 192.0.2.53, while the root server block keeps its default plugins and CoreDNS is ready
+    type: file
+    source: validation/validate-stub-zone.sh
+    points: 1
+  - name: hosts-entry
+    description: The root server block has a hosts plugin that maps legacy.lab.test to 192.0.2.10 with fallthrough, so lookup resolves both legacy.lab.test and the Service probe
+    type: file
+    source: validation/validate-hosts-entry.sh
+    points: 1
+  - name: tuned-pod
+    description: The pod tuned runs curl 8.22.0 with the DNS option ndots 2 in its resolv.conf and still reaches the Service probe by its short name
+    type: file
+    source: validation/validate-tuned-pod.sh
+    points: 1

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 320" width="840" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">Safe editing loop for the coredns ConfigMap</title>
+  <desc id="desc">Save a copy of the Corefile, edit the coredns ConfigMap, wait for the kubelet to sync the mounted file and for the reload plugin to load it, which takes about one to two minutes, then read the logs. If the logs show the reload worked, test the new names. If they show an error, the old Corefile keeps serving and you restore the saved copy.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; stroke-dasharray: 6 5; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="box" x="20" y="40" width="180" height="60" rx="8"/>
+  <text class="strong" x="110" y="66" text-anchor="middle">1. Save a copy</text>
+  <text class="code" x="110" y="88" text-anchor="middle">Corefile.backup</text>
+  <rect class="ask" x="220" y="40" width="180" height="60" rx="8"/>
+  <text class="strong" x="310" y="66" text-anchor="middle">2. Edit ConfigMap</text>
+  <text class="code" x="310" y="88" text-anchor="middle">kubectl edit</text>
+  <rect class="box" x="420" y="40" width="180" height="60" rx="8"/>
+  <text class="strong" x="510" y="66" text-anchor="middle">3. kubelet syncs</text>
+  <text class="code" x="510" y="88" text-anchor="middle">mounted file</text>
+  <rect class="box" x="620" y="40" width="180" height="60" rx="8"/>
+  <text class="strong" x="710" y="66" text-anchor="middle">4. reload plugin</text>
+  <text class="code" x="710" y="88" text-anchor="middle">loads new file</text>
+  <path class="line" d="M200 70 H218" marker-end="url(#arrow)"/>
+  <path class="line" d="M400 70 H418" marker-end="url(#arrow)"/>
+  <path class="line" d="M600 70 H618" marker-end="url(#arrow)"/>
+  <text class="label" x="520" y="124" text-anchor="middle">about one to two minutes in total</text>
+  <path class="line" d="M710 100 V150" marker-end="url(#arrow)"/>
+  <rect class="box" x="600" y="152" width="220" height="50" rx="8"/>
+  <text x="710" y="176" text-anchor="middle">5. Read the logs</text>
+  <text class="code" x="710" y="194" text-anchor="middle">kubectl logs</text>
+  <path class="okline" d="M710 204 V240" marker-end="url(#arrowok)"/>
+  <rect class="ok" x="560" y="242" width="260" height="58" rx="8"/>
+  <text class="good strong" x="690" y="266" text-anchor="middle">Loaded</text>
+  <text x="690" y="288" text-anchor="middle">test the new names</text>
+  <path class="dashed" d="M600 177 H330" marker-end="url(#arrowbad)"/>
+  <text class="label" x="465" y="168" text-anchor="middle">error in the logs</text>
+  <rect class="drop" x="20" y="152" width="308" height="76" rx="8"/>
+  <text class="bad strong" x="174" y="176" text-anchor="middle">Old Corefile keeps serving</text>
+  <text x="174" y="198" text-anchor="middle">restore the copy with</text>
+  <text class="code" x="174" y="218" text-anchor="middle">create --dry-run | apply</text>
+  <path class="line" d="M110 152 V102" marker-end="url(#arrow)"/>
+</svg>

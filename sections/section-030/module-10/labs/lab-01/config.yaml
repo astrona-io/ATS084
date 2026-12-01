@@ -1,0 +1,61 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-084-lab-030-01-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    - curlimages/curl:8.22.0
+    nodes:
+      workers: 1
+    networking:
+      podSubnet: 10.244.0.0/16
+bootstrap:
+  init:
+  - name: seed-lab
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: headless-service
+    description: The Service probe-pods is headless, selects app=probe, names its TCP port 9898 http and lists at least two ready endpoints
+    type: file
+    source: validation/validate-headless-service.sh
+    points: 1
+  - name: beacon-record
+    description: The pod beacon has hostname beacon, subdomain probe-pods and label app=probe, and shuttle reaches it by its fully qualified name
+    type: file
+    source: validation/validate-beacon-record.sh
+    points: 1
+  - name: alias-service
+    description: The ExternalName Service probe-alias in outpost-084-030-01-01 points to the full name of probe, and drifter reaches probe through it
+    type: file
+    source: validation/validate-alias-service.sh
+    points: 1
+  - name: dns-report
+    description: The ConfigMap dns-report holds the live cluster domain, the first search domain of shuttle and the cluster IP of kube-dns
+    type: file
+    source: validation/validate-dns-report.sh
+    points: 1

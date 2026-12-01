@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-084-lab-040-02-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    - curlimages/curl:8.22.0
+    - busybox:1.36.1
+    nodes:
+      workers: 1
+    networking:
+      podSubnet: 10.244.0.0/16
+bootstrap:
+  init:
+  - name: seed-lab
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: inspector-running
+    description: The probe pod has a running ephemeral container named inspector with the image busybox:1.36.1 that targets the probe container
+    type: file
+    source: validation/validate-inspector-running.sh
+    points: 1
+  - name: evidence-pod
+    description: The ConfigMap evidence holds the live name, IP address and node of the probe pod
+    type: file
+    source: validation/validate-evidence-pod.sh
+    points: 1
+  - name: evidence-port
+    description: The ConfigMap evidence holds the TCP port the probe application listens on
+    type: file
+    source: validation/validate-evidence-port.sh
+    points: 1
+  - name: evidence-service-chain
+    description: The ConfigMap evidence holds the KUBE-SVC chain that kube-proxy jumps to for the cluster IP of the Service probe
+    type: file
+    source: validation/validate-evidence-service-chain.sh
+    points: 1

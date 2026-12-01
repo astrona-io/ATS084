@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Switch kube-proxy To nftables Mode (LAB). Graded against the live cluster.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-084-lab-020-01-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    - curlimages/curl:8.22.0
+    nodes:
+      workers: 1
+    networking:
+      kubeProxyMode: iptables
+      podSubnet: 10.244.0.0/16
+bootstrap:
+  init:
+  - name: seed-lab
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: proxy-config
+    description: The mode line of config.conf in the ConfigMap kube-proxy in kube-system is nftables
+    type: file
+    source: validation/validate-proxy-config.sh
+    points: 1
+  - name: proxy-active
+    description: Both kube-proxy pods are ready and run in nftables mode, and their table ip kube-proxy holds the cluster IP of probe
+    type: file
+    source: validation/validate-proxy-active.sh
+    points: 1
+  - name: probe-node
+    description: The NodePort Service probe-node selects app=probe on port 9898 with node port 30090, shuttle reaches it through the worker node address, and the nftables table of the worker holds the node port
+    type: file
+    source: validation/validate-probe-node.sh
+    points: 1

@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+# Verify Services Without kube-proxy (LAB). Graded against the live cluster.
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-084-lab-020-02-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - quay.io/cilium/cilium:v1.21.0-pre.4
+    - quay.io/cilium/operator-generic:v1.21.0-pre.4
+    - quay.io/cilium/cilium-envoy:v1.40.2-1793191753-2b268f098fb50df0c1201524291992f48a959074
+    - quay.io/cilium/hubble-relay:v1.21.0-pre.4
+    - quay.io/cilium/hubble-ui:v0.13.6
+    - quay.io/cilium/hubble-ui-backend:v0.13.6
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    - curlimages/curl:8.22.0
+    nodes:
+      workers: 1
+    networking:
+      disableDefaultCNI: true
+      kubeProxyMode: none
+      podSubnet: 10.244.0.0/16
+  portForwards:
+  - name: hubble-ui
+    resource: svc/hubble-ui
+    namespace: kube-system
+    hostPort: 28081
+    targetPort: 80
+    scheme: http
+    description: Hubble UI service map and flow list
+tabs:
+- name: hubble-ui
+  title: Hubble UI
+  type: browser
+  portForward: hubble-ui
+  path: /
+bootstrap:
+  init:
+  - name: seed-lab
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: probe-node
+    description: The NodePort Service probe-node selects app=probe on TCP port 9898, forwards to container port 9898 and uses node port 30081
+    type: file
+    source: validation/validate-probe-node.sh
+    points: 1
+  - name: node-port-served
+    description: With no kube-proxy in the cluster, shuttle reaches probe-node through the address of each node, and cilium-dbg service list shows the 30081 frontend
+    type: file
+    source: validation/validate-node-port-served.sh
+    points: 1
+  - name: datapath-report
+    description: The ConfigMap datapath-report holds the live kube-proxy pod count, the ready Cilium agent count and the KubeProxyReplacement status of the agent
+    type: file
+    source: validation/validate-datapath-report.sh
+    points: 1

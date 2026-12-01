@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-084-lab-040-01-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    - curlimages/curl:8.22.0
+    nodes:
+      workers: 1
+    networking:
+      podSubnet: 10.244.0.0/16
+bootstrap:
+  init:
+  - name: seed-lab
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: orders-fixed
+    description: The Service orders sends traffic only to ready orders pods on port 9898, and drifter in outpost-084-040-01-01 gets HTTP 200 from it
+    type: file
+    source: validation/validate-orders-fixed.sh
+    points: 1
+  - name: billing-fixed
+    description: The Service billing sends traffic only to ready billing pods on container port 9898, and drifter gets HTTP 200 from it
+    type: file
+    source: validation/validate-billing-fixed.sh
+    points: 1
+  - name: catalog-fixed
+    description: The Deployment catalog keeps an HTTP readiness probe, all its pods are ready, and drifter gets HTTP 200 from the Service catalog
+    type: file
+    source: validation/validate-catalog-fixed.sh
+    points: 1
+  - name: fault-report
+    description: The ConfigMap fault-report names the original cause of each Service (selector, target-port, readiness)
+    type: file
+    source: validation/validate-fault-report.sh
+    points: 1

@@ -16,7 +16,7 @@ questions:
     difficulty: beginner
     learning_objective: "Explain why a ClusterIP is a virtual address"
     source_readings:
-      - sections/section-010/module-01/course-01-service-types-and-the-virtual-ip.md
+      - sections/section-010/module-10/course-010-service-types-and-the-virtual-ip.md
     prompt: "A client Pod connects to the cluster IP of a Service. Which statement describes where the cluster IP lives?"
     options:
       - id: a
@@ -39,7 +39,7 @@ questions:
     difficulty: beginner
     learning_objective: "Name the Service types"
     source_readings:
-      - sections/section-010/module-01/course-01-service-types-and-the-virtual-ip.md
+      - sections/section-010/module-10/course-010-service-types-and-the-virtual-ip.md
     prompt: "Which Service type allocates no cluster IP and makes the cluster DNS return the addresses of the ready Pods?"
     options:
       - id: a
@@ -62,7 +62,7 @@ questions:
     difficulty: beginner
     learning_objective: "Explain how a selector becomes EndpointSlices"
     source_readings:
-      - sections/section-010/module-01/course-02-selectors-and-endpointslices.md
+      - sections/section-010/module-10/course-020-selectors-and-endpointslices.md
     prompt: "A Service exists, but clients get no answer and `kubectl describe service` shows no endpoints. The Pods are running and ready. What is the most likely cause?"
     options:
       - id: a
@@ -85,7 +85,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Create a Service without a selector"
     source_readings:
-      - sections/section-010/module-01/course-02-selectors-and-endpointslices.md
+      - sections/section-010/module-10/course-020-selectors-and-endpointslices.md
     prompt: "You create a Service without a selector and an EndpointSlice with the backend address, but the Service has no endpoints. Which field of the EndpointSlice is most likely missing?"
     options:
       - id: a
@@ -108,7 +108,7 @@ questions:
     difficulty: beginner
     learning_objective: "Map port, targetPort and nodePort"
     source_readings:
-      - sections/section-010/module-02/course-01-ports-and-protocols.md
+      - sections/section-010/module-20/course-010-ports-and-protocols.md
     prompt: "A Service has `port: 80` and no `targetPort`. The container listens on 9898. What happens to a connection to the Service?"
     options:
       - id: a
@@ -131,7 +131,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Write a multi-port Service"
     source_readings:
-      - sections/section-010/module-02/course-01-ports-and-protocols.md
+      - sections/section-010/module-20/course-010-ports-and-protocols.md
     prompt: "A Service exposes two ports. What does the API server require?"
     options:
       - id: a
@@ -154,7 +154,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain externalTrafficPolicy"
     source_readings:
-      - sections/section-010/module-02/course-02-traffic-policies-and-affinity.md
+      - sections/section-010/module-20/course-020-traffic-policies-and-affinity.md
     prompt: "A NodePort Service uses `externalTrafficPolicy: Local`. A node receives a connection and has no ready local endpoint. What happens?"
     options:
       - id: a
@@ -177,7 +177,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Configure session affinity"
     source_readings:
-      - sections/section-010/module-02/course-02-traffic-policies-and-affinity.md
+      - sections/section-010/module-20/course-020-traffic-policies-and-affinity.md
     prompt: "What does `sessionAffinity: ClientIP` use to keep a client on one Pod?"
     options:
       - id: a
@@ -200,20 +200,20 @@ questions:
     difficulty: intermediate
     learning_objective: "Explain trafficDistribution"
     source_readings:
-      - sections/section-010/module-02/course-02-traffic-policies-and-affinity.md
-    prompt: "How does `trafficDistribution: PreferClose` differ from `internalTrafficPolicy: Local`?"
+      - sections/section-010/module-20/course-030-topology-aware-routing.md
+    prompt: "How does `trafficDistribution: PreferSameZone` differ from `internalTrafficPolicy: Local`?"
     options:
       - id: a
-        text: "PreferClose is a preference and uses other endpoints when no close endpoint exists. Local drops traffic when no local endpoint exists."
+        text: "PreferSameZone is a preference and uses other endpoints when no close endpoint exists. Local drops traffic when no local endpoint exists."
         explanation: "Correct. One is a hint and the other is a restriction."
       - id: b
-        text: "PreferClose drops traffic when no close endpoint exists."
+        text: "PreferSameZone drops traffic when no close endpoint exists."
         explanation: "That is the behaviour of Local."
       - id: c
         text: "They are the same field with two names."
         explanation: "They are two different fields."
       - id: d
-        text: "PreferClose changes the cluster IP of the Service."
+        text: "PreferSameZone changes the cluster IP of the Service."
         explanation: "No traffic field changes the cluster IP."
     correct_option: a
     explanation: "Correct. One is a hint and the other is a restriction."
@@ -223,7 +223,7 @@ questions:
     difficulty: beginner
     learning_objective: "Name what a NodePort Service adds"
     source_readings:
-      - sections/section-010/module-01/course-01-service-types-and-the-virtual-ip.md
+      - sections/section-010/module-10/course-010-service-types-and-the-virtual-ip.md
     prompt: "What is the default range of node ports?"
     options:
       - id: a
@@ -241,3 +241,118 @@ questions:
     correct_option: b
     explanation: "Correct. It is the default range of the kube-apiserver."
 
+
+  - id: ats084-010-q11
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain what externalIPs does and who provides the address"
+    source_readings:
+      - sections/section-010/module-10/course-010-service-types-and-the-virtual-ip.md
+    prompt: "A Service lists `198.51.100.32` in `spec.externalIPs`. Which statement is true?"
+    options:
+      - id: a
+        text: "Kubernetes allocates the address and announces it to the network."
+        explanation: "Kubernetes does not allocate or announce external IPs."
+      - id: b
+        text: "kube-proxy accepts traffic for the address on the Service port, and the administrator must route the address to a node."
+        explanation: "Correct. The cluster administrator provides the routing; kube-proxy only matches the address."
+      - id: c
+        text: "The cloud controller manager creates a load balancer with that address."
+        explanation: "That describes a LoadBalancer Service, not externalIPs."
+      - id: d
+        text: "The field works only on headless Services."
+        explanation: "The field is used with Services that have kube-proxy rules."
+    correct_option: b
+    explanation: "Correct. The cluster administrator provides the routing; kube-proxy only matches the address."
+
+  - id: ats084-010-q12
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain loadBalancerClass"
+    source_readings:
+      - sections/section-010/module-10/course-010-service-types-and-the-virtual-ip.md
+    prompt: "A LoadBalancer Service sets `loadBalancerClass: example.com/internal-vip`, and no controller in the cluster handles that class. What do you see?"
+    options:
+      - id: a
+        text: "The default cloud load balancer creates the load balancer instead."
+        explanation: "The default load balancer ignores Services that set a class."
+      - id: b
+        text: "The API server rejects the Service."
+        explanation: "The API server accepts any valid class name."
+      - id: c
+        text: "The external address stays pending, and Kubernetes reports no error."
+        explanation: "Correct. Only a controller that watches for the class creates a load balancer."
+      - id: d
+        text: "The Service changes to type NodePort."
+        explanation: "The type stays LoadBalancer; it still has a node port and a cluster IP."
+    correct_option: c
+    explanation: "Correct. Only a controller that watches for the class creates a load balancer."
+
+  - id: ats084-010-q13
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain publishNotReadyAddresses"
+    source_readings:
+      - sections/section-010/module-10/course-020-selectors-and-endpointslices.md
+    prompt: "The pods of a database must find each other through DNS before their readiness probes pass. Which Service setting supports this?"
+    options:
+      - id: a
+        text: "A headless Service with `publishNotReadyAddresses: true`."
+        explanation: "Correct. The controller marks the matching pods as ready, so DNS returns their addresses."
+      - id: b
+        text: "A NodePort Service with `externalTrafficPolicy: Local`."
+        explanation: "The traffic policy does not publish pods that are not ready."
+      - id: c
+        text: "An ExternalName Service that points to the Deployment."
+        explanation: "ExternalName returns a CNAME and has no endpoints."
+      - id: d
+        text: "A Service with `sessionAffinity: ClientIP`."
+        explanation: "Affinity does not change which endpoints are published."
+    correct_option: a
+    explanation: "Correct. The controller marks the matching pods as ready, so DNS returns their addresses."
+
+  - id: ats084-010-q14
+    type: single_choice
+    difficulty: advanced
+    learning_objective: "Explain how the topology-mode annotation and trafficDistribution combine"
+    source_readings:
+      - sections/section-010/module-20/course-030-topology-aware-routing.md
+    prompt: "A Service has the annotation `service.kubernetes.io/topology-mode: Auto` and `trafficDistribution: PreferSameZone`. Which one decides the hints?"
+    options:
+      - id: a
+        text: "trafficDistribution, because fields always win over annotations."
+        explanation: "For this pair, the annotation takes precedence."
+      - id: b
+        text: "The annotation, which takes precedence over trafficDistribution."
+        explanation: "Correct. Remove the annotation to use the field."
+      - id: c
+        text: "Neither; the API server rejects the Service."
+        explanation: "The API server accepts both."
+      - id: d
+        text: "Both; kube-proxy uses the union of the hints."
+        explanation: "Only one mechanism writes the hints."
+    correct_option: b
+    explanation: "Correct. Remove the annotation to use the field."
+
+  - id: ats084-010-q15
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain PreferSameNode and its fallback"
+    source_readings:
+      - sections/section-010/module-20/course-030-topology-aware-routing.md
+    prompt: "A Service uses `trafficDistribution: PreferSameNode`. A client runs on a node with no endpoint of the Service. Where does kube-proxy send the connection?"
+    options:
+      - id: a
+        text: "Nowhere; the connection is dropped."
+        explanation: "That is internalTrafficPolicy Local, not a preference."
+      - id: b
+        text: "To an endpoint in the same zone if one exists, and otherwise to any endpoint in the cluster."
+        explanation: "Correct. PreferSameNode falls back to the zone and then to the cluster."
+      - id: c
+        text: "Always to an endpoint on the control-plane node."
+        explanation: "The control-plane node has no special role here."
+      - id: d
+        text: "To the first endpoint in the EndpointSlice."
+        explanation: "kube-proxy does not choose by position in the slice."
+    correct_option: b
+    explanation: "Correct. PreferSameNode falls back to the zone and then to the cluster."

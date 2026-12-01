@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 500" width="840" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">Gateway API resources and their owners</title>
+  <desc id="desc">The GatewayClass eg names the Envoy Gateway controller. The Gateway edge uses the class and declares the listener http on port 80. The HTTPRoute web names edge in parentRefs and sends requests for web.lab.test to the Service web-blue on port 9898. An infrastructure provider owns the class, a cluster operator owns the Gateway, and application developers own the route and the Service.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .policy { fill: #fff7e0; stroke: #b7791f; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+  <rect class="box" x="40" y="30" width="400" height="80" rx="8"/>
+  <text class="strong" x="54" y="52">GatewayClass eg</text>
+  <text class="code" x="54" y="72">controllerName names Envoy Gateway</text>
+  <text class="label" x="54" y="92">owner: infrastructure provider</text>
+  <rect class="box" x="40" y="150" width="400" height="80" rx="8"/>
+  <text class="strong" x="54" y="172">Gateway edge</text>
+  <text class="code" x="54" y="192">listener http, port 80</text>
+  <text class="label" x="54" y="212">owner: cluster operator</text>
+  <rect class="ok" x="40" y="270" width="400" height="80" rx="8"/>
+  <text class="strong" x="54" y="292">HTTPRoute web</text>
+  <text class="code" x="54" y="312">hostnames: web.lab.test</text>
+  <text class="label" x="54" y="332">owner: application developer</text>
+  <rect class="box" x="40" y="390" width="400" height="80" rx="8"/>
+  <text class="strong" x="54" y="412">Service web-blue</text>
+  <text class="code" x="54" y="432">port 9898</text>
+  <text class="label" x="54" y="452">owner: application developer</text>
+  <path class="line" d="M240 150 V112" marker-end="url(#arrow)"/>
+  <text class="label code" x="255" y="135">gatewayClassName: eg</text>
+  <path class="line" d="M240 270 V232" marker-end="url(#arrow)"/>
+  <text class="label code" x="255" y="255">parentRefs: edge</text>
+  <path class="okline" d="M240 350 V388" marker-end="url(#arrowok)"/>
+  <text class="label code" x="255" y="375">backendRefs</text>
+  <rect class="ask" x="560" y="150" width="250" height="80" rx="8"/>
+  <text class="strong" x="574" y="172">Envoy Gateway</text>
+  <text x="574" y="192">claims eg, reads edge</text>
+  <text x="574" y="212">and web, builds the proxy</text>
+  <path class="line" d="M560 190 H442" marker-end="url(#arrow)"/>
+</svg>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" width="900" height="450" role="img" aria-labelledby="title desc">
+  <title id="title">Where Cilium serves a Service without kube-proxy</title>
+  <desc id="desc">The cilium agent watches Services and EndpointSlices and writes frontends and backends into eBPF maps. On the left, the shuttle pod calls connect to the cluster IP of probe; the socket hook looks up the map and points the socket at a probe pod before the first packet exists, so packets carry the pod address. On the right, an outside client sends a packet to a node address and node port 30080; the tc hook on the node device looks up the map, rewrites the destination to a probe pod and forwards the packet. No kube-proxy runs on the node.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .policy { fill: #fff7e0; stroke: #b7791f; }
+    .drop { fill: #fde8e8; stroke: #c53030; stroke-dasharray: 6 5; }
+    .box, .ok, .policy, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .small { font-size: 12px; fill: #52606d; }
+    .bad { fill: #c53030; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="frame" x="16" y="16" width="868" height="418" rx="12"/>
+  <text class="label" x="32" y="40">Node (no kube-proxy)</text>
+
+  <rect class="box" x="300" y="54" width="300" height="56" rx="8"/>
+  <text x="450" y="77" text-anchor="middle"><tspan class="code">cilium</tspan> agent</text>
+  <text class="small" x="450" y="98" text-anchor="middle">watches Services and EndpointSlices</text>
+  <path class="line" d="M450 110 V140" marker-end="url(#arrow)"/>
+  <rect class="policy" x="300" y="142" width="300" height="56" rx="8"/>
+  <text x="450" y="165" text-anchor="middle">eBPF load balancer maps</text>
+  <text class="small" x="450" y="186" text-anchor="middle">frontends and their backends</text>
+
+  <text class="label" x="40" y="236">Traffic from a pod</text>
+  <rect class="box" x="40" y="248" width="220" height="56" rx="8"/>
+  <text class="code" x="150" y="271" text-anchor="middle">shuttle</text>
+  <text class="small" x="150" y="292" text-anchor="middle">connect() to the cluster IP</text>
+  <path class="line" d="M150 304 V330" marker-end="url(#arrow)"/>
+  <rect class="box" x="40" y="332" width="220" height="56" rx="8"/>
+  <text x="150" y="355" text-anchor="middle">Socket hook</text>
+  <text class="small" x="150" y="376" text-anchor="middle">socket now points at a pod</text>
+  <path class="line" d="M260 350 L330 198" marker-end="url(#arrow)"/>
+  <text class="small" x="322" y="232">lookup</text>
+
+  <text class="label" x="640" y="236">Traffic from outside</text>
+  <rect class="box" x="640" y="248" width="220" height="56" rx="8"/>
+  <text x="750" y="271" text-anchor="middle">Client</text>
+  <text class="small" x="750" y="292" text-anchor="middle">to <tspan class="code">node IP:30080</tspan></text>
+  <path class="line" d="M750 304 V330" marker-end="url(#arrow)"/>
+  <rect class="box" x="640" y="332" width="220" height="56" rx="8"/>
+  <text x="750" y="355" text-anchor="middle">tc hook on <tspan class="code">eth0</tspan></text>
+  <text class="small" x="750" y="376" text-anchor="middle">rewrites each packet (DNAT)</text>
+  <path class="line" d="M640 350 L570 198" marker-end="url(#arrow)"/>
+  <text class="small" x="576" y="232" text-anchor="end">lookup</text>
+
+  <rect class="ok" x="340" y="340" width="220" height="56" rx="8"/>
+  <text x="450" y="363" text-anchor="middle">Pod <tspan class="code">probe</tspan></text>
+  <text class="code" x="450" y="384" text-anchor="middle">pod IP:9898</text>
+  <path class="okline" d="M260 375 H338" marker-end="url(#arrowok)"/>
+  <path class="okline" d="M640 375 H562" marker-end="url(#arrowok)"/>
+
+  <rect class="drop" x="370" y="226" width="160" height="40" rx="8"/>
+  <text class="bad" x="450" y="251" text-anchor="middle"><tspan class="code">kube-proxy</tspan> rules</text>
+</svg>

@@ -1,63 +1,67 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Endpoint Availability Capstone (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-084-lab-050-cap
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
-    image: kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    - curlimages/curl:8.22.0
     nodes:
       workers: 1
     networking:
       podSubnet: 10.244.0.0/16
 bootstrap:
   init:
-  - name: seed-environment
-    description: "The Deployment api has 3 replicas, a liveness probe that checks a path that does not exist, no readiness probe and no shutdown settings. No budget exists."
+  - name: seed-lab
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     description: Apply the reference solution
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
-  - name: liveness-fixed
-    description: "The liveness probe checks /healthz"
+  - name: probes-fixed
+    description: The api container has an HTTP liveness probe on /healthz and an HTTP readiness probe on /readyz, both on port 9898 with periodSeconds 5
     type: file
-    source: validation/validate-liveness-fixed.sh
-    hint: "Change the liveness path to /healthz."
-  - name: readiness-added
-    description: "The readiness probe is HTTP /readyz with period 5"
+    source: validation/validate-probes-fixed.sh
+    points: 1
+  - name: readiness-gate
+    description: The api pod template has the readiness gate starfleet.io/lb-registered and every api pod has that condition set to True
     type: file
-    source: validation/validate-readiness-added.sh
-    hint: "Add a readiness probe on /readyz."
+    source: validation/validate-readiness-gate.sh
+    points: 1
   - name: graceful-shutdown
-    description: "The Pod template has a 40 second grace period and a preStop hook"
+    description: The api pod template sets terminationGracePeriodSeconds 40 and a preStop hook that uses the sleep action for 5 seconds
     type: file
     source: validation/validate-graceful-shutdown.sh
-    hint: "Set terminationGracePeriodSeconds 40 and a preStop hook."
-  - name: budget-created
-    description: "The PodDisruptionBudget api-pdb allows one unavailable Pod for app=api"
+    points: 1
+  - name: disruption-budget
+    description: The PodDisruptionBudget api-pdb selects app=api with maxUnavailable 1 and unhealthyPodEvictionPolicy AlwaysAllow
     type: file
-    source: validation/validate-budget-created.sh
-    hint: "Create api-pdb with maxUnavailable 1."
+    source: validation/validate-disruption-budget.sh
+    points: 1
   - name: rolled-out
-    description: "Three updated Pods are ready and the Service returns 200"
+    description: Three api pods with the readiness gate are ready endpoints of the Service api and shuttle gets HTTP 200 from it
     type: file
     source: validation/validate-rolled-out.sh
-    hint: "Wait for the rollout and test the Service."
-  - name: report
-    description: "The report holds the live endpoint count and allowed disruptions"
-    type: file
-    source: validation/validate-report.sh
-    hint: "Count the ready endpoints and read the budget status."
-teardown:
-  keepCluster: false
+    points: 1

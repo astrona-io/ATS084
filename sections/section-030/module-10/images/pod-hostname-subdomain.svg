@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 320" width="840" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">How a pod gets its own DNS name</title>
+  <desc id="desc">The pod beacon sets hostname beacon and subdomain probe-pods and carries the label app=probe. The headless Service probe-pods selects it. When the pod is ready, CoreDNS publishes beacon.probe-pods.starfleet.svc.cluster.local. Without a hostname, without a Service whose name equals the subdomain, or without a ready pod, no name is published.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; stroke-dasharray: 6 5; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="box" x="20" y="40" width="250" height="120" rx="8"/>
+  <text class="strong" x="36" y="64">Pod</text>
+  <text class="code" x="36" y="88">name: beacon</text>
+  <text class="code" x="36" y="108">hostname: beacon</text>
+  <text class="code" x="36" y="128">subdomain: probe-pods</text>
+  <text class="code" x="36" y="148">labels: app=probe</text>
+  <rect class="box" x="20" y="200" width="250" height="100" rx="8"/>
+  <text class="strong" x="36" y="224">Headless Service</text>
+  <text class="code" x="36" y="248">name: probe-pods</text>
+  <text class="code" x="36" y="268">clusterIP: None</text>
+  <text class="code" x="36" y="288">selector: app=probe</text>
+  <path class="line" d="M145 198 V162" marker-end="url(#arrow)"/>
+  <text class="label" x="155" y="186">selects, pod is ready</text>
+  <rect class="frame" x="330" y="40" width="490" height="260" rx="10"/>
+  <text class="label" x="346" y="62">CoreDNS publishes one name for the pod</text>
+  <rect class="ok" x="350" y="120" width="450" height="50" rx="8"/>
+  <text class="code" x="575" y="150" text-anchor="middle"><tspan class="strong">beacon</tspan>.<tspan class="strong">probe-pods</tspan>.starfleet.svc.cluster.local</text>
+  <text class="label" x="420" y="100" text-anchor="middle">hostname</text>
+  <text class="label" x="498" y="100" text-anchor="middle">subdomain</text>
+  <text class="label" x="652" y="100" text-anchor="middle">namespace and cluster domain</text>
+  <path class="okline" d="M272 100 C 310 100, 320 145, 348 145" marker-end="url(#arrowok)"/>
+  <path class="okline" d="M272 250 C 310 250, 320 160, 348 160" marker-end="url(#arrowok)"/>
+  <rect class="drop" x="350" y="200" width="450" height="80" rx="8"/>
+  <text x="575" y="226" text-anchor="middle" class="bad strong">No name for the pod when</text>
+  <text x="575" y="248" text-anchor="middle">hostname is missing, the Service name differs</text>
+  <text x="575" y="268" text-anchor="middle">from the subdomain, or the pod is not ready</text>
+</svg>

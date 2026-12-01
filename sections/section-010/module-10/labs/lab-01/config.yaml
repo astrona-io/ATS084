@@ -1,0 +1,61 @@
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-084-lab-010-01-01
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    - curlimages/curl:8.22.0
+    nodes:
+      workers: 1
+    networking:
+      podSubnet: 10.244.0.0/16
+bootstrap:
+  init:
+  - name: seed-lab
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: probe-endpoints
+    description: "The Service probe selects the two probe pods, its EndpointSlice lists both pod addresses as ready, and shuttle gets HTTP 200 through the name probe"
+    type: file
+    source: validation/validate-probe-endpoints.sh
+    points: 1
+  - name: probe-node
+    description: "The Service probe-node is a NodePort Service on node port 30080 that selects the probe pods, and shuttle gets HTTP 200 through the worker node address on that port"
+    type: file
+    source: validation/validate-probe-node.sh
+    points: 1
+  - name: probe-direct
+    description: "The Service probe-direct is headless (clusterIP None), selects the probe pods and has both pod addresses as ready endpoints"
+    type: file
+    source: validation/validate-probe-direct.sh
+    points: 1
+  - name: probe-alias
+    description: "The Service probe-alias is an ExternalName Service for the full DNS name of probe, and shuttle gets HTTP 200 through the name probe-alias"
+    type: file
+    source: validation/validate-probe-alias.sh
+    points: 1

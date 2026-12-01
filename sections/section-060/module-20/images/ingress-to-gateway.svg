@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 480" width="840" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">Ingress fields and their Gateway API equivalents</title>
+  <desc id="desc">The IngressClass becomes a GatewayClass and ingressClassName becomes gatewayClassName of a Gateway owned by the operator. The host, the Prefix path and the backend Service become the hostnames, a PathPrefix match and backendRefs of an HTTPRoute owned by the application team. Controller annotations have no direct field and must be translated by hand.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .policy { fill: #fff7e0; stroke: #b7791f; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="frame" x="20" y="20" width="360" height="380" rx="10"/>
+  <text class="label" x="34" y="44">Ingress API</text>
+  <rect class="frame" x="460" y="20" width="360" height="380" rx="10"/>
+  <text class="label" x="474" y="44">Gateway API</text>
+  <rect class="ask" x="40" y="60" width="320" height="50" rx="8"/>
+  <text class="code" x="54" y="82">IngressClass nginx</text>
+  <rect class="box" x="480" y="60" width="320" height="50" rx="8"/>
+  <text class="code" x="494" y="82">GatewayClass</text>
+  <path class="line" d="M360 85 H478" marker-end="url(#arrow)"/>
+  <rect class="ask" x="40" y="130" width="320" height="50" rx="8"/>
+  <text class="code" x="54" y="152">ingressClassName: nginx</text>
+  <rect class="box" x="480" y="130" width="320" height="50" rx="8"/>
+  <text class="code" x="494" y="152">Gateway: gatewayClassName, listener</text>
+  <path class="line" d="M360 155 H478" marker-end="url(#arrow)"/>
+  <rect class="ask" x="40" y="200" width="320" height="50" rx="8"/>
+  <text class="code" x="54" y="222">host: web.lab.test</text>
+  <rect class="ok" x="480" y="200" width="320" height="50" rx="8"/>
+  <text class="code" x="494" y="222">HTTPRoute hostnames</text>
+  <path class="line" d="M360 225 H478" marker-end="url(#arrow)"/>
+  <rect class="ask" x="40" y="270" width="320" height="50" rx="8"/>
+  <text class="code" x="54" y="292">path: / pathType: Prefix</text>
+  <rect class="ok" x="480" y="270" width="320" height="50" rx="8"/>
+  <text class="code" x="494" y="292">HTTPRoute match PathPrefix /</text>
+  <path class="line" d="M360 295 H478" marker-end="url(#arrow)"/>
+  <rect class="ask" x="40" y="340" width="320" height="50" rx="8"/>
+  <text class="code" x="54" y="362">service web-blue 9898</text>
+  <rect class="ok" x="480" y="340" width="320" height="50" rx="8"/>
+  <text class="code" x="494" y="362">backendRefs web-blue 9898</text>
+  <path class="line" d="M360 365 H478" marker-end="url(#arrow)"/>
+  <text class="label" x="480" y="125">operator</text>
+  <text class="label" x="480" y="195">application team</text>
+  <rect class="drop" x="40" y="420" width="320" height="40" rx="8"/>
+  <text class="code" x="54" y="442">controller annotations</text>
+  <path class="dashed" d="M360 440 H478" marker-end="url(#arrowbad)"/>
+  <text class="bad strong" x="490" y="445">no direct field: translate by hand</text>
+</svg>

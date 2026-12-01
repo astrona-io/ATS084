@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 335" width="840" height="335" role="img" aria-labelledby="title desc">
+  <title id="title">Where each DNS policy takes its resolver settings</title>
+  <desc id="desc">ClusterFirst writes the kube-dns cluster IP and the cluster search list. ClusterFirstWithHostNet does the same for pods with hostNetwork true. Default copies the resolver of the node, so Service names do not resolve. None writes only what dnsConfig lists.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .drop { fill: #fde8e8; stroke: #c53030; stroke-dasharray: 6 5; }
+    .box, .ask, .ok, .drop { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { fill: #2f855a; }
+    .bad { fill: #c53030; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #7b8494; stroke-width: 1.5; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#7b8494" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="box" x="20" y="30" width="250" height="50" rx="8"/>
+  <text class="code strong" x="145" y="60" text-anchor="middle">ClusterFirst</text>
+  <path class="okline" d="M270 55 H338" marker-end="url(#arrowok)"/>
+  <rect class="ok" x="340" y="30" width="480" height="50" rx="8"/>
+  <text x="580" y="60" text-anchor="middle">kube-dns cluster IP + cluster search list</text>
+  <rect class="box" x="20" y="100" width="250" height="50" rx="8"/>
+  <text class="code strong" x="145" y="130" text-anchor="middle">ClusterFirstWithHostNet</text>
+  <path class="okline" d="M270 125 H338" marker-end="url(#arrowok)"/>
+  <rect class="ok" x="340" y="100" width="480" height="50" rx="8"/>
+  <text x="580" y="130" text-anchor="middle">same, for hostNetwork: true pods</text>
+  <rect class="box" x="20" y="170" width="250" height="50" rx="8"/>
+  <text class="code strong" x="145" y="200" text-anchor="middle">Default</text>
+  <path class="dashed" d="M270 195 H338" marker-end="url(#arrowbad)"/>
+  <rect class="drop" x="340" y="170" width="480" height="50" rx="8"/>
+  <text x="580" y="200" text-anchor="middle">resolver of the node: no Service names</text>
+  <rect class="box" x="20" y="240" width="250" height="50" rx="8"/>
+  <text class="code strong" x="145" y="270" text-anchor="middle">None</text>
+  <path class="line" d="M270 265 H338" marker-end="url(#arrow)"/>
+  <rect class="ask" x="340" y="240" width="480" height="50" rx="8"/>
+  <text x="580" y="270" text-anchor="middle">only what dnsConfig lists</text>
+  <text class="label" x="145" y="318" text-anchor="middle">dnsPolicy</text>
+  <text class="label" x="580" y="318" text-anchor="middle">what the kubelet writes into /etc/resolv.conf</text>
+</svg>
