@@ -1,0 +1,35 @@
+{
+  "context": "kind-astro-ats-084-lab-040-01-02",
+  "cluster": "astro-ats-084-lab-040-01-02",
+  "namespace": "starfleet-084-040-01-02",
+  "resources": [
+    {
+      "kind": "pod",
+      "name": "drifter",
+      "namespace": "outpost-084-040-01-02",
+      "expected": {
+        "metadata": {
+          "name": "drifter",
+          "namespace": "outpost-084-040-01-02",
+          "labels": {
+            "app": "drifter"
+          }
+        }
+      },
+      "state": "pod"
+    },
+    {
+      "outcome": "fault-report",
+      "kind": "configmap",
+      "name": "fault-report",
+      "namespace": "starfleet-084-040-01-02",
+      "expected": {
+        "data": {
+          "inventory-cause": "listen-address",
+          "returns-cause": "protocol"
+        }
+      }
+    }
+  ],
+  "behavior": []
+}

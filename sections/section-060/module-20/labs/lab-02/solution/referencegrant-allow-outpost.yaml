@@ -1,0 +1,13 @@
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: allow-outpost
+  namespace: starfleet-084-060-02-02
+spec:
+  from:
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    namespace: outpost-084-060-02-02
+  to:
+  - group: ""
+    kind: Service

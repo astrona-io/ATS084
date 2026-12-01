@@ -230,9 +230,7 @@ it. In short:
 
 - **Own namespaces.** Name each namespace `<role>-<training>-<section>-<module>-<lab>`
   from the lab's `metadata.name`: `starfleet-084-010-01-01`,
-  `outpost-084-010-01-01`. A section capstone (`ats-084-lab-<section>-cap`)
-  uses `<role>-084-<section>-cap`, for example `starfleet-084-010-cap`. Never
-  a bare `starfleet` or `outpost`.
+  `outpost-084-010-01-01`. Never a bare `starfleet` or `outpost`.
 - **Keep the context guard; no hardcoded cluster.** Every script and helper
   refuses to run unless `kubectl config current-context` is the lab's own
   context, read from `${ASTRONA_KUBE_CONTEXT:-kind-astro-<lab>}`. Never remove
@@ -331,11 +329,9 @@ management (IPAM) and BGP exposure belong to ATS085.
 ### Playground and graded lab scope
 
 Each module has one private, ungraded playground (`module-N0/playground/`) and
-graded labs (`module-N0/labs/lab-NN/`). Each section also has a capstone lab
-(`section-0N0/capstone/labs/lab-01/`) registered after the last module of the
-section. Capstones are kept as they are, even where they go beyond the
-ATS031 limits of 3 to 5 checks and 20 minutes; this exception applies only to
-capstones. Register each graded task, its launch entry and its solution directly
+graded labs (`module-N0/labs/lab-NN/`). Every
+graded skill has a module lab within the ATS031 limits of 3 to 5 checks and
+20 minutes. Register each graded task, its launch entry and its solution directly
 after the reading it practises. Use context guards and bounded waits; node
 commands may target only this environment's containers.
 
@@ -361,8 +357,8 @@ supported. The course pins a Cilium pre-release on purpose: the 1.21 line is
 the first one whose documentation lists Kubernetes 1.37 as tested (1.20.x
 stops at 1.36). Move to Cilium v1.21.0 GA when it ships, and take the new
 image tags from `helm template` of that chart. Cilium runs with Hubble
-Relay and Hubble UI, and the Cilium playground and labs (section 020 module 20
-and capstone) open Hubble UI as a browser tab: `svc/hubble-ui` port 80 on host
+Relay and Hubble UI, and the Cilium playground and labs (section 020 module 20)
+open Hubble UI as a browser tab: `svc/hubble-ui` port 80 on host
 port 28081. Cilium's Gateway API support is not turned on; section 060 uses
 Envoy Gateway. Section 060 uses an EnvoyProxy resource so that the proxy
 Service has the type `ClusterIP` and the proxy image is set by tag, and tests
@@ -378,7 +374,7 @@ images that installed charts render. When you add an image anywhere, add it to
 the `preloadImages` of every environment that uses it. Preload by tag, never
 by digest, and make the manifest or chart values use exactly that tag:
 
-- Cilium (section 020 module 20 and capstone): the values set
+- Cilium (section 020 module 20): the values set
   `useDigest: false`, so the pods use the tags that `helm template` of
   1.21.0-pre.4 renders: `quay.io/cilium/cilium`, `operator-generic` and
   `hubble-relay` at `v1.21.0-pre.4`, `cilium-envoy` at
@@ -401,7 +397,7 @@ Example workload names are `bridge`, `scout`, `shuttle`, `probe`, `drifter`,
 ### Naming and commands
 
 - Playground: `ats-084-playground-<section>-<module>`.
-- Lab: `ats-084-lab-<section>-<module>-<lab>`; capstone: `ats-084-lab-<section>-cap`.
+- Lab: `ats-084-lab-<section>-<module>-<lab>`.
 - Repository: `ssh://git@github.com/astrona-io/ATS084.git`.
 - Author commands: `astrona run -c <environment-path>`,
   `astrona validate -c <environment-path>` and `astrona test -c <lab-path>`.

@@ -2,7 +2,7 @@
 training:
   id: ATS084
   title: 'CKNE: Service Networking and DNS'
-  description: Prepares for the Service Networking and DNS domain of the Certified Kubernetes Network Engineer exam. Six sections cover L4 Services, kube-proxy and its alternatives, CoreDNS, Service troubleshooting, Pod endpoint availability and the Gateway API. Every module has a playground and a graded lab, every section has a capstone lab and a quiz.
+  description: Prepares for the Service Networking and DNS domain of the Certified Kubernetes Network Engineer exam. Six sections cover L4 Services, kube-proxy and its alternatives, CoreDNS, Service troubleshooting, Pod endpoint availability and the Gateway API. Every module has a playground and at least one graded lab, and every section ends with a quiz.
   certification:
     name: Certified Kubernetes Network Engineer
     code: CKNE
@@ -76,6 +76,29 @@ modules:
   - type: reading
     title: "Repair And Expose The Probe Service - Solution"
     path: sections/section-010/module-10/labs/lab-01/solution.md
+  - type: reading
+    title: "Reach A Backend In Another Namespace - Task"
+    path: sections/section-010/module-10/labs/lab-02/question.md
+  - type: lab
+    title: "Reach A Backend In Another Namespace"
+    path: sections/section-010/module-10/labs/lab-02
+    difficulty: intermediate
+    estimated_duration: 15m
+    topic: service-networking-and-dns
+    task_kind: build
+    learning_goals:
+    - "The Service legacy has no selector and one TCP port named http on 9898"
+    - "A staff-managed EndpointSlice sends legacy traffic to legacy-backend in another namespace"
+    - "The report holds the live cluster IP of legacy and the ready endpoint count of probe"
+    tags:
+    - ckne
+    - service-networking-and-dns
+    - service
+    - endpointslice
+    - clusterip
+  - type: reading
+    title: "Reach A Backend In Another Namespace - Solution"
+    path: sections/section-010/module-10/labs/lab-02/solution.md
   - type: reading
     title: "Summary"
     path: sections/section-010/module-10/course-100-summary.md
@@ -184,31 +207,6 @@ modules:
   - type: reading
     title: "Summary"
     path: sections/section-010/module-30/course-100-summary.md
-  - type: reading
-    title: "Repair And Extend The Probe Services - Task"
-    path: sections/section-010/capstone/labs/lab-01/question.md
-  - type: lab
-    title: "Repair And Extend The Probe Services"
-    path: sections/section-010/capstone/labs/lab-01
-    difficulty: advanced
-    estimated_duration: 20m
-    topic: service-networking-and-dns
-    task_kind: build
-    learning_goals:
-    - "The Service probe forwards port 80 to the named container port of both pods"
-    - "The Service legacy reaches legacy-backend through a manual EndpointSlice"
-    - "The Service probe-node is a NodePort Service with Local policy on 30080"
-    - "The report holds the live cluster IP and ready endpoint count of probe"
-    tags:
-    - ckne
-    - service-networking-and-dns
-    - service
-    - endpointslice
-    - nodeport
-    - clusterip
-  - type: reading
-    title: "Repair And Extend The Probe Services - Solution"
-    path: sections/section-010/capstone/labs/lab-01/solution.md
   - type: quiz
     title: "Knowledge Check: Configuring L4 Services"
     path: sections/section-010/quiz.yaml
@@ -295,32 +293,6 @@ modules:
   - type: reading
     title: "Summary"
     path: sections/section-020/module-20/course-100-summary.md
-  - type: reading
-    title: "Repair A Service And Expose It On A Cilium Cluster — Task"
-    path: sections/section-020/capstone/labs/lab-01/question.md
-  - type: lab
-    title: "Repair A Service And Expose It On A Cilium Cluster"
-    path: sections/section-020/capstone/labs/lab-01
-    difficulty: advanced
-    estimated_duration: 20m
-    topic: service-networking-and-dns
-    task_kind: build
-    learning_goals:
-    - "Repair the selector and target port of the Service probe"
-    - "Expose probe on node port 30082 with externalTrafficPolicy Local"
-    - "Record the live kube-proxy pod count and ready Cilium agents"
-    - "Record the live cluster IP and ready endpoint count of probe"
-    tags:
-    - ckne
-    - service-networking-and-dns
-    - cilium
-    - kube-proxy-replacement
-    - service
-    - nodeport
-    - ebpf
-  - type: reading
-    title: "Repair A Service And Expose It On A Cilium Cluster — Solution"
-    path: sections/section-020/capstone/labs/lab-01/solution.md
   - type: quiz
     title: "Knowledge Check: Understanding kube-proxy and CNI Alternatives"
     path: sections/section-020/quiz.yaml
@@ -415,36 +387,32 @@ modules:
     title: "Rewrite, Stub And Hosts Entries In The Corefile — Solution"
     path: sections/section-030/module-20/labs/lab-01/solution.md
   - type: reading
-    title: "Summary"
-    path: sections/section-030/module-20/course-100-summary.md
-  - type: reading
-    title: "Repair And Customize Cluster DNS — Task"
-    path: sections/section-030/capstone/labs/lab-01/question.md
+    title: "Set The DNS Policy Of A Pod — Task"
+    path: sections/section-030/module-20/labs/lab-02/question.md
   - type: lab
-    title: "Repair And Customize Cluster DNS"
-    path: sections/section-030/capstone/labs/lab-01
-    difficulty: advanced
-    estimated_duration: 20m
+    title: "Set The DNS Policy Of A Pod"
+    path: sections/section-030/module-20/labs/lab-02
+    difficulty: intermediate
+    estimated_duration: 15m
     topic: service-networking-and-dns
     task_kind: build
     learning_goals:
-    - "The Service probe-pods is headless with at least two ready endpoints"
-    - "drifter reaches probe through the repaired alias probe-alias"
-    - "shuttle reaches probe through the rewritten name while CoreDNS stays intact"
-    - "The pod tuned uses dnsPolicy None with kube-dns, one search domain and ndots 1"
-    - "The report holds the live domain, DNS Service address and endpoint count"
+    - "The pod tuned uses dnsPolicy None with the cluster IP of kube-dns as its only nameserver"
+    - "The pod tuned has one search domain and ndots 1 and reaches probe by the short name"
+    - "The host-network pod scout uses ClusterFirstWithHostNet and resolves the name of probe"
     tags:
     - ckne
     - service-networking-and-dns
     - dns
-    - coredns
-    - headless
-    - externalname
-    - rewrite
-    - ndots
+    - dnspolicy
+    - dnsconfig
+    - hostnetwork
   - type: reading
-    title: "Repair And Customize Cluster DNS — Solution"
-    path: sections/section-030/capstone/labs/lab-01/solution.md
+    title: "Set The DNS Policy Of A Pod — Solution"
+    path: sections/section-030/module-20/labs/lab-02/solution.md
+  - type: reading
+    title: "Summary"
+    path: sections/section-030/module-20/course-100-summary.md
   - type: quiz
     title: "Knowledge Check: Customizing coreDNS for Services"
     path: sections/section-030/quiz.yaml
@@ -497,6 +465,30 @@ modules:
     title: "Find And Fix Three Service Faults — Solution"
     path: sections/section-040/module-10/labs/lab-01/solution.md
   - type: reading
+    title: "Find A Loopback Listener And A Wrong Protocol — Task"
+    path: sections/section-040/module-10/labs/lab-02/question.md
+  - type: lab
+    title: "Find A Loopback Listener And A Wrong Protocol"
+    path: sections/section-040/module-10/labs/lab-02
+    difficulty: intermediate
+    estimated_duration: 15m
+    topic: service-networking-and-dns
+    task_kind: troubleshooting
+    learning_goals:
+    - "The inventory pods listen on all addresses, become ready and answer through their Service"
+    - "The Service returns uses TCP and answers HTTP requests on port 9898"
+    - "The fault report names listen-address and protocol as the original causes"
+    tags:
+    - ckne
+    - service-networking-and-dns
+    - troubleshooting
+    - service
+    - endpointslice
+    - readiness
+  - type: reading
+    title: "Find A Loopback Listener And A Wrong Protocol — Solution"
+    path: sections/section-040/module-10/labs/lab-02/solution.md
+  - type: reading
     title: "Summary"
     path: sections/section-040/module-10/course-100-summary.md
   - type: reading
@@ -540,32 +532,6 @@ modules:
   - type: reading
     title: "Summary"
     path: sections/section-040/module-20/course-100-summary.md
-  - type: reading
-    title: "Service Troubleshooting Capstone — Task"
-    path: sections/section-040/capstone/labs/lab-01/question.md
-  - type: lab
-    title: "Service Troubleshooting Capstone"
-    path: sections/section-040/capstone/labs/lab-01
-    difficulty: advanced
-    estimated_duration: 20m
-    topic: service-networking-and-dns
-    task_kind: build
-    learning_goals:
-    - "Repair the named target port of the Service shipping"
-    - "Make the inventory application listen on all pod addresses so its pods become ready"
-    - "Repair the protocol of the Service returns"
-    - "Record the original cause of each Service in the ConfigMap fault-report"
-    tags:
-    - ckne
-    - service-networking-and-dns
-    - troubleshooting
-    - endpoints
-    - readiness
-    - protocol
-    - targetport
-  - type: reading
-    title: "Service Troubleshooting Capstone — Solution"
-    path: sections/section-040/capstone/labs/lab-01/solution.md
   - type: quiz
     title: "Knowledge Check: Troubleshooting Service Network Traffic"
     path: sections/section-040/quiz.yaml
@@ -619,6 +585,29 @@ modules:
     title: "Add Probes To A Deployment — Solution"
     path: sections/section-050/module-10/labs/lab-01/solution.md
   - type: reading
+    title: "Gate Pod Readiness On An External Condition — Task"
+    path: sections/section-050/module-10/labs/lab-02/question.md
+  - type: lab
+    title: "Gate Pod Readiness On An External Condition"
+    path: sections/section-050/module-10/labs/lab-02
+    difficulty: intermediate
+    estimated_duration: 15m
+    topic: service-networking-and-dns
+    task_kind: troubleshooting
+    learning_goals:
+    - "The api container has an HTTP liveness probe on /healthz and a readiness probe on /readyz"
+    - "Every api pod has the readiness gate starfleet.io/lb-registered set to True"
+    - "Three api pods with the gate are ready endpoints and the Service api answers"
+    tags:
+    - ckne
+    - service-networking-and-dns
+    - probes
+    - readiness-gate
+    - endpointslice
+  - type: reading
+    title: "Gate Pod Readiness On An External Condition — Solution"
+    path: sections/section-050/module-10/labs/lab-02/solution.md
+  - type: reading
     title: "Summary"
     path: sections/section-050/module-10/course-100-summary.md
   - type: reading
@@ -659,33 +648,6 @@ modules:
   - type: reading
     title: "Summary"
     path: sections/section-050/module-20/course-100-summary.md
-  - type: reading
-    title: "Endpoint Availability Capstone — Task"
-    path: sections/section-050/capstone/labs/lab-01/question.md
-  - type: lab
-    title: "Endpoint Availability Capstone"
-    path: sections/section-050/capstone/labs/lab-01
-    difficulty: advanced
-    estimated_duration: 20m
-    topic: service-networking-and-dns
-    task_kind: build
-    learning_goals:
-    - "The liveness probe checks /healthz and the readiness probe checks /readyz, both with period 5"
-    - "The pods carry the readiness gate starfleet.io/lb-registered with its condition set to True"
-    - "The pod template has a 40 second grace period and a preStop sleep action of 5 seconds"
-    - "The PodDisruptionBudget api-pdb allows one unavailable api pod and always allows evicting unhealthy pods"
-    - "Three api pods with the readiness gate are ready endpoints and the Service returns 200"
-    tags:
-    - ckne
-    - service-networking-and-dns
-    - probes
-    - termination
-    - pdb
-    - endpointslice
-    - availability
-  - type: reading
-    title: "Endpoint Availability Capstone — Solution"
-    path: sections/section-050/capstone/labs/lab-01/solution.md
   - type: quiz
     title: "Knowledge Check: Configuring Pod Endpoint Availability"
     path: sections/section-050/quiz.yaml
@@ -775,23 +737,19 @@ modules:
     title: "Route By Header, Redirect A Path And Add A GRPCRoute — Solution"
     path: sections/section-060/module-20/labs/lab-01/solution.md
   - type: reading
-    title: "Summary"
-    path: sections/section-060/module-20/course-100-summary.md
-  - type: reading
     title: "Repair A Cross-Namespace Route — Task"
-    path: sections/section-060/capstone/labs/lab-01/question.md
+    path: sections/section-060/module-20/labs/lab-02/question.md
   - type: lab
     title: "Repair A Cross-Namespace Route"
-    path: sections/section-060/capstone/labs/lab-01
-    difficulty: advanced
-    estimated_duration: 20m
+    path: sections/section-060/module-20/labs/lab-02
+    difficulty: intermediate
+    estimated_duration: 15m
     topic: service-networking-and-dns
     task_kind: build
     learning_goals:
     - "Allow routes from all namespaces on the listener http so that edge accepts the HTTPRoute catalog"
-    - "Create the ReferenceGrant allow-outpost that lets HTTPRoutes of outpost-084-060-cap use Services"
+    - "Create the ReferenceGrant allow-outpost that lets HTTPRoutes of outpost-084-060-02-02 use Services"
     - "Split the route between catalog-stable and catalog-canary on port 9898 with the weights 90 and 10"
-    - "Redirect the path prefix /legacy to / with status 301"
     - "Prove that a request for catalog.lab.test reaches a catalog backend"
     tags:
     - ckne
@@ -799,11 +757,12 @@ modules:
     - gateway-api
     - httproute
     - referencegrant
-    - allowedroutes
-    - weights
   - type: reading
     title: "Repair A Cross-Namespace Route — Solution"
-    path: sections/section-060/capstone/labs/lab-01/solution.md
+    path: sections/section-060/module-20/labs/lab-02/solution.md
+  - type: reading
+    title: "Summary"
+    path: sections/section-060/module-20/course-100-summary.md
   - type: quiz
     title: "Knowledge Check: Managing Traffic with the Gateway API (Gateway, HTTPRoutes)"
     path: sections/section-060/quiz.yaml

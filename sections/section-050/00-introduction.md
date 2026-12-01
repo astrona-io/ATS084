@@ -17,7 +17,7 @@ The section has two topics:
 
 Each module has its own playground: a private `kind` cluster that runs Kubernetes v1.37. Start it from the first page of the module and keep it running while you read, because the pages have commands to try.
 
-When a page teaches a skill you can be graded on, a lab comes right after it. A lab gives you a short task in a fresh cluster and checks your result. The section ends with a capstone lab that combines the skills and a short knowledge check.
+When a page teaches a skill you can be graded on, a lab comes right after it. A lab gives you a short task in a fresh cluster and checks your result. A short knowledge check closes the section.
 
 ## By the end of this section
 

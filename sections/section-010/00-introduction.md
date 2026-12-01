@@ -6,6 +6,6 @@ You start with the Service types and what each one creates: the virtual cluster 
 
 Next, you map Service ports to container ports, including named ports, Services with several ports and the supported protocols. You then narrow where a connection goes: to a pod on the same node with the traffic policies, to the same pod for one client with session affinity, and to a pod in the client's own zone or node with topology-aware routing.
 
-The section ends with how the API server allocates cluster IP addresses from the Service range, and how a Service gets IPv4 and IPv6 addresses in a dual-stack cluster. Each topic has a playground to try the commands in, graded labs that read like exam tasks, a capstone lab that combines the skills, and a knowledge check.
+The section ends with how the API server allocates cluster IP addresses from the Service range, and how a Service gets IPv4 and IPv6 addresses in a dual-stack cluster. Each topic has a playground to try the commands in, graded labs that read like exam tasks, and a knowledge check.
 
 By the end of the section, you can create the right Service for a workload, explain which component turns a Service address into a pod address, and find out from the Service and its EndpointSlices why a connection does or does not reach a pod.

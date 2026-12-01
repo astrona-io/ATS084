@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
+apiVersion: astrona.io/v1
+metadata:
+  name: ats-084-lab-040-01-02
+  docs:
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
+runtime:
+  type: kind
+  kind:
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    preloadImages:
+    - ghcr.io/stefanprodan/podinfo:6.15.0
+    - curlimages/curl:8.22.0
+    - busybox:1.36.1
+    nodes:
+      workers: 1
+    networking:
+      podSubnet: 10.244.0.0/16
+bootstrap:
+  init:
+  - name: seed-lab
+    type: file
+    source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
+testing:
+  init:
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
+    type: file
+    source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
+validation:
+  scripts:
+  - name: inventory-fixed
+    description: The Deployment inventory keeps its HTTP readiness probe, all its pods are ready, and drifter gets HTTP 200 from the Service inventory
+    type: file
+    source: validation/validate-inventory-fixed.sh
+    points: 1
+  - name: returns-fixed
+    description: The Service returns uses TCP on port 9898, sends traffic to ready returns pods, and drifter gets HTTP 200 from it
+    type: file
+    source: validation/validate-returns-fixed.sh
+    points: 1
+  - name: fault-report
+    description: The ConfigMap fault-report names the original cause of each Service (listen-address for inventory, protocol for returns)
+    type: file
+    source: validation/validate-fault-report.sh
+    points: 1
