@@ -452,7 +452,7 @@ modules:
     pass_score: 70
 - id: module-040
   title: "Troubleshooting Service Network Traffic"
-  description: "Gives an order of checks for Service faults, a catalog of the common faults and their symptoms, and the debug container and node tools that show what a Pod or node does."
+  description: "Gives an order of checks for Service faults, how to read EndpointSlices and DNS, a catalog of the common faults and their symptoms, debug containers and node debugging, socket, route and packet tools, and the kube-proxy rules, conntrack, hairpin and Local traffic policy behaviour."
   status: alpha
   content:
   - type: reading
@@ -465,23 +465,26 @@ modules:
     title: "The Order Of Checks"
     path: sections/section-040/module-10/course-010-the-order-of-checks.md
   - type: reading
-    title: "Common Service Faults"
-    path: sections/section-040/module-10/course-020-common-service-faults.md
+    title: "Reading EndpointSlices And DNS"
+    path: sections/section-040/module-10/course-020-reading-endpointslices-and-dns.md
   - type: reading
-    title: "Find And Fix Three Service Faults - Task"
+    title: "Common Service Faults"
+    path: sections/section-040/module-10/course-030-common-service-faults.md
+  - type: reading
+    title: "Find And Fix Three Service Faults — Task"
     path: sections/section-040/module-10/labs/lab-01/question.md
   - type: lab
     title: "Find And Fix Three Service Faults"
     path: sections/section-040/module-10/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 40m
+    estimated_duration: 15m
     topic: service-networking-and-dns
     task_kind: build
     learning_goals:
-    - "The Service orders has a ready endpoint and returns 200"
-    - "The Service billing has a ready endpoint and returns 200"
-    - "The Service catalog has a ready endpoint and returns 200"
-    - "The report names the original cause of each Service"
+    - "Repair the selector of the Service orders so it sends traffic to ready orders pods"
+    - "Repair the target port of the Service billing so it reaches container port 9898"
+    - "Repair the readiness probe of the Deployment catalog so its pods become ready"
+    - "Record the original cause of each Service in the ConfigMap fault-report"
     tags:
     - ckne
     - service-networking-and-dns
@@ -490,6 +493,9 @@ modules:
     - selector
     - readiness
     - targetport
+  - type: reading
+    title: "Find And Fix Three Service Faults — Solution"
+    path: sections/section-040/module-10/labs/lab-01/solution.md
   - type: reading
     title: "Summary"
     path: sections/section-040/module-10/course-100-summary.md
@@ -500,22 +506,26 @@ modules:
     title: "Debug Containers And Node Access"
     path: sections/section-040/module-20/course-010-debug-containers-and-node-access.md
   - type: reading
-    title: "Reading Connections, Routes And Rules"
-    path: sections/section-040/module-20/course-020-reading-connections-routes-and-rules.md
+    title: "Reading Connections, Routes And Packets"
+    path: sections/section-040/module-20/course-020-reading-connections-routes-and-packets.md
   - type: reading
-    title: "Collect Evidence With A Debug Container - Task"
+    title: "kube-proxy Rules And Traffic Policies"
+    path: sections/section-040/module-20/course-030-kube-proxy-rules-and-traffic-policies.md
+  - type: reading
+    title: "Collect Evidence With A Debug Container — Task"
     path: sections/section-040/module-20/labs/lab-01/question.md
   - type: lab
     title: "Collect Evidence With A Debug Container"
     path: sections/section-040/module-20/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 35m
+    estimated_duration: 15m
     topic: service-networking-and-dns
     task_kind: build
     learning_goals:
-    - "The probe Pod has a running ephemeral container named inspector with busybox:1.36.1"
-    - "The evidence holds the live Pod name, address and node"
-    - "The evidence holds the port that the application listens on"
+    - "Add a running ephemeral container named inspector with busybox:1.36.1 that targets the probe container"
+    - "Record the live name, IP address and node of the probe pod"
+    - "Record the TCP port the probe application listens on"
+    - "Record the KUBE-SVC chain that kube-proxy uses for the cluster IP of the Service probe"
     tags:
     - ckne
     - service-networking-and-dns
@@ -525,23 +535,26 @@ modules:
     - netstat
     - tcpdump
   - type: reading
+    title: "Collect Evidence With A Debug Container — Solution"
+    path: sections/section-040/module-20/labs/lab-01/solution.md
+  - type: reading
     title: "Summary"
     path: sections/section-040/module-20/course-100-summary.md
   - type: reading
-    title: "Service Troubleshooting Capstone - Task"
+    title: "Service Troubleshooting Capstone — Task"
     path: sections/section-040/capstone/labs/lab-01/question.md
   - type: lab
     title: "Service Troubleshooting Capstone"
     path: sections/section-040/capstone/labs/lab-01
     difficulty: advanced
-    estimated_duration: 60m
+    estimated_duration: 20m
     topic: service-networking-and-dns
     task_kind: build
     learning_goals:
-    - "The Service shipping has a ready endpoint and returns 200"
-    - "The Service inventory has a ready endpoint and returns 200"
-    - "The Service returns has a ready endpoint and returns 200"
-    - "The report names the original cause of each Service"
+    - "Repair the named target port of the Service shipping"
+    - "Make the inventory application listen on all pod addresses so its pods become ready"
+    - "Repair the protocol of the Service returns"
+    - "Record the original cause of each Service in the ConfigMap fault-report"
     tags:
     - ckne
     - service-networking-and-dns
@@ -550,10 +563,13 @@ modules:
     - readiness
     - protocol
     - targetport
+  - type: reading
+    title: "Service Troubleshooting Capstone — Solution"
+    path: sections/section-040/capstone/labs/lab-01/solution.md
   - type: quiz
     title: "Knowledge Check: Troubleshooting Service Network Traffic"
     path: sections/section-040/quiz.yaml
-    question_count: 10
+    question_count: 15
     pass_score: 70
 - id: module-050
   title: "Configuring Pod Endpoint Availability"

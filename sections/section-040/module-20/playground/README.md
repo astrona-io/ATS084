@@ -3,7 +3,7 @@
 - **Slug:** ats-084-playground-040-02
 - **Type:** Astrona playground. A clean environment with no task and no grading. UNTESTED: static checks only.
 
-Two-node kind cluster with the default network plugin, the `probe` Deployment with one replica, the Service `probe`, the `shuttle` Pod and the `drifter` Pod.
+Two-node kind cluster with the default network plugin, the `probe` Deployment with one replica, the Services `probe` and `probe-edge` (type LoadBalancer with externalTrafficPolicy Local), the `shuttle` Pod and the `drifter` Pod.
 
 ## Run it
 

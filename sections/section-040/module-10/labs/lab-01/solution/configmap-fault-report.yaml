@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fault-report
+  namespace: starfleet-084-040-01-01
+data:
+  orders-cause: selector
+  billing-cause: target-port
+  catalog-cause: readiness

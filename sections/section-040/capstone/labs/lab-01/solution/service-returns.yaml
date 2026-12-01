@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: returns
+  namespace: starfleet-084-040-cap
+spec:
+  selector:
+    app: returns
+  ports:
+  - port: 9898
+    protocol: TCP
+    targetPort: 9898

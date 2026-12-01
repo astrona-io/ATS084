@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 420" width="840" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">kube-proxy iptables chains for a Service</title>
+  <desc id="desc">A packet to the cluster IP and port matches a rule in KUBE-SERVICES and jumps to the KUBE-SVC chain of the Service. The KUBE-SVC chain picks one of two KUBE-SEP chains, the first with probability 0.5. Each KUBE-SEP chain has a DNAT rule that rewrites the destination to one pod IP and port 9898. A Service with no ready endpoints has no KUBE-SVC chain; a REJECT rule in the filter table answers the client with a refused connection.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .bad { fill: #fdecec; stroke: #c53030; }
+    .box, .ok, .bad { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .strong { font-weight: 600; }
+    .line { fill: none; stroke: #5b6472; stroke-width: 1.75; }
+    .badline { fill: none; stroke: #c53030; stroke-width: 1.75; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#5b6472" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="frame" x="20" y="20" width="520" height="380" rx="10"/>
+  <text class="label" x="36" y="42">Service with two ready endpoints (nat table)</text>
+
+  <rect class="box" x="40" y="56" width="480" height="62" rx="6"/>
+  <text class="strong" x="54" y="78">KUBE-SERVICES</text>
+  <text class="code" x="54" y="102">-d &lt;cluster IP&gt;/32 --dport 9898 -j KUBE-SVC-…</text>
+
+  <path class="line" d="M280 118 V146" marker-end="url(#arrow)"/>
+
+  <rect class="box" x="40" y="148" width="480" height="84" rx="6"/>
+  <text class="strong" x="54" y="170">KUBE-SVC-&lt;hash&gt;</text>
+  <text class="code" x="54" y="194">--probability 0.5 -j KUBE-SEP-A</text>
+  <text class="code" x="54" y="216">-j KUBE-SEP-B</text>
+
+  <path class="line" d="M160 232 V262" marker-end="url(#arrow)"/>
+  <path class="line" d="M400 232 V262" marker-end="url(#arrow)"/>
+
+  <rect class="ok" x="40" y="264" width="230" height="84" rx="6"/>
+  <text class="strong" x="54" y="286">KUBE-SEP-A</text>
+  <text class="code" x="54" y="310">-j DNAT</text>
+  <text class="code" x="54" y="332">--to-destination A:9898</text>
+
+  <rect class="ok" x="290" y="264" width="230" height="84" rx="6"/>
+  <text class="strong" x="304" y="286">KUBE-SEP-B</text>
+  <text class="code" x="304" y="310">-j DNAT</text>
+  <text class="code" x="304" y="332">--to-destination B:9898</text>
+
+  <text x="40" y="380">The first packet picks a chain; conntrack keeps the rest.</text>
+
+  <rect class="frame" x="560" y="20" width="260" height="380" rx="10"/>
+  <text class="label" x="576" y="42">Service with no ready endpoints</text>
+
+  <rect class="box" x="576" y="56" width="228" height="62" rx="6"/>
+  <text class="strong" x="590" y="78">KUBE-SERVICES (filter)</text>
+  <text class="code" x="590" y="102">-d &lt;cluster IP&gt;/32</text>
+
+  <path class="badline" d="M690 118 V146" marker-end="url(#arrowbad)"/>
+
+  <rect class="bad" x="576" y="148" width="228" height="84" rx="6"/>
+  <text class="strong" x="590" y="170">-j REJECT</text>
+  <text class="code" x="590" y="194">"… has no endpoints"</text>
+  <text x="590" y="216">no KUBE-SVC chain</text>
+
+  <text x="576" y="270">Client sees:</text>
+  <text class="strong" x="576" y="292">Connection refused,</text>
+  <text class="strong" x="576" y="314">at once</text>
+</svg>

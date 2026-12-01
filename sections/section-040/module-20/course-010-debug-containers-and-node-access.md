@@ -1,85 +1,90 @@
 # Debug Containers And Node Access
 
-Minimal application images contain no shell and no network tools, and that is good for production and bad for debugging. Kubernetes lets you bring the tools to the Pod instead of putting them in the image. This part explains the two ways: an ephemeral container in the Pod and a debug Pod on the node.
+Production images are often small on purpose. Many have no shell, no `curl` and no network tools, which is good for security and bad for troubleshooting. Rebuilding the image to add tools changes the thing you want to look at. Kubernetes solves this with `kubectl debug`: it brings a container with the tools to the running pod, or a pod with the tools to the node.
 
-## Why the namespace matters
+## Where a tool runs decides what it sees
 
-A Pod has one network namespace that all its containers share. The namespace holds the interface, the address, the routes and the sockets. A tool that runs in a container of the Pod sees the Pod as the application sees it. A tool that runs on the node sees the node namespace and can also see the Pod side of the traffic from outside.
+A Linux network namespace is the kernel's private copy of the network stack: interfaces, addresses, routes, sockets and packet rules. All containers of a pod share one network namespace. Each node has its own namespace too, the host network namespace, where kube-proxy writes the Service rules and where the traffic between pods and nodes is routed.
 
-This means a debug tool must run in the right namespace. A `curl` from your laptop shows what your laptop sees. A `curl` from an ephemeral container in the failing Pod shows what the Pod sees.
+A tool shows only the namespace it runs in. `ss` inside a pod lists that pod's sockets; on the node, it lists the node's sockets and none of the pod's. So the first question is always where the tool must run.
 
-## Ephemeral containers
+![Diagram: where each debug tool runs, in the client pod, in the server pod or on the node](images/where-tools-run.svg)
 
-An ephemeral container is added to a Pod through a separate API field, `spec.ephemeralContainers`. The kubelet starts it in the existing Pod without a restart of the other containers. The command `kubectl debug` creates it:
+A request from the client pod is best tested inside the client pod. The sockets of the server are best read inside the server pod. The rules and routes that move the packet between them live on the node.
 
-`kubectl debug -n starfleet POD --image=busybox:1.36.1 --target=probe -c inspector -- sleep 3600`
+## Add an ephemeral container to a pod
 
-The options mean:
+An ephemeral container is a container you add to a running pod for troubleshooting. `kubectl debug` adds it through the `ephemeralcontainers` subresource of the pod, and the kubelet starts it without restarting the other containers. It shares the network namespace of the pod, so it sees the same interface, address and sockets as the application.
 
-- `--image` selects the image with the tools. The image can be any image, such as a small one with a shell or a larger one that holds `tcpdump` and `dig`.
-- `--target` joins the process namespace of the named container, so you can see its processes. Network sharing does not need it.
-- `-c` names the new container, so you can use it with `kubectl exec -c`.
-- The command after `--` keeps the container running.
-
-After the container is running, use `kubectl exec -n starfleet POD -c inspector -- COMMAND` for each check. Add `-it` and use `sh` for an interactive shell.
-
-Ephemeral containers have limits. They cannot have ports, probes or resource guarantees, and they cannot be removed from the Pod. The Pod keeps the container until the Pod is deleted. A new Pod that replaces the old one does not have it. Some clusters restrict who may use the `ephemeralcontainers` subresource, so you need that permission in RBAC.
-
-## Debugging with a copy
-
-If you must not touch the running Pod, `kubectl debug` can create a copy with a changed command or image: `kubectl debug POD --copy-to=POD-debug --container=probe --image=...`. The copy has a new name and no labels of the original Service, unless you add the option `--keep-labels`, so the Service does not route to it. A copy is a good fit when the original crashes and you need to change its command.
-
-## Debugging a node
-
-A node problem needs a view of the node. The command `kubectl debug node/NAME -it --image=IMAGE` creates a Pod on that node. The Pod uses the host network and the host process namespace, and it mounts the file system of the node at `/host`. The tools see node interfaces, routes and sockets. You can read files under `/host`, such as kubelet logs, and you can use `chroot /host` to run the node binaries.
-
-A debug Pod on a node is privileged access. Delete the Pod when you are done: `kubectl delete pod node-debugger-NAME-xxxxx`. In a kind cluster, a node is a container, so you can also use `docker exec` into the container of the node from your machine, as the node container name is `astro-<env>-worker` in these labs.
-
-## Capabilities and profiles
-
-Reading sockets and calling Services needs no extra rights. Capturing packets with `tcpdump` needs the Linux capabilities `NET_ADMIN` and `NET_RAW`. The option `--profile` of `kubectl debug` selects a set of settings for the debug container. The profile `general` is the default, the profile `netadmin` adds the two network capabilities, and the profile `sysadmin` runs privileged. Use the smallest profile that works, and note that a Pod security policy of the namespace can reject a profile that needs more rights.
-
-## Permissions
-
-Adding an ephemeral container is an update of the `ephemeralcontainers` subresource of a Pod. Creating a node debug Pod needs permission to create Pods with host access in some namespace. A user with read-only access cannot debug, so a team should decide in advance who gets this access and where.
-
-## What to record
-
-Write down the command, the Pod, the node and the time for each check. Network faults often depend on timing and node, and a record lets a colleague repeat the check. Keep the output of the failing call together with the output of a working call from a different client or node, because the difference is the evidence.
-
-## When not to debug in place
-
-Do not attach a tool to a Pod that is under load and cannot tolerate extra processes, such as a Pod that sits close to its memory limit. A debug container uses memory and processor time from the node, and it counts against the node, not against the limits of the Pod. For a fragile Pod, use a copy or run the tools from a separate client Pod in the same namespace and node.
-
-## Which tool in which place
-
-| Question | Where to run it | Tool |
-| --- | --- | --- |
-| Does the Pod see the Service? | Ephemeral container in the client Pod | `curl`, `nslookup` |
-| What does the Pod listen on? | Ephemeral container in the server Pod | `netstat`, `ss` |
-| Do packets leave the node? | Debug Pod on the node | `tcpdump` |
-| Which rules apply? | Debug Pod on the node | `iptables-save`, `nft list ruleset` |
-
-## Try it
-
-In the playground, add an ephemeral container to the `probe` Pod and read what it listens on:
+Add one to the playground `probe` pod:
 
 ```sh
 POD=$(kubectl -n starfleet get pod -l app=probe -o jsonpath='{.items[0].metadata.name}')
-kubectl debug -n starfleet $POD --image=busybox:1.36.1 --target=probe -c inspector -- sleep 3600
-kubectl -n starfleet wait --for=jsonpath='{.status.ephemeralContainerStatuses[0].state.running}' pod/$POD --timeout=60s
-kubectl -n starfleet exec $POD -c inspector -- netstat -tln
-kubectl -n starfleet exec $POD -c inspector -- hostname -i
+kubectl -n starfleet debug "$POD" --image=busybox:1.36.1 --target=probe -c inspector -- sleep 3600
 ```
 
-The `netstat` output lists the listening sockets of the Pod, and the last command prints the Pod address. Compare the address with `kubectl get pod -o wide`.
+Each option has one job. `--image` picks the image with the tools; any image works. `--target=probe` makes the new container share the process namespace of the `probe` container, so it can see the application process; network sharing works without it. `-c inspector` names the container, so you can run commands in it later. The command after `--` keeps it running for an hour.
+
+Check that the kubelet started it, then run commands in it:
+
+```sh
+kubectl -n starfleet get pod "$POD" -o jsonpath='{.status.ephemeralContainerStatuses[0].state}{"\n"}'
+kubectl -n starfleet exec "$POD" -c inspector -- netstat -tln
+kubectl -n starfleet exec "$POD" -c inspector -- hostname -i
+```
+
+The state shows `running` with a start time. `netstat -tln` lists the listening TCP sockets of the pod, among them port 9898 of podinfo, and `hostname -i` prints the pod IP from the pod's `/etc/hosts`. Compare it with the `IP` column of `kubectl get pods -o wide`. If the first `exec` says the container is not running yet, wait a few seconds and run it again.
+
+An ephemeral container has limits. It cannot have ports, probes or resource requests and limits. It cannot be removed or restarted: it stays in the pod spec until the pod is deleted, and a new pod that replaces this one does not have it. Its memory and processor use count against the node, which matters for a pod that runs close to its memory limit.
+
+## Debug a copy instead of the pod
+
+Sometimes you must not touch the running pod, or the pod crashes before you can look at it. `kubectl debug --copy-to=<new name>` creates a copy of the pod, and can change its image or command at the same time. The copy is a new pod with a new name and a new IP address. It gets no labels unless you add `--keep-labels`, which works only together with `--copy-to`, so by default no Service sends traffic to it. Delete the copy when you are done.
+
+## Open a shell on a node
+
+Node faults, such as missing rules or routes, need a view of the node. `kubectl debug node/<node>` creates a pod on that node. The pod runs in the host network, host process and host IPC namespaces, and it mounts the root file system of the node at `/host`. Find the node of the `probe` pod and start a debug pod there:
+
+```sh
+NODE=$(kubectl -n starfleet get pod "$POD" -o jsonpath='{.spec.nodeName}')
+kubectl -n starfleet debug "node/$NODE" --image=busybox:1.36.1 --profile=sysadmin -- sleep 600
+DEBUGGER=$(kubectl -n starfleet get pods -o name | grep node-debugger)
+kubectl -n starfleet wait --for=condition=Ready "$DEBUGGER" --timeout=120s
+```
+
+The pod is named `node-debugger-<node>-<random suffix>`. Run the node's own commands through `chroot /host`, which makes `/host` the root directory for that command. Read the routes of the node and its kube-proxy rules:
+
+```sh
+kubectl -n starfleet exec "$DEBUGGER" -- chroot /host ip route
+kubectl -n starfleet exec "$DEBUGGER" -- chroot /host iptables-save -t nat
+```
+
+The first command lists one route per pod network and the default route of the node. The second prints the `nat` table with the chains kube-proxy writes for every Service.
+
+## Profiles decide what the debug container may do
+
+The `--profile` option sets the security settings of the debug container. The default is `general`. The others are `baseline`, `restricted`, `netadmin` and `sysadmin`:
+
+- `general` is the default and suits most checks: reading sockets, sending requests, reading files under `/host`.
+- `netadmin` adds the Linux capabilities `NET_ADMIN` and `NET_RAW`, which `tcpdump` and `conntrack` need.
+- `sysadmin` runs the container privileged. A node debug pod is not privileged by default, so `chroot /host` and reading the node's packet rules need this profile.
+- `baseline` and `restricted` fit namespaces that enforce the Pod Security Standards with those levels.
+
+Use the smallest profile that does the job. A namespace that enforces the `baseline` or `restricted` Pod Security Standard rejects a node debug pod, because host namespaces are not allowed there.
+
+## Permissions and clean-up
+
+Adding an ephemeral container is an update of the `ephemeralcontainers` subresource, so a user needs that permission in RBAC (role-based access control). A node debug pod needs permission to create pods, and it gives full access to the node with `sysadmin`. A team should decide in advance who gets this access. In a kind cluster, each node is a container on your computer, so an administrator can also run node commands with the container engine itself; the lab graders of this course do so.
+
+Delete a node debug pod as soon as you are done:
+
+```sh
+kubectl -n starfleet delete "$DEBUGGER"
+```
+
+You can now put tools next to an application that has none, and open a shell on a node. The question still open is what to read with those tools, which output answers which question.
 
 ## Common pitfalls
 
 > [!WARNING]
-> A debug container on a node has broad access to the node. Use it only on test clusters or with approval, and delete it afterwards.
-
-- An ephemeral container cannot be removed, and it does not survive a Pod replacement.
-- Without `--target` you see the processes of the debug container only.
-- A debug image is pulled from a registry, so an offline cluster needs the image loaded first.
-- A copy of a Pod is a new Pod, so a fault that depends on the original node or timing may not appear.
+> An ephemeral container cannot be removed, so do not add one with a long-running heavy tool to a pod under memory pressure. Without `--target` you do not see the application process. A node debug pod is not privileged unless you choose `--profile=sysadmin`, so `chroot /host` fails with the default profile. A copy made with `--copy-to` is a new pod with a new address and no labels. And always delete the node debug pod: it is a pod with full access to the node.

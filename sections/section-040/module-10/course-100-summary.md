@@ -1,16 +1,17 @@
 # Summary
 
-A Service call works when the name resolves, the Service selects ready Pods, the ports and protocol line up and packets can travel from the client to the Pod. Checking these in order finds the first failing stage and removes the need to look further.
+A request to a Service works only when the name resolves, the Service selects ready pods, the ports and the protocol line up, and a packet can travel from the client to the pod. Checking these stages in a fixed order finds the first one that fails, and that stage is the cause. Always reproduce the failure from a pod with a time limit, because a request from your own computer takes another path.
 
-## What you learned
+The error text of the client narrows the search before you run any other command. `Could not resolve host` points to the name, the namespace or DNS. A refused connection means something answered at once: in iptables mode, kube-proxy rejects connections to a Service port without a usable endpoint, and a pod's kernel resets a connection to a port where nothing listens. A timeout means nothing answered: a protocol mismatch, a NetworkPolicy or a fault on the node.
 
-The client error text narrows the search: an unresolved name points to DNS or to the namespace, a refused connection points to the port or the listener, and a timeout points to missing endpoints, protocol, policy or the node path. The EndpointSlice is the key evidence. Empty endpoints mean the selector does not match or the Pods are not ready, and the `Events` of the Pods show readiness probe failures.
+The EndpointSlice is the key evidence. An empty slice means the selector matches no pod, or the Service has no selector. Endpoints with `ready: false` belong to pods that fail their readiness probe. An endpoint without a port means a named target port the pods do not have, and a wrong number in the `PORTS` column means a wrong numeric target port. The `ready` condition is `serving` and not `terminating`, and a slice written by hand needs the `kubernetes.io/service-name` label and is never updated by the controller.
 
-A direct call to a Pod address splits the problem: if it works, the Service definition is wrong, and if it fails, the application or the network path is the problem.
+DNS has its own checks. The full name skips the search list, the short name uses it, and a query to the `kube-dns` Service address skips the pod's resolver file. A short name works only from the namespace of the Service.
 
-- Compare the selector of the Service with the labels of the Pods, not of the Deployment.
-- A `Running` Pod is not necessarily `Ready`.
-- `targetPort` defaults to `port`, which is often wrong.
-- Change one thing at a time and test again.
+- Compare the selector with the labels of the pods, not of the Deployment.
+- A `Running` pod is not always `Ready`.
+- `targetPort` defaults to `port`.
+- A merge patch merges maps; it does not replace the whole selector.
+- Prove a repair with the same request from the same client pod.
 
 <!-- astrona:playground:destroy -->

@@ -1,21 +1,10 @@
----
-draft: true
-exam_objectives:
-- Troubleshooting Service Network Traffic
----
 # Find And Fix Three Service Faults
 
-Solve this question on: `terminal`
+In namespace `starfleet-084-040-01-01`, the Services `orders`, `billing` and `catalog` each fail for a different reason. The pod `drifter` in namespace `outpost-084-040-01-01` must get HTTP 200 from `http://<service>.starfleet-084-040-01-01.svc.cluster.local:9898/healthz` for all three.
 
-Three Services in `starfleet` do not work: `orders`, `billing` and `catalog`. Each Service has a different fault. Find the cause of each one and repair it.
+1. Repair the Service `orders` so that it sends traffic only to the ready `orders` pods.
+2. Repair the Service `billing` so that it sends traffic only to the ready `billing` pods on container port 9898.
+3. Repair the Deployment `catalog` so that all its pods become ready and the Service `catalog` answers.
+4. Create the ConfigMap `fault-report` in `starfleet-084-040-01-01` with the keys `orders-cause`, `billing-cause` and `catalog-cause`. Each value is one of `selector`, `target-port`, `readiness` or `protocol` and names the original cause.
 
-Connect to the cluster first. A kubeconfig is the file that tells `kubectl` which cluster and credentials to use.
-
-```sh
-export KUBECONFIG="$(astrona kubeconfig ats-084-lab-040-01-01)"
-```
-
-1. Repair the three Services so that a request from `shuttle` to each of `http://orders.starfleet:9898/healthz`, `http://billing.starfleet:9898/healthz` and `http://catalog.starfleet:9898/healthz` returns 200. Do not delete the Deployments or the Services.
-2. Create the ConfigMap `fault-report` in `starfleet` with the keys `orders-cause`, `billing-cause` and `catalog-cause`. Each value is one of `selector`, `target-port`, `readiness` or `protocol`, and it names the original cause of that Service.
-
-Use the order of checks: Service object, EndpointSlice, Pods and ports.
+Do not delete or recreate any Deployment or Service, keep every Service on port 9898, and keep an HTTP readiness probe on `catalog`.

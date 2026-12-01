@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 400" width="840" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">Where each debug tool runs</title>
+  <desc id="desc">The worker node frame holds two pods and the host network namespace. An ephemeral container in the shuttle client pod runs curl and nslookup and sees the client side. An ephemeral container in the probe server pod runs ss and netstat and sees the listening sockets. A node debug pod in the host network namespace runs ip route, tcpdump, iptables-save and conntrack and sees the kube-proxy rules and the routes between the pods.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; }
+    .ask { fill: #fff7e0; stroke: #b7791f; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; }
+    .box, .ask, .ok { stroke-width: 1.5; }
+    .frame { fill: none; stroke: #9aa5b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .strong { font-weight: 600; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+  </style>
+  <defs>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="frame" x="20" y="20" width="800" height="360" rx="10"/>
+  <text class="label" x="36" y="42">worker node</text>
+
+  <rect class="frame" x="40" y="56" width="300" height="150" rx="8"/>
+  <text class="label" x="56" y="78">pod shuttle (client)</text>
+  <rect class="box" x="56" y="90" width="268" height="40" rx="6"/>
+  <text class="code" x="70" y="115">container: client</text>
+  <rect class="ok" x="56" y="140" width="268" height="52" rx="6"/>
+  <text class="strong" x="70" y="160">ephemeral container</text>
+  <text class="code" x="70" y="182">curl -v, nslookup</text>
+
+  <rect class="frame" x="500" y="56" width="300" height="150" rx="8"/>
+  <text class="label" x="516" y="78">pod probe (server)</text>
+  <rect class="box" x="516" y="90" width="268" height="40" rx="6"/>
+  <text class="code" x="530" y="115">container: probe :9898</text>
+  <rect class="ok" x="516" y="140" width="268" height="52" rx="6"/>
+  <text class="strong" x="530" y="160">ephemeral container inspector</text>
+  <text class="code" x="530" y="182">ss -tln, netstat -tln</text>
+
+  <rect class="ask" x="40" y="240" width="760" height="120" rx="8"/>
+  <text class="strong" x="56" y="264">host network namespace: node debug pod (kubectl debug node/...)</text>
+  <text class="code" x="56" y="292">ip route, ip route get &lt;pod IP&gt;</text>
+  <text class="code" x="56" y="316">tcpdump -ni any host &lt;pod IP&gt;</text>
+  <text class="code" x="440" y="292">chroot /host iptables-save -t nat</text>
+  <text class="code" x="440" y="316">conntrack -L -d &lt;cluster IP&gt;</text>
+  <text x="56" y="344">kube-proxy rules, routes and connection tracking live here</text>
+
+  <path class="okline" d="M190 206 V226 H650 V210" marker-end="url(#arrowok)"/>
+  <text class="label" x="330" y="220">request to the Service, rewritten on the node</text>
+</svg>

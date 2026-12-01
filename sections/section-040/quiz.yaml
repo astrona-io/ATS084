@@ -20,7 +20,7 @@ questions:
     prompt: "A client reports Connection refused when it calls a Service. What does that tell you?"
     options:
       - id: a
-        text: "A host answered and nothing listens on the port, so check the target port and the listener."
+        text: "Something answered at once that no endpoint or listener takes the connection, so check the EndpointSlice, the target port and the listener."
         explanation: "Correct. A refusal is a fast answer."
       - id: b
         text: "The packet was dropped on the way."
@@ -85,7 +85,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Recognize the selector fault"
     source_readings:
-      - sections/section-040/module-10/course-020-common-service-faults.md
+      - sections/section-040/module-10/course-030-common-service-faults.md
     prompt: "Which labels does the selector of a Service match?"
     options:
       - id: a
@@ -108,7 +108,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Recognize the port fault"
     source_readings:
-      - sections/section-040/module-10/course-020-common-service-faults.md
+      - sections/section-040/module-10/course-030-common-service-faults.md
     prompt: "A Service lists port 80 and no targetPort, and the container listens on 9898. What happens?"
     options:
       - id: a
@@ -131,7 +131,7 @@ questions:
     difficulty: intermediate
     learning_objective: "Recognize the readiness fault"
     source_readings:
-      - sections/section-040/module-10/course-020-common-service-faults.md
+      - sections/section-040/module-10/course-030-common-service-faults.md
     prompt: "A Pod is Running and its Service has no ready endpoints. Where do you look next?"
     options:
       - id: a
@@ -191,16 +191,16 @@ questions:
         explanation: "No tunnel is created."
       - id: d
         text: "A Pod on that node with host namespaces, and the node file system at /host."
-        explanation: "Correct. It is privileged access."
+        explanation: "Correct. It runs in the host namespaces; only --profile=sysadmin makes it privileged."
     correct_option: d
-    explanation: "Correct. It is privileged access."
+    explanation: "Correct. It runs in the host namespaces; only --profile=sysadmin makes it privileged."
 
   - id: ats084-040-q09
     type: single_choice
     difficulty: intermediate
     learning_objective: "Read a listener"
     source_readings:
-      - sections/section-040/module-20/course-020-reading-connections-routes-and-rules.md
+      - sections/section-040/module-20/course-020-reading-connections-routes-and-packets.md
     prompt: "netstat shows a listener on 127.0.0.1:9898. What follows?"
     options:
       - id: a
@@ -223,7 +223,7 @@ questions:
     difficulty: advanced
     learning_objective: "Find where a packet is lost"
     source_readings:
-      - sections/section-040/module-20/course-020-reading-connections-routes-and-rules.md
+      - sections/section-040/module-20/course-020-reading-connections-routes-and-packets.md
     prompt: "A SYN leaves the client Pod and never appears on the node of the destination. What does it show?"
     options:
       - id: a
@@ -241,3 +241,117 @@ questions:
     correct_option: b
     explanation: "Correct. Captures at both ends locate the loss."
 
+  - id: ats084-040-q11
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Read EndpointSlice conditions"
+    source_readings:
+      - sections/section-040/module-10/course-020-reading-endpointslices-and-dns.md
+    prompt: "An endpoint shows ready: false, serving: true and terminating: true. What is the state of its Pod?"
+    options:
+      - id: a
+        text: "The Pod fails its readiness probe."
+        explanation: "Then serving would be false too."
+      - id: b
+        text: "The Pod was deleted and still passes its readiness probe while it shuts down."
+        explanation: "Correct. ready is serving and not terminating."
+      - id: c
+        text: "The Pod has no named port."
+        explanation: "A missing port shows as an endpoint without a port."
+      - id: d
+        text: "The Service has publishNotReadyAddresses set."
+        explanation: "That marks every endpoint ready."
+    correct_option: b
+    explanation: "Correct. ready is serving and not terminating."
+
+  - id: ats084-040-q12
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Explain a fast refusal"
+    source_readings:
+      - sections/section-040/module-20/course-030-kube-proxy-rules-and-traffic-policies.md
+    prompt: "In iptables mode, a Service has no ready endpoints. What does a client in the cluster see, and why?"
+    options:
+      - id: a
+        text: "A timeout, because kube-proxy drops the packet."
+        explanation: "kube-proxy rejects it instead."
+      - id: b
+        text: "An HTTP 503 from kube-proxy."
+        explanation: "kube-proxy does not answer HTTP for a cluster IP."
+      - id: c
+        text: "Connection refused at once, because kube-proxy writes a REJECT rule for the Service port."
+        explanation: "Correct. The rule comment ends in has no endpoints."
+      - id: d
+        text: "A DNS error, because CoreDNS removes the name."
+        explanation: "The name still resolves to the cluster IP."
+    correct_option: c
+    explanation: "Correct. The rule comment ends in has no endpoints."
+
+  - id: ats084-040-q13
+    type: single_choice
+    difficulty: advanced
+    learning_objective: "Explain externalTrafficPolicy Local"
+    source_readings:
+      - sections/section-040/module-20/course-030-kube-proxy-rules-and-traffic-policies.md
+    prompt: "A Service of type LoadBalancer has externalTrafficPolicy: Local. Its only Pod runs on node A. What does the healthCheckNodePort return?"
+    options:
+      - id: a
+        text: "200 on every node."
+        explanation: "Only a node with a local endpoint returns 200."
+      - id: b
+        text: "200 on node A and 503 on the other nodes."
+        explanation: "Correct. The load balancer then sends traffic only to node A."
+      - id: c
+        text: "503 on every node until the external IP is set."
+        explanation: "The health check does not depend on the external IP."
+      - id: d
+        text: "No answer on any node, because kube-proxy has no health server."
+        explanation: "kube-proxy answers on that port."
+    correct_option: b
+    explanation: "Correct. The load balancer then sends traffic only to node A."
+
+  - id: ats084-040-q14
+    type: single_choice
+    difficulty: intermediate
+    learning_objective: "Choose a debug profile"
+    source_readings:
+      - sections/section-040/module-20/course-010-debug-containers-and-node-access.md
+    prompt: "You start kubectl debug node/NAME and chroot /host fails. Which change fixes it?"
+    options:
+      - id: a
+        text: "Add --target to the command."
+        explanation: "--target is for a container in a pod."
+      - id: b
+        text: "Use --profile=netadmin."
+        explanation: "netadmin adds only network capabilities."
+      - id: c
+        text: "Use --copy-to."
+        explanation: "--copy-to copies a pod, not a node."
+      - id: d
+        text: "Use --profile=sysadmin, which runs the debug container privileged."
+        explanation: "Correct. The default general profile is not privileged."
+    correct_option: d
+    explanation: "Correct. The default general profile is not privileged."
+
+  - id: ats084-040-q15
+    type: single_choice
+    difficulty: advanced
+    learning_objective: "Explain hairpin traffic"
+    source_readings:
+      - sections/section-040/module-20/course-030-kube-proxy-rules-and-traffic-policies.md
+    prompt: "A Service works from every Pod except its own single backend Pod, which times out when it calls the Service. What is the likely cause?"
+    options:
+      - id: a
+        text: "Hairpin traffic is not allowed, so the packet cannot return on the Pod interface it left."
+        explanation: "Correct. Check the kubelet hairpin mode for bridge networks."
+      - id: b
+        text: "The selector matches no Pod."
+        explanation: "Then every client would be refused."
+      - id: c
+        text: "CoreDNS has no record for the Service."
+        explanation: "Other Pods resolve the same name."
+      - id: d
+        text: "The readiness probe fails."
+        explanation: "Then every client would be refused."
+    correct_option: a
+    explanation: "Correct. Check the kubelet hairpin mode for bridge networks."

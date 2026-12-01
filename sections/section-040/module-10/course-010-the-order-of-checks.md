@@ -1,88 +1,101 @@
 # The Order Of Checks
 
-A Service call passes through the same stages every time. If you check the stages in order, the first stage that fails is the cause, and you can ignore everything after it. This part describes the stages, the command for each stage and the symptom that points to it.
+A request to a Service passes through the same stages every time. The client looks up a name, the name gives a cluster IP, kube-proxy on the client's node sends the packet to one ready pod, and the application in that pod answers on a port. When one stage breaks, every stage after it looks broken too. That is why a fixed order of checks matters: the first stage that fails is the cause, and you can ignore everything after it.
+
+This part turns those stages into a checklist. It starts with the one piece of evidence you always have, the error the client reports, and then walks the stages from the Service object down to the node.
 
 ## Start with the exact symptom
 
-The error text of the client tells you where to look first. Reproduce the failure from a Pod in the same namespace as the failing client, because a call from your laptop takes a different path.
+Always reproduce the failure from a pod, not from your own computer. A request from your computer takes a different path: it does not use the cluster DNS, and it often goes through a port forward or a node port. Run the request from a pod in the same namespace as the failing client, with a time limit, so a dropped packet ends in a timeout and not in a long wait:
 
-| What the client reports | What it means | Where to look |
+```sh
+kubectl -n starfleet exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://probe:9898/healthz
+```
+
+On the healthy playground this prints `200`. When the request fails, `curl` prints `000` with `-s`. Run it again without `-s -o /dev/null` to read the error text, because the text tells you which stage to check first:
+
+| What `curl` reports | What happened | Where to look first |
 | --- | --- | --- |
-| `Could not resolve host` or `NXDOMAIN` | The name does not resolve | The name, the namespace and the DNS Service |
-| `Connection refused` | A host answered and nothing listens on the port | The target port and the container |
-| `Connection timed out` | Packets get no answer | Endpoints, readiness, policy and node rules |
-| An HTTP status such as 404 or 503 | The network works | The application or a proxy in front of it |
+| `Could not resolve host` | The name lookup failed | The name, the namespace, DNS |
+| `Connection refused` | A host or a rule answered at once that nothing takes the connection | EndpointSlice, target port, listen address |
+| `Connection timed out` or `Operation timed out` | Packets got no answer at all | Protocol, NetworkPolicy, node rules and routes |
+| An HTTP status such as `404` or `503` | The network path works | The application or a proxy in front of it |
 
-The difference matters. A refused connection is a fast answer, which means the packet reached a host. A timeout means the packet was dropped or never had a destination.
+The difference between a refused connection and a timeout matters most. A refused connection is a fast answer: something sent back a TCP reset or an ICMP "port unreachable" message. In iptables mode, kube-proxy installs a `REJECT` rule for a Service port that has no usable endpoint, so an empty Service also answers with a refused connection. A timeout means the packets were dropped or had no destination, and nothing answered.
 
-## Stage 1: the name
+## The stages in order
 
-Check that the name resolves, and use the full name to remove search list effects. A short name works only in the namespace of the Service. If the full name resolves and the short name does not, the client is in another namespace. If neither resolves, check that the Service exists in the namespace that you expect.
+The drawing below shows the order of checks. Each box is one stage, and each stage has one command that answers it.
 
-## Stage 2: the Service object
+![Diagram: the order of checks for a failing Service, from the Service object to NetworkPolicy](images/order-of-checks.svg)
 
-Read the Service with `kubectl get service NAME -o yaml`. Check the type, the selector, the `port` and the `targetPort`. The `port` is what clients call, and the `targetPort` is what the container listens on. Check the protocol too, because the default is TCP.
+The arrows only go down: if a stage fails, you stop and repair it before you look at the next one.
 
-## Stage 3: the endpoints
+### 1. The Service exists where the client looks
 
-An EndpointSlice is the list of Pod addresses that a Service routes to. Every Service with a selector has at least one slice, labelled `kubernetes.io/service-name`. List them:
+A Service lives in one namespace. A short name such as `probe` only works from a pod in that same namespace. List the Service by name in every namespace, so a Service created in `default` by mistake also shows up:
 
-`kubectl get endpointslices -l kubernetes.io/service-name=NAME`
+```sh
+kubectl get services -A --field-selector metadata.name=probe
+```
 
-Read the `ENDPOINTS` column. An empty column means that the Service selects no ready Pod, and this is the most common cause of a timeout. To see readiness, run `kubectl get endpointslices NAME-xxxxx -o yaml` and look at the `conditions` of each endpoint: `ready`, `serving` and `terminating`.
+### 2. The selector matches the pod labels
 
-Then compare the selector of the Service with the labels of the Pods: `kubectl get pods --show-labels`. A single character difference selects nothing. An empty selector field is a different case: a Service without a selector has no automatic endpoints.
+The `selector` of the Service is a set of labels. The EndpointSlice controller, which runs in the kube-controller-manager, picks every pod in the namespace whose labels contain all of them. Compare the two sides. The labels that count are the labels of the pods, which come from the pod template of the Deployment, not the labels of the Deployment object:
 
-## Stage 4: the Pods
+```sh
+kubectl -n starfleet get service probe -o jsonpath='{.spec.selector}{"\n"}'
+kubectl -n starfleet get pods --show-labels
+```
 
-If the Service selects the right Pods and they are not in the slice as ready, the Pods are not ready. Run `kubectl get pods` and read the `READY` column, then `kubectl describe pod NAME` and read the events and the readiness probe settings. A Pod that is `Running` but not `Ready` is held back by its readiness probe, and the Pod is removed from the endpoints until the probe passes.
+### 3. The EndpointSlice lists ready endpoints
 
-Check the container itself: `kubectl logs NAME` shows whether the application started. A container that listens only on `127.0.0.1` accepts calls from inside the Pod and refuses every call from other Pods. It must listen on `0.0.0.0` or on the Pod address.
+An EndpointSlice is the object that lists the pod addresses and ports behind a Service. kube-proxy on every node reads EndpointSlices, not pods, to build its rules. If the slice has no endpoint, or only endpoints that are not ready, kube-proxy has nowhere to send the traffic. List the slices of the Service by their label:
 
-## Stage 5: the ports
+```sh
+kubectl -n starfleet get endpointslices -l kubernetes.io/service-name=probe
+```
 
-Call the Pod address directly from a client Pod. If the call to the Pod address works and the call to the Service fails, the Service definition is wrong. If both fail, the application is the problem. This single test splits the problem in half.
+The `ENDPOINTS` column shows the addresses, and the `PORTS` column the port the traffic goes to. On the playground you see two addresses and port `9898`.
+
+### 4. The target port is the port the container listens on
+
+The `port` of a Service is what clients call. The `targetPort` is the port on the pod that receives the traffic. If `targetPort` is left out, it takes the value of `port`. A `targetPort` can also be the name of a container port; the EndpointSlice controller then looks the name up in each pod. The `PORTS` column of the slice shows the result, and it must be the port the application listens on.
+
+### 5. The pods are ready
+
+A pod that is `Running` is not always ready. The kubelet runs the readiness probe of each container and sets the pod condition `Ready`. The EndpointSlice controller copies that condition into the slice, and kube-proxy sends traffic only to ready endpoints. Read the `READY` column of `kubectl get pods`, and the `Events` of `kubectl describe pod` for a `Readiness probe failed` line.
+
+### 6. The name resolves
+
+CoreDNS, the DNS server of the cluster, answers names of the form `<service>.<namespace>.svc.cluster.local` with the cluster IP. If the earlier stages are healthy and the client still reports `Could not resolve host`, test the name from the client pod: first the full name, then the short name, then a query sent straight to the address of the DNS Service. Each answer rules out one cause.
+
+### 7. kube-proxy wrote rules on the client's node
+
+kube-proxy turns each Service and its EndpointSlices into packet rules on every node. If the objects are healthy and the request still fails from one node only, the rules on that node are missing or old. You read them on the node itself, with a debug pod that `kubectl debug node/<node>` starts and `iptables-save` or `nft list ruleset` inside it.
+
+### 8. No NetworkPolicy drops the traffic
+
+A NetworkPolicy is an object that the network plugin turns into packet filters. If a policy selects the destination pods and no rule allows the client, the plugin drops the packets, and the client usually sees a timeout. Check whether any policy exists in the namespace of the destination pods:
+
+```sh
+kubectl -n starfleet get networkpolicy
+```
+
+## Split the problem with one direct request
+
+One test cuts the search in half: send the request to a pod address instead of the Service. If the request to the pod works and the request to the Service fails, the Service definition or the node rules are wrong. If both fail, the application or the path to the pod is wrong.
 
 ```sh
 POD_IP=$(kubectl -n starfleet get pod -l app=probe -o jsonpath='{.items[0].status.podIP}')
-kubectl -n starfleet exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' http://$POD_IP:9898/healthz
+kubectl -n starfleet exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\n' "http://$POD_IP:9898/healthz"
 ```
 
-## Stage 6: the path
+On the healthy playground this prints `200`, the same as the request to the Service.
 
-When the Pod address works from some clients and not from others, look at what sits between them: a NetworkPolicy that selects the destination Pod, a node that cannot reach another node, or a broken network plugin on one node. These faults need node and packet tools.
-
-## The decision at each stage
-
-1. Name does not resolve: fix the name or the namespace.
-2. Service has the wrong ports or protocol: fix the Service.
-3. Endpoints empty: fix the selector or the readiness.
-4. Pods not ready: fix the probe or the application.
-5. Direct Pod call fails: fix the application or the listen address.
-6. Direct Pod call works and the Service call fails: check the port mapping again, then the node rules.
-
-## Reading describe output
-
-The command `kubectl describe service NAME` prints the selector, the cluster IP, the ports and the `Endpoints` line in one place. An `Endpoints` line with the value `<none>` is the fastest sign of an empty slice. The `Events` section of `kubectl describe pod` shows probe failures and image problems with their reasons.
-
-## Try it
-
-Run the stage commands against the working Service `probe` so that you know what a healthy result looks like.
-
-```sh
-kubectl -n starfleet get service probe -o yaml
-kubectl -n starfleet get endpointslices -l kubernetes.io/service-name=probe
-kubectl -n starfleet get pods -l app=probe --show-labels
-```
-
-Compare the selector, the labels and the addresses in the slice with the output of `kubectl get pods -o wide`.
+You now have a checklist that starts from the error text and stops at the first stage that fails. The two pieces of evidence that answer most of the questions on it are the EndpointSlice and the DNS answer, and both have more detail than one `kubectl get` line shows.
 
 ## Common pitfalls
 
 > [!WARNING]
-> A Pod that is `Running` is not necessarily ready. Always read the `READY` column and the endpoints, and do not stop at the Pod phase.
-
-- Testing from your own machine hides namespace and DNS effects.
-- A healthy Service object does not prove that the Pods are ready.
-- `Connection refused` and a timeout have different causes, so do not treat them alike.
-- Changing several things at once makes the cause unclear. Change one thing and test again.
+> Do not test from your own computer: it skips the cluster DNS and the pod network. Do not read a `Running` pod as a ready pod. Do not treat a refused connection like a timeout: a refused connection means something answered, a timeout means nothing did. And change one thing at a time, then run the same failing request again.

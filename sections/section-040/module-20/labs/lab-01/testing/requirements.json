@@ -1,0 +1,30 @@
+{
+  "context": "kind-astro-ats-084-lab-040-02-01",
+  "cluster": "astro-ats-084-lab-040-02-01",
+  "namespace": "starfleet-084-040-02-01",
+  "resources": [
+    {
+      "kind": "deployment",
+      "name": "probe",
+      "namespace": "starfleet-084-040-02-01",
+      "expected": {
+        "metadata": {
+          "name": "probe",
+          "namespace": "starfleet-084-040-02-01"
+        },
+        "spec": {
+          "replicas": 1,
+          "template": {
+            "metadata": {
+              "labels": {
+                "app": "probe"
+              }
+            }
+          }
+        }
+      },
+      "state": "deployment"
+    }
+  ],
+  "behavior": []
+}
