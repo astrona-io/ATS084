@@ -19,7 +19,7 @@ training:
 modules:
 - id: module-intro
   title: Introduction
-  description: Planned introduction and authoring status.
+  description: What the course covers, how to get your machine ready and how the course is made.
   content:
   - type: reading
     title: Introduction
