@@ -1,12 +1,11 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Add Probes To A Deployment (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-084-lab-050-01-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -17,42 +16,49 @@ runtime:
       podSubnet: 10.244.0.0/16
 bootstrap:
   init:
-  - name: seed-environment
-    description: "The Deployment web has no probes. The Service web works but sends traffic to Pods without any readiness check."
+  - name: seed-lab
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     description: Apply the reference solution
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: startup-probe
-    description: "The startup probe is HTTP /healthz with period 2 and threshold 30"
+    description: The web container has an HTTP startup probe on /healthz port 9898 with periodSeconds 2 and failureThreshold 30
     type: file
     source: validation/validate-startup-probe.sh
-    hint: "Set startupProbe with periodSeconds 2 and failureThreshold 30."
+    points: 1
   - name: liveness-probe
-    description: "The liveness probe is HTTP /healthz with delay 10 and period 10"
+    description: The web container has an HTTP liveness probe on /healthz port 9898 with periodSeconds 10 and failureThreshold 3
     type: file
     source: validation/validate-liveness-probe.sh
-    hint: "Set livenessProbe with initialDelaySeconds 10 and periodSeconds 10."
+    points: 1
   - name: readiness-probe
-    description: "The readiness probe is HTTP /readyz with period 5 and threshold 2"
+    description: The web container has an HTTP readiness probe on /readyz port 9898 with periodSeconds 5 and failureThreshold 2
     type: file
     source: validation/validate-readiness-probe.sh
-    hint: "Set readinessProbe with periodSeconds 5 and failureThreshold 2."
+    points: 1
+  - name: peer-service
+    description: The headless Service web-peers selects app=web on port 9898, publishes not-ready addresses and lists every web pod in its EndpointSlices
+    type: file
+    source: validation/validate-peer-service.sh
+    points: 1
   - name: rolled-out
-    description: "Two updated Pods are ready and the Service returns 200"
+    description: Two web pods with the new probes are ready, the web EndpointSlices list both as ready and shuttle gets HTTP 200 from the web Service
     type: file
     source: validation/validate-rolled-out.sh
-    hint: "Wait for the rollout and test the Service."
-  - name: report
-    description: "The report holds the live endpoint count and readiness path"
-    type: file
-    source: validation/validate-report.sh
-    hint: "Count the ready endpoints and read the readiness path."
-teardown:
-  keepCluster: false
+    points: 1

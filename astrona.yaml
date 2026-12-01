@@ -479,21 +479,24 @@ modules:
     title: "Readiness And The Endpoint List"
     path: sections/section-050/module-10/course-020-readiness-and-the-endpoint-list.md
   - type: reading
-    title: "Add Probes To A Deployment - Task"
+    title: "Readiness Gates And Not-Ready Addresses"
+    path: sections/section-050/module-10/course-030-readiness-gates-and-not-ready-addresses.md
+  - type: reading
+    title: "Add Probes To A Deployment — Task"
     path: sections/section-050/module-10/labs/lab-01/question.md
   - type: lab
     title: "Add Probes To A Deployment"
     path: sections/section-050/module-10/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 35m
+    estimated_duration: 15m
     topic: service-networking-and-dns
     task_kind: build
     learning_goals:
-    - "The startup probe is HTTP /healthz with period 2 and threshold 30"
-    - "The liveness probe is HTTP /healthz with delay 10 and period 10"
-    - "The readiness probe is HTTP /readyz with period 5 and threshold 2"
-    - "Two updated Pods are ready and the Service returns 200"
-    - "The report holds the live endpoint count and readiness path"
+    - "The startup probe is HTTP /healthz on port 9898 with period 2 and threshold 30"
+    - "The liveness probe is HTTP /healthz on port 9898 with period 10 and threshold 3"
+    - "The readiness probe is HTTP /readyz on port 9898 with period 5 and threshold 2"
+    - "The headless Service web-peers publishes the addresses of web pods that are not ready"
+    - "Two web pods with the new probes are ready endpoints and the Service returns 200"
     tags:
     - ckne
     - service-networking-and-dns
@@ -502,6 +505,9 @@ modules:
     - liveness
     - startup
     - endpointslice
+  - type: reading
+    title: "Add Probes To A Deployment — Solution"
+    path: sections/section-050/module-10/labs/lab-01/solution.md
   - type: reading
     title: "Summary"
     path: sections/section-050/module-10/course-100-summary.md
@@ -515,21 +521,20 @@ modules:
     title: "Rollouts, Disruption Budgets And Drains"
     path: sections/section-050/module-20/course-020-rollouts-disruption-budgets-and-drains.md
   - type: reading
-    title: "Make A Deployment Safe To Disrupt - Task"
+    title: "Make A Deployment Safe To Disrupt — Task"
     path: sections/section-050/module-20/labs/lab-01/question.md
   - type: lab
     title: "Make A Deployment Safe To Disrupt"
     path: sections/section-050/module-20/labs/lab-01
     difficulty: intermediate
-    estimated_duration: 40m
+    estimated_duration: 15m
     topic: service-networking-and-dns
     task_kind: build
     learning_goals:
-    - "The Deployment uses maxUnavailable 0 and maxSurge 1"
-    - "The Pod template has a 45 second grace period and a preStop hook"
-    - "The PodDisruptionBudget web-pdb requires 2 available Pods for app=web"
-    - "Three updated Pods are ready and the Service returns 200"
-    - "The report holds the live grace period and allowed disruptions"
+    - "The Deployment uses a rolling update with maxUnavailable 0, maxSurge 1 and minReadySeconds 5"
+    - "The pod template has a 45 second grace period and a preStop sleep action of 5 seconds"
+    - "The PodDisruptionBudget web-pdb keeps 2 web pods available and always allows evicting unhealthy pods"
+    - "Three web pods with the new shutdown settings are ready and the Service returns 200"
     tags:
     - ckne
     - service-networking-and-dns
@@ -539,25 +544,27 @@ modules:
     - rollingupdate
     - graceful-shutdown
   - type: reading
+    title: "Make A Deployment Safe To Disrupt — Solution"
+    path: sections/section-050/module-20/labs/lab-01/solution.md
+  - type: reading
     title: "Summary"
     path: sections/section-050/module-20/course-100-summary.md
   - type: reading
-    title: "Endpoint Availability Capstone - Task"
+    title: "Endpoint Availability Capstone — Task"
     path: sections/section-050/capstone/labs/lab-01/question.md
   - type: lab
     title: "Endpoint Availability Capstone"
     path: sections/section-050/capstone/labs/lab-01
     difficulty: advanced
-    estimated_duration: 60m
+    estimated_duration: 20m
     topic: service-networking-and-dns
     task_kind: build
     learning_goals:
-    - "The liveness probe checks /healthz"
-    - "The readiness probe is HTTP /readyz with period 5"
-    - "The Pod template has a 40 second grace period and a preStop hook"
-    - "The PodDisruptionBudget api-pdb allows one unavailable Pod for app=api"
-    - "Three updated Pods are ready and the Service returns 200"
-    - "The report holds the live endpoint count and allowed disruptions"
+    - "The liveness probe checks /healthz and the readiness probe checks /readyz, both with period 5"
+    - "The pods carry the readiness gate starfleet.io/lb-registered with its condition set to True"
+    - "The pod template has a 40 second grace period and a preStop sleep action of 5 seconds"
+    - "The PodDisruptionBudget api-pdb allows one unavailable api pod and always allows evicting unhealthy pods"
+    - "Three api pods with the readiness gate are ready endpoints and the Service returns 200"
     tags:
     - ckne
     - service-networking-and-dns
@@ -566,10 +573,13 @@ modules:
     - pdb
     - endpointslice
     - availability
+  - type: reading
+    title: "Endpoint Availability Capstone — Solution"
+    path: sections/section-050/capstone/labs/lab-01/solution.md
   - type: quiz
     title: "Knowledge Check: Configuring Pod Endpoint Availability"
     path: sections/section-050/quiz.yaml
-    question_count: 10
+    question_count: 15
     pass_score: 70
 - id: module-060
   title: "Managing Traffic with the Gateway API (Gateway, HTTPRoutes)"

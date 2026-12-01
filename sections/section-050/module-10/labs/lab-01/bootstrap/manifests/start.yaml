@@ -1,18 +1,18 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: starfleet
+  name: starfleet-084-050-01-01
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: outpost
+  name: outpost-084-050-01-01
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: web
-  namespace: starfleet
+  namespace: starfleet-084-050-01-01
 spec:
   replicas: 2
   selector:
@@ -33,7 +33,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: web
-  namespace: starfleet
+  namespace: starfleet-084-050-01-01
 spec:
   selector:
     app: web
@@ -45,7 +45,7 @@ apiVersion: v1
 kind: Pod
 metadata:
   name: shuttle
-  namespace: starfleet
+  namespace: starfleet-084-050-01-01
   labels:
     app: shuttle
 spec:
@@ -58,7 +58,7 @@ apiVersion: v1
 kind: Pod
 metadata:
   name: drifter
-  namespace: outpost
+  namespace: outpost-084-050-01-01
   labels:
     app: drifter
 spec:

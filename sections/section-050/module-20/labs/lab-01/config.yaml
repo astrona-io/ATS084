@@ -1,12 +1,11 @@
-# yaml-language-server: $schema=https://cli.astrona.io/schema/lab-config.schema.json
-# Make A Deployment Safe To Disrupt (LAB). UNTESTED: static checks only. Graded against the live cluster.
 apiVersion: astrona.io/v1
 metadata:
   name: ats-084-lab-050-02-01
   docs:
-    prerequisites: prerequisites.md
-    question: question.md
-    solution: solution.md
+    prerequisites: docs/prerequisites.md
+    examQuestion: question.md
+    caseStudy: docs/case-study.md
+    guide: solution.md
 runtime:
   type: kind
   kind:
@@ -17,42 +16,44 @@ runtime:
       podSubnet: 10.244.0.0/16
 bootstrap:
   init:
-  - name: seed-environment
-    description: "The Deployment web has 3 replicas and default termination and rollout settings. No PodDisruptionBudget exists."
+  - name: seed-lab
     type: file
     source: bootstrap/setup.sh
+teardown:
+  keepCluster: false
 testing:
   init:
-  - name: apply-reference-solution
+  - name: verify-start
+    description: Verify the starting state and reject the unfinished lab
+    type: file
+    source: testing/verify-start.sh
+  - name: reference-result
     description: Apply the reference solution
     type: file
     source: solution/apply.sh
+  - name: wait-solved
+    description: Wait until the reference solution settles and every outcome passes
+    type: file
+    source: testing/wait-solved.sh
 validation:
   scripts:
   - name: rollout-strategy
-    description: "The Deployment uses maxUnavailable 0 and maxSurge 1"
+    description: The Deployment web uses a RollingUpdate with maxUnavailable 0 and maxSurge 1, and minReadySeconds 5
     type: file
     source: validation/validate-rollout-strategy.sh
-    hint: "Set strategy.rollingUpdate."
+    points: 1
   - name: graceful-shutdown
-    description: "The Pod template has a 45 second grace period and a preStop hook"
+    description: The web pod template sets terminationGracePeriodSeconds 45 and a preStop hook that uses the sleep action for 5 seconds
     type: file
     source: validation/validate-graceful-shutdown.sh
-    hint: "Set terminationGracePeriodSeconds 45 and a lifecycle preStop hook."
-  - name: budget-created
-    description: "The PodDisruptionBudget web-pdb requires 2 available Pods for app=web"
+    points: 1
+  - name: disruption-budget
+    description: The PodDisruptionBudget web-pdb selects app=web with minAvailable 2 and unhealthyPodEvictionPolicy AlwaysAllow, and allows exactly one disruption
     type: file
-    source: validation/validate-budget-created.sh
-    hint: "Create web-pdb with minAvailable 2 and the selector app=web."
+    source: validation/validate-disruption-budget.sh
+    points: 1
   - name: rolled-out
-    description: "Three updated Pods are ready and the Service returns 200"
+    description: Three web pods with the new shutdown settings are ready and shuttle gets HTTP 200 from the web Service
     type: file
     source: validation/validate-rolled-out.sh
-    hint: "Wait for the rollout and test the Service."
-  - name: report
-    description: "The report holds the live grace period and allowed disruptions"
-    type: file
-    source: validation/validate-report.sh
-    hint: "Read the grace period and the status of the budget."
-teardown:
-  keepCluster: false
+    points: 1

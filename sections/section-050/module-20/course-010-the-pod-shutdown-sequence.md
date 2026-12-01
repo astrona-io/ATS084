@@ -1,86 +1,130 @@
 # The Pod Shutdown Sequence
 
-When you delete a Pod, nothing stops at once. The API server sets a deletion timestamp, and several components react independently. Knowing the order and the timing explains the failed requests that appear during rollouts and shows how to remove them.
+When you delete a pod, nothing stops at once. The API server records the request, and several components react to it, each on its own schedule. Most of the failed requests that clients see during a rollout come from the gap between those components. This page follows the sequence, shows the gap, and closes it.
+
+## Delete a pod and watch its endpoint
+
+Start with what you can see. Read the grace period of one `probe` pod, delete the pod without waiting, and read the endpoint conditions of the `probe` Service right away:
+
+```sh
+POD=$(kubectl -n starfleet get pod -l app=probe -o jsonpath='{.items[0].metadata.name}')
+kubectl -n starfleet get pod "$POD" -o jsonpath='{.spec.terminationGracePeriodSeconds}{"\n"}'
+kubectl -n starfleet delete pod "$POD" --wait=false
+kubectl -n starfleet get endpointslices -l kubernetes.io/service-name=probe -o jsonpath='{range .items[*].endpoints[*]}{.addresses[0]}{" "}{.conditions}{"\n"}{end}'
+```
+
+The first command prints `30`, the default grace period in seconds. If you are quick enough, the slice shows the deleted pod's address with `"ready":false` and `"terminating":true`, next to the address of its replacement. podinfo exits quickly on the stop signal, so the terminating endpoint may already be gone when you look. Either way, the pod was marked as terminating before its process ended. What happens in between is the sequence below.
 
 ## The sequence
 
-1. The API server sets `metadata.deletionTimestamp` on the Pod and the Pod enters the state `Terminating`. The grace period starts. Its length is `terminationGracePeriodSeconds`, which is 30 seconds by default.
-2. At the same time, two things start on different components. The kubelet starts the shutdown of the containers, and the EndpointSlice controller marks the endpoint of the Pod as not ready and terminating.
-3. The kubelet runs the `preStop` hook of each container if one exists, and waits for it to finish. The hook time counts against the grace period.
-4. The kubelet sends the signal `SIGTERM` to the main process of each container.
-5. The application should finish the requests that it has and exit.
-6. If the containers are still running when the grace period ends, the kubelet sends `SIGKILL`, which cannot be handled.
-7. The kubelet reports the end of the Pod and the API server removes the object.
+The steps run in this order, and the component that runs each one matters:
 
-Steps 2 and 3 run in parallel, and this is the source of the problem.
+1. The API server sets `metadata.deletionTimestamp` on the pod, and `kubectl` shows the pod as `Terminating`. The grace period, `terminationGracePeriodSeconds`, starts to count down.
+2. Two components react at the same time. The kubelet on the pod's node starts to stop the containers. The EndpointSlice controller sets the pod's endpoint to `ready: false` and `terminating: true`.
+3. The kubelet runs the `preStop` hook of each container that has one and waits for it to finish. The hook time counts against the grace period.
+4. The kubelet sends `SIGTERM` to the main process of each container.
+5. The application finishes the requests it has and exits.
+6. If a container still runs when the grace period ends, the kubelet sends `SIGKILL`, which the process cannot catch.
+7. The kubelet reports the end of the pod, and the API server removes the object.
+
+Step 2 is where the trouble starts, because the two components do not wait for each other.
 
 ## The race
 
-The endpoint update travels through the controller, the API server and the watchers on every node before the node rules change. This takes a short time, often a second or a few seconds on a busy cluster. The kubelet may send `SIGTERM` within milliseconds. If the application exits on the signal at once, new connections that were still sent to the Pod by nodes that have not updated their rules are refused or reset. Clients see a burst of errors at every rollout.
+The endpoint update has a long way to go. The EndpointSlice controller writes the slice, the API server sends the change to kube-proxy on every node, and each kube-proxy rewrites its rules. On a busy cluster this takes a second or more. The kubelet, on the other hand, can send `SIGTERM` within milliseconds. An application that exits as soon as it gets the signal is gone while some nodes still send new connections to it. Those connections are refused or reset, and clients see a burst of errors at every rollout.
 
-The fix is to let the Pod keep serving while the endpoint removal spreads. Two settings do that.
+![Diagram: after the delete, the kubelet sends SIGTERM while kube-proxy still forwards to the pod; with a preStop sleep, the endpoint is removed everywhere before SIGTERM](images/shutdown-race.svg)
 
-A `preStop` hook that waits delays `SIGTERM`. A simple hook is a sleep of a few seconds:
+The picture compares the two timelines: without a hook, connections arrive after the process has exited; with a 5-second `preStop` sleep, the node rules change first.
+
+The fix is to keep the pod serving while the endpoint removal spreads. A `preStop` hook that waits a few seconds delays `SIGTERM` by that much. The simplest hook is the `sleep` action, which the kubelet runs itself, so the image needs no shell and no `sleep` program. It became stable in Kubernetes 1.34:
 
 ```yaml
 lifecycle:
   preStop:
-    exec:
-      command: ["sh", "-c", "sleep 5"]
+    sleep:
+      seconds: 5
 ```
 
-Newer Kubernetes versions also have a `sleep` action for hooks, which needs no shell in the image. The image of an application without a shell cannot use the `exec` form.
+Older manifests use an `exec` hook that runs `sh -c "sleep 5"`. It does the same thing, but only in images that contain a shell, and many minimal images do not. The application can also solve the race itself: keep serving for a few seconds after `SIGTERM`, then stop. Both ways give the nodes time to update.
 
-The application itself can also keep serving after `SIGTERM` for a drain time and then exit. Both ways give the nodes time to update.
+## Add a preStop hook
 
-## Sizing the grace period
+Give the `probe` Deployment a hook and a longer grace period. Save this as `deployment-probe.yaml`:
 
-The grace period must cover the `preStop` time and the time the application needs to finish its requests. If the delay is 5 seconds and the application needs up to 20 seconds to finish, a grace period of 30 seconds is enough with a margin. A grace period that is too short makes the kubelet send `SIGKILL` and cut requests. A very long one slows every rollout and every node drain, because the system waits for it.
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: probe
+  namespace: starfleet
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: probe
+  template:
+    metadata:
+      labels:
+        app: probe
+    spec:
+      terminationGracePeriodSeconds: 45
+      containers:
+      - name: probe
+        image: ghcr.io/stefanprodan/podinfo:6.15.0
+        ports:
+        - containerPort: 9898
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 9898
+        lifecycle:
+          preStop:
+            sleep:
+              seconds: 5
+```
 
-The default of 30 seconds suits most web services. Set a longer value for workers that finish jobs and a shorter one for stateless services that close fast.
+Apply it and wait for the rollout:
 
-## What the process must do
+```sh
+kubectl apply -f deployment-probe.yaml
+kubectl -n starfleet rollout status deployment/probe
+```
 
-The `SIGTERM` goes to the process with the process ID 1 of the container, in most images. If the container starts a shell script that launches the application, the shell is process 1, and many shells do not pass the signal on. The application then never gets `SIGTERM` and is killed after the full grace period. Use `exec` in the script so that the application replaces the shell, or start the application directly.
-
-After the signal, the application should stop accepting new connections, finish the open requests, close its resources and exit. For HTTP servers, close the listener first and wait for the open requests.
-
-## Shutdown caused by a failed probe
-
-When a liveness probe fails, the kubelet kills the container with its own grace period. A liveness probe may set `terminationGracePeriodSeconds` to a value that applies to this kill only, which is useful when a stuck process should not be given the full time. The `preStop` hook also runs before this kill. A container that restarts because of a probe is not a Pod deletion, so the Pod keeps its address and stays in the Service list as unready until the container is ready again.
-
-## Eviction and the same sequence
-
-A node drain, a preemption by a higher priority Pod and the autoscaler all end Pods through the same delete sequence, so the settings on this page apply to all of them. Only a node that fails abruptly skips the sequence: the Pods on it are removed by the control plane after the node is marked not ready and a timeout passes, and the containers get no signal if the node is gone.
-
-## How to observe the timing
-
-Run a loop of requests from a client Pod while you delete a Pod or run a rollout, and count the failed requests. A loop that calls the Service every 100 milliseconds and prints the status code shows a burst of non-200 codes when the shutdown has no delay, and no burst when the `preStop` delay covers the endpoint update. Repeat the test a few times, because the race depends on timing.
-
-## Terminating endpoints
-
-While a Pod terminates, its endpoint has `ready: false`, `serving: true` if the readiness probe still passes, and `terminating: true`. Normal Service traffic ignores it. A node that has no ready endpoint for a Service with `externalTrafficPolicy: Local` can use serving terminating endpoints on that node, which lets a load balancer drain connections without dropping them. This behavior is called proxying terminating endpoints.
-
-## Try it
-
-Delete a Pod from the Service `probe` and watch the endpoint conditions while it terminates:
+Now repeat the delete and read the slice right away:
 
 ```sh
 POD=$(kubectl -n starfleet get pod -l app=probe -o jsonpath='{.items[0].metadata.name}')
-kubectl -n starfleet get pod $POD -o jsonpath='{.spec.terminationGracePeriodSeconds}{"\n"}'
-kubectl -n starfleet delete pod $POD --wait=false
+kubectl -n starfleet delete pod "$POD" --wait=false
 kubectl -n starfleet get endpointslices -l kubernetes.io/service-name=probe -o jsonpath='{range .items[*].endpoints[*]}{.addresses[0]}{" "}{.conditions}{"\n"}{end}'
-kubectl -n starfleet get pods -l app=probe
 ```
 
-The first command prints the grace period. The slice shows the conditions of the old and new endpoints, and the list of Pods shows the terminating Pod and its replacement.
+This time the terminating endpoint stays visible for at least 5 seconds, with `"ready":false`, `"serving":true` and `"terminating":true`: the pod still passes its readiness probe, it is simply on its way out. During those seconds the nodes stop sending it new connections, and only then does the kubelet send `SIGTERM`.
+
+## Sizing the grace period
+
+The grace period must cover the `preStop` hook and the time the application needs to finish its requests. The countdown starts before the hook runs, so a 5-second hook in a 30-second grace period leaves 25 seconds after `SIGTERM`. If the hook itself runs past the grace period, the kubelet grants a one-time extension of 2 seconds and then sends the signal anyway. A grace period that is too short makes the kubelet send `SIGKILL` and cut open requests. A very long one slows down every rollout and every drain, because both wait for it.
+
+The default of 30 seconds suits most web services. Workers that finish long jobs need more; small stateless services that close quickly can use less. A liveness probe may also set its own `terminationGracePeriodSeconds`, which applies only when the kubelet kills the container because that probe failed, so a stuck process does not get the full time of a normal shutdown.
+
+## What the process must do
+
+`SIGTERM` goes to the process with process ID 1 in the container. If the container starts a shell script that launches the application, the shell is process 1, and many shells do not pass the signal on. The application then never gets `SIGTERM` and is killed when the grace period ends. Use `exec` in the script so that the application replaces the shell, or start the application directly. After the signal, a well-behaved server stops accepting new connections, finishes the open requests, closes its resources and exits.
+
+## Terminating endpoints and kube-proxy
+
+The `serving` condition of a terminating endpoint has one more use. Normal Service traffic ignores terminating endpoints. But when every endpoint of a Service is terminating, kube-proxy may still send traffic to the ones that are serving rather than drop it. This matters most for a Service with `externalTrafficPolicy: Local`: when all local endpoints of a node are terminating, kube-proxy on that node keeps forwarding to them while the external load balancer notices the change, so connections drain instead of failing. This behavior became stable in Kubernetes 1.28.
+
+## Other ways a pod ends
+
+A node drain, a preemption by a pod with a higher priority and the cluster autoscaler all end pods through the same sequence, so the hook and the grace period protect all of them. Only a node that fails suddenly skips it: the containers get no signal, and the control plane removes the pods after it marks the node as not ready and a timeout passes. `kubectl delete pod --grace-period=0 --force` also skips the sequence: the API server removes the object at once, while the containers may still be running on the node.
+
+You now know how one pod leaves a Service without losing requests. What the sequence does not limit is how many pods leave at the same time, which is the job of the rollout settings and the disruption budget.
 
 ## Common pitfalls
 
 > [!WARNING]
-> `kubectl delete pod --grace-period=0 --force` skips the shutdown sequence. The kubelet does not wait for the containers, and the object is removed from the API at once, so the Pod may still be running on the node.
-
-- A shell script as process 1 may not pass `SIGTERM` to the application.
-- The `preStop` hook counts against the grace period and does not extend it.
-- A hook that fails or hangs delays the shutdown until the grace period ends.
-- A zero grace period leaves no time for the endpoint update.
+> - The grace period countdown includes the `preStop` hook. A hook that sleeps longer than the grace period leaves no time for the application.
+> - An `exec` hook with `sleep` fails in an image without a shell; use the `sleep` action.
+> - A shell script as process 1 may not pass `SIGTERM` on, so the application is killed after the full grace period.
+> - `--grace-period=0 --force` removes the pod from the API while its containers may still run.

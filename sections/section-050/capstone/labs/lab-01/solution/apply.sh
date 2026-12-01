@@ -1,22 +1,29 @@
 #!/usr/bin/env bash
-# Reference solution. Run only by `astrona test`.
 set -euo pipefail
-kubectl -n starfleet patch deployment api -p '{"spec":{"template":{"spec":{"terminationGracePeriodSeconds":40,"containers":[{"name":"api","livenessProbe":{"httpGet":{"path":"/healthz","port":9898}},"readinessProbe":{"httpGet":{"path":"/readyz","port":9898},"periodSeconds":5},"lifecycle":{"preStop":{"exec":{"command":["sh","-c","sleep 5"]}}}}]}}}}'
-kubectl -n starfleet rollout status deployment/api --timeout=180s
-kubectl -n starfleet apply -f - <<'YAML'
-apiVersion: policy/v1
-kind: PodDisruptionBudget
-metadata:
-  name: api-pdb
-  namespace: starfleet
-spec:
-  maxUnavailable: 1
-  selector:
-    matchLabels:
-      app: api
-YAML
-for _ in $(seq 1 30); do [ "$(kubectl -n starfleet get pdb api-pdb -o jsonpath='{.status.currentHealthy}' 2>/dev/null)" = "3" ] && break; sleep 2; done
-kubectl -n starfleet create configmap availability-report \
-  --from-literal=ready-endpoints="$(kubectl -n starfleet get endpointslices -l kubernetes.io/service-name=api -o jsonpath='{range .items[*].endpoints[?(@.conditions.ready==true)]}{.addresses[0]}{"\n"}{end}' | grep -c .)" \
-  --from-literal=pdb-allowed="$(kubectl -n starfleet get pdb api-pdb -o jsonpath='{.status.disruptionsAllowed}')" \
-  --dry-run=client -o yaml | kubectl apply -f -
+context="${ASTRONA_KUBE_CONTEXT:-kind-astro-ats-084-lab-050-cap}"
+if [[ "$(kubectl config current-context)" != "$context" ]]; then
+  printf 'Refusing to operate on another Kubernetes context\n' >&2
+  exit 1
+fi
+solution_directory="$(cd "$(dirname "$0")" && pwd)"
+namespace=starfleet-084-050-cap
+kubectl apply -f "$solution_directory/deployment-api.yaml"
+kubectl apply -f "$solution_directory/pdb-api.yaml"
+# No load balancer controller runs in this cluster, so set the readiness gate
+# condition on every api pod, again for each new pod, until the rollout ends.
+register_api_pods() {
+  local pod
+  for pod in $(kubectl -n "$namespace" get pods -l app=api -o name); do
+    kubectl -n "$namespace" patch "$pod" --subresource=status \
+      -p '{"status":{"conditions":[{"type":"starfleet.io/lb-registered","status":"True"}]}}' || true
+  done
+}
+for attempt in $(seq 1 60); do
+  register_api_pods
+  if kubectl -n "$namespace" rollout status deployment/api --timeout=5s; then
+    register_api_pods
+    exit 0
+  fi
+done
+printf 'The api rollout did not finish\n' >&2
+exit 1

@@ -1,25 +1,31 @@
 # Configuring Pod Endpoint Availability
 
-This section explains when a Pod receives Service traffic and when it stops receiving it. It covers the three kinds of probes, how readiness feeds the EndpointSlices of a Service, what happens in the seconds between a delete and the end of a Pod, and the limits that keep a Service available during a rollout or a node drain.
+Picture a rollout that replaces every pod of a busy web Service. The new pods start, the old pods stop, and for a few seconds some clients get errors: a connection refused here, a reset there. Nothing in the cluster is broken. The Service simply sent traffic to a pod that could not answer yet, or kept sending it to a pod that had already stopped.
 
-Each module has a landing page, two reading parts and a summary. The readings use a private playground for hands-on steps. Each module has one graded lab, and the section ends with a capstone lab and a knowledge check.
+A Service sends traffic to its endpoints, the pod addresses that the EndpointSlice controller lists for it. Whether a pod is a usable endpoint depends on its readiness, which the kubelet, the agent on each node, decides by running probes. Whether a pod leaves the list cleanly depends on its shutdown settings. Whether enough pods stay in the list during planned work depends on the rollout settings of the Deployment and on PodDisruptionBudgets.
 
-## Modules
+This section follows a pod through that whole life: from the moment it starts and proves that it can serve, through the moment it is asked to stop, to the limits that keep a Service available while a node is drained.
 
-**Probes And Endpoint Readiness**
+## What you will learn
 
-- Explain the job of the startup, liveness and readiness probes.
-- Choose a probe mechanism and set its timing fields.
-- Explain how readiness changes the EndpointSlices of a Service.
-- Avoid the probe settings that cause restarts or empty endpoints.
+The section has two topics:
 
-**Graceful Termination And Disruption**
+- **Probes And Endpoint Readiness.** The startup, liveness and readiness probes, their mechanisms (including gRPC) and timing fields, how the readiness result turns into the `ready`, `serving` and `terminating` conditions of an endpoint, and two ways to change that result: readiness gates that an outside controller sets, and Services that publish pods that are not ready.
+- **Graceful Termination And Disruption.** The order of events when a pod is deleted, the race between endpoint removal and the stop signal, `preStop` hooks and the grace period, rolling update settings, PodDisruptionBudgets and node drains.
 
-- Follow the sequence from a delete request to the end of a Pod.
-- Use a `preStop` hook and the grace period to avoid dropped requests.
-- Explain terminating endpoints and how kube-proxy treats them.
-- Use rollout settings and a PodDisruptionBudget to keep a Service available.
+## How this section works
 
-## Labs and quiz
+Each module has its own playground: a private `kind` cluster that runs Kubernetes v1.35. Start it from the first page of the module and keep it running while you read, because the pages have commands to try.
 
-The labs are marked UNTESTED: they passed static checks and have not been run. The capstone lab combines the skills of the section. The quiz has single-choice questions and a pass score of 70 percent.
+When a page teaches a skill you can be graded on, a lab comes right after it. A lab gives you a short task in a fresh cluster and checks your result. The section ends with a capstone lab that combines the skills and a short knowledge check.
+
+## By the end of this section
+
+You will be able to:
+
+- choose the right probe for a container and compute how long a failure takes to act;
+- explain how a readiness result reaches the EndpointSlices of a Service and the node rules;
+- add a readiness gate and publish not-ready addresses for peer discovery;
+- set a `preStop` hook and a grace period that close the gap between endpoint removal and `SIGTERM`;
+- set `maxSurge`, `maxUnavailable` and `minReadySeconds` for a safe rollout;
+- write a PodDisruptionBudget that lets a node drain finish without taking the Service down.

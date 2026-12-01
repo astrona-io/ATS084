@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 290" width="820" height="290" role="img" aria-labelledby="title desc">
+  <title id="title">A readiness gate next to the readiness probe</title>
+  <desc id="desc">The kubelet sets ContainersReady from the readiness probe of the gated container. A load balancer controller, or an operator with kubectl patch on the status subresource, sets the condition starfleet.io/lb-registered. The kubelet sets the pod condition Ready to True only when ContainersReady is True and the gate condition is True. Without the gate condition the pod stays not ready.</desc>
+  <style>
+    .box { fill: #f4f5f7; stroke: #5b6472; stroke-width: 1.5; }
+    .ok { fill: #e3f5e8; stroke: #2f855a; stroke-width: 1.5; }
+    .ask { fill: #fff7e0; stroke: #b7791f; stroke-width: 1.5; }
+    .gate { fill: #fff7e0; stroke: #b7791f; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #1f2933; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .label { font-size: 13px; font-weight: 600; fill: #7b8494; }
+    .good { font-size: 13px; font-weight: 600; fill: #2f855a; }
+    .bad { font-size: 13px; font-weight: 600; fill: #c53030; }
+    .okline { fill: none; stroke: #2f855a; stroke-width: 1.75; }
+    .dashed { fill: none; stroke: #c53030; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrowok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#2f855a" d="M0 0 L10 5 L0 10 z"/></marker>
+    <marker id="arrowbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#c53030" d="M0 0 L10 5 L0 10 z"/></marker>
+  </defs>
+
+  <rect class="box" x="30" y="40" width="230" height="64" rx="8"/>
+  <text x="145" y="66" text-anchor="middle">readiness probe passes</text>
+  <text class="code" x="145" y="88" text-anchor="middle">kubelet</text>
+  <rect class="ok" x="320" y="40" width="200" height="64" rx="8"/>
+  <text class="code" x="420" y="78" text-anchor="middle">ContainersReady=True</text>
+  <path class="okline" d="M262 72 H318" marker-end="url(#arrowok)"/>
+
+  <rect class="box" x="30" y="160" width="230" height="64" rx="8"/>
+  <text x="145" y="186" text-anchor="middle">load balancer controller</text>
+  <text class="code" x="145" y="208" text-anchor="middle">patch --subresource=status</text>
+  <rect class="gate" x="300" y="160" width="240" height="64" rx="8"/>
+  <text class="label" x="420" y="182" text-anchor="middle">readiness gate</text>
+  <text class="code" x="420" y="204" text-anchor="middle">starfleet.io/lb-registered</text>
+  <path class="okline" d="M262 192 H298" marker-end="url(#arrowok)"/>
+
+  <rect class="ok" x="610" y="90" width="180" height="84" rx="8"/>
+  <text class="code" x="700" y="122" text-anchor="middle">Ready=True</text>
+  <text x="700" y="146" text-anchor="middle">only when both</text>
+  <text x="700" y="164" text-anchor="middle">are <tspan class="code">True</tspan></text>
+  <path class="okline" d="M522 72 H570 V112 H608" marker-end="url(#arrowok)"/>
+  <path class="okline" d="M542 192 H570 V152 H608" marker-end="url(#arrowok)"/>
+  <path class="dashed" d="M420 226 V244 H700 V178" marker-end="url(#arrowbad)"/>
+  <text class="bad" x="440" y="270">condition missing: Ready stays False</text>
+</svg>

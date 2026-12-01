@@ -1,86 +1,74 @@
 # Readiness And The Endpoint List
 
-The result of a readiness probe does not stay on the node. The kubelet writes it to the Pod status, and the control plane copies it into the EndpointSlices of every Service that selects the Pod. This part follows that path and explains the settings that change it.
+The result of a readiness probe does not stay on the node. The kubelet writes it into the pod status, the control plane copies it into the EndpointSlices of every Service that selects the pod, and the nodes turn it into forwarding rules. Each step takes a little time, and that time is when clients see errors. This page follows the path and shows how long it takes.
 
-## From probe to endpoint
+## Switch one pod off and watch
 
-The path has four steps.
-
-1. The kubelet runs the readiness probe and updates the `Ready` condition in the Pod status when the result changes. A change needs `failureThreshold` consecutive failures to become false and `successThreshold` consecutive successes to become true.
-2. The EndpointSlice controller watches Pods. When the `Ready` condition changes, it updates the matching endpoint in the slices of each Service that selects the Pod.
-3. kube-proxy, or the data path of the network plugin, watches the slices and updates the node rules so that new connections use only ready endpoints.
-4. A new connection after that step no longer reaches the unready Pod.
-
-Each step takes time. The kubelet adds up to one probe period, and the watch updates add a short delay. For a readiness probe with `periodSeconds: 5` and `failureThreshold: 2`, a Pod that stops serving is removed in about 10 to 15 seconds. During that time the Service still sends some new connections to it. Established connections are not closed by this step.
-
-## The three conditions of an endpoint
-
-An endpoint in an EndpointSlice has three conditions, and each one answers a different question.
-
-| Condition | Meaning |
-| --- | --- |
-| `ready` | The Pod is ready and not terminating. Normal traffic goes only to these endpoints |
-| `serving` | The Pod passes its readiness probe, even if it is terminating |
-| `terminating` | The Pod has a deletion timestamp and is shutting down |
-
-During a normal run, `ready` and `serving` are both true and `terminating` is false. During a shutdown of a Pod that still passes its probe, `ready` is false, `serving` is true and `terminating` is true. Consumers that need to drain connections can use `serving` and `terminating`. Read them with:
-
-`kubectl get endpointslices -l kubernetes.io/service-name=NAME -o yaml`
-
-## Settings that change the result
-
-`minReadySeconds` of a Deployment sets how long a new Pod must be ready before the rollout counts it as available. It slows a rollout down on purpose, so a Pod that flaps does not replace the old ones too soon. It does not change when the Pod joins the endpoints.
-
-`publishNotReadyAddresses: true` on a Service makes it publish the addresses of Pods that are not ready. It is used for peer discovery during the start of a clustered application, where members must find each other before any of them is ready. It is not suitable for ordinary traffic.
-
-A readiness gate is an extra condition that an outside controller sets on the Pod. The Pod is ready only if its containers are ready and every listed gate is true. Load balancer controllers use gates so that a Pod does not receive traffic before the external load balancer knows about it. The field is `spec.readinessGates`.
-
-## Readiness during a rollout
-
-A Deployment replaces Pods in steps. A new Pod joins the Service only after its readiness probe passes. A Deployment without a readiness probe treats a started container as ready immediately, so Pods receive traffic before the application can serve and users see errors during every rollout. A readiness probe is therefore the cheapest way to make a rollout safe.
-
-The rollout also shows a probe that is wrong. If the new Pods never become ready, the rollout stops after it has created the number of surge Pods, and the old Pods keep serving. `kubectl rollout status` waits and then reports that the deployment exceeded its progress deadline.
-
-## A timing example
-
-Take a readiness probe with `periodSeconds: 5`, `failureThreshold: 2` and `successThreshold: 1`. The application stops serving at second 0. The probe at second 5 fails and the probe at second 10 fails, so the kubelet marks the Pod unready at about second 10. The controller and the node rules need a few more seconds. New connections stop reaching the Pod at about second 11 to 15, so up to 15 seconds of requests may fail for a client that has no retry. Halving the period halves the exposure and doubles the probe traffic.
-
-On the way back, one success is enough because the success threshold is 1. A Pod with a success threshold of 3 needs 15 seconds of passing probes before it receives traffic again, which protects against flapping at the cost of slower recovery.
-
-## The restart count and the Ready column
-
-`kubectl get pods` shows `READY` as the number of ready containers over the number of containers, and `RESTARTS` as the number of container restarts. A Pod with `0/1` and zero restarts has a failing readiness probe or a startup that has not finished. A Pod with a growing restart count has a failing liveness or startup probe, or a crashing process. `kubectl describe pod` shows the probe events in the `Events` list with the failure reason.
-
-## Settings that cause trouble
-
-The following settings look harmless and cause the problems that operators report most often.
-
-A readiness probe that checks the same path as the liveness probe gives no separate signal. When the application is overloaded, readiness should fail so that the Pod gets a pause, and liveness should keep passing so that it is not killed.
-
-A very short period with a very low threshold makes the Pod flap on one slow answer. Each flap changes the EndpointSlices and causes updates on every node. In a large cluster, many flapping Pods create much control plane work.
-
-A readiness probe that depends on a downstream service passes the failure of that service up the chain. Use it only when serving without the dependency is truly impossible.
-
-## Try it
-
-Pause and restore the readiness of one Pod, and watch the slice change. The application `podinfo` has endpoints that switch its readiness.
+podinfo can switch its own readiness. A POST request to `/readyz/disable` makes `/readyz` fail, and `/readyz/enable` makes it pass again. Pick one `probe` pod, read its IP address, and switch it off from the `shuttle` pod:
 
 ```sh
 POD=$(kubectl -n starfleet get pod -l app=probe -o jsonpath='{.items[0].metadata.name}')
-kubectl -n starfleet exec $POD -- wget -q -O- --post-data='' http://127.0.0.1:9898/readyz/disable
-kubectl -n starfleet get pod $POD
-kubectl -n starfleet get endpointslices -l kubernetes.io/service-name=probe
-kubectl -n starfleet exec $POD -- wget -q -O- --post-data='' http://127.0.0.1:9898/readyz/enable
+POD_IP=$(kubectl -n starfleet get pod "$POD" -o jsonpath='{.status.podIP}')
+kubectl -n starfleet exec shuttle -- curl -s -X POST "http://$POD_IP:9898/readyz/disable"
 ```
 
-After the first call, the Pod becomes `0/1` within the probe period and leaves the slice. After the last call, it returns.
+Wait about 30 seconds, then read the pod and the endpoint conditions of the `probe` Service:
+
+```sh
+kubectl -n starfleet get pod "$POD"
+kubectl -n starfleet get endpointslices -l kubernetes.io/service-name=probe -o jsonpath='{range .items[*].endpoints[*]}{.addresses[0]}{" "}{.conditions}{"\n"}{end}'
+```
+
+The pod shows `0/1` in the `READY` column and zero restarts: the container runs, but it is not ready. The endpoint with that pod's address is still in the slice, now with `"ready":false`. The pod did not leave the list; its endpoint changed state. Switch it back on before you go on:
+
+```sh
+kubectl -n starfleet exec shuttle -- curl -s -X POST "http://$POD_IP:9898/readyz/enable"
+```
+
+## From probe to endpoint
+
+Several components took part in what you just saw, one after the other:
+
+![Diagram: the kubelet sets the pod Ready condition, the EndpointSlice controller updates the endpoint conditions, and kube-proxy on every node updates its rules](images/probe-to-endpoint.svg)
+
+The picture shows the four hops of one readiness change from the probe to the node rules.
+
+1. The kubelet runs the readiness probe. After `failureThreshold` failures in a row, it sets the pod condition `Ready` to `False`. After `successThreshold` successes in a row, it sets it back to `True`.
+2. The EndpointSlice controller in `kube-controller-manager` watches pods. When the `Ready` condition changes, it updates the endpoint of that pod in the slices of every Service that selects it.
+3. kube-proxy, or the data path of the network plugin, watches the slices on every node and rewrites the node rules so that new connections go only to ready endpoints.
+4. New connections after that point no longer reach the pod. Connections that are already open stay open; this step does not close them.
+
+The kubelet hop costs up to one probe period per counted failure, and the watch hops add a short delay. Take a readiness probe with `periodSeconds: 5` and `failureThreshold: 2`. The application stops serving at second 0. The checks at second 5 and second 10 fail, so the kubelet marks the pod not ready at about second 10. The controller and the node rules need a little more time, so new connections stop at roughly second 11 to 15. A client without retries can see up to 15 seconds of errors. Halving the period halves that window and doubles the probe traffic. On the way back, one success is enough with `successThreshold: 1`; a value of 3 waits for 15 seconds of passing checks, which protects against flapping at the cost of a slower return.
+
+## The three conditions of an endpoint
+
+The `conditions` field you printed has three entries, and each answers a different question:
+
+| Condition | Meaning |
+| --- | --- |
+| `serving` | The pod's `Ready` condition is true. It stays true for a pod that is shutting down and still passes its readiness probe |
+| `terminating` | The pod has a deletion timestamp: it is shutting down |
+| `ready` | `serving` and not `terminating`. Normal Service traffic uses only these endpoints |
+
+In normal operation `ready` and `serving` are true and `terminating` is false. A pod that fails its readiness probe has `ready` and `serving` false. A pod that is being deleted always has `ready` false and `terminating` true, while `serving` keeps following its readiness probe. That last state lets kube-proxy and load balancers drain connections from a pod that is stopping, which matters when pods shut down. One setting changes the meaning of `ready`: on a Service with `publishNotReadyAddresses: true`, the controller sets `ready` to true for every endpoint.
+
+## Readiness during a rollout
+
+A Deployment replaces pods in steps, and readiness decides when each step may go on. A new pod joins the Service only when its readiness probe passes, and the Deployment controller counts it as available only after it has been ready for `minReadySeconds` (0 by default). A Deployment without a readiness probe treats a started container as ready at once, so pods receive traffic before the application can answer, and clients see errors during every rollout. A readiness probe is the cheapest way to make a rollout safe.
+
+The rollout also exposes a wrong probe. If the new pods never become ready, the Deployment controller stops after it has created its surge pods, and the old pods keep serving. `kubectl rollout status` waits, and the Deployment reports that it exceeded its progress deadline.
+
+## Read the symptoms
+
+`kubectl get pods` shows `READY` as ready containers over all containers, and `RESTARTS` as the number of container restarts. A pod at `0/1` with zero restarts has a failing readiness probe or a startup that has not finished. A pod with a growing restart count has a failing liveness or startup probe, or a process that crashes. `kubectl describe pod` lists the probe failures in its `Events` with the reason, for example the HTTP status code that the kubelet received.
+
+You now know how a readiness result becomes the `ready` condition that Services use. So far only the probes of the pod's own containers decided that result. Sometimes another system must also agree before a pod gets traffic, and sometimes clients need to see pods that are not ready at all.
 
 ## Common pitfalls
 
 > [!WARNING]
-> A Deployment without a readiness probe sends traffic to Pods as soon as the container starts. Add a readiness probe to every Deployment that is behind a Service.
-
-- A Pod removed from the endpoints keeps its established connections until they end.
-- A slow rollout may be a failing readiness probe, so read the Events before you restart anything.
-- Readiness and liveness checks should differ in purpose, not only in name.
-- A probe that calls the Service of its own Pod does not work, because the Pod is not in the endpoints yet.
+> - A Deployment without a readiness probe sends traffic to pods as soon as their containers start.
+> - A pod that becomes not ready keeps its open connections; only new connections avoid it.
+> - A very short period with a threshold of 1 makes a pod flap on one slow answer, and each flap updates the rules on every node.
+> - A slow rollout often means a failing readiness probe. Read the pod events before you restart anything.
+> - A probe that calls the Service of its own pod fails while the pod is not ready, because the pod is not a ready endpoint yet.
