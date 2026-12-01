@@ -15,7 +15,7 @@ The `test` line stops the shell when the context belongs to another cluster. Kee
 
 ## Look at the starting state
 
-The playground is a `kind` cluster with one control-plane node and one worker, Kubernetes v1.37.0, no default network plugin and no kube-proxy. Cilium 1.20.5 is the network plugin and runs with `kubeProxyReplacement: true`. The `starfleet` namespace runs the `probe` pods behind the `probe` Service on port 9898 and the `shuttle` client pod. The `outpost` namespace runs the `drifter` client pod:
+The playground is a `kind` cluster with one control-plane node and one worker, Kubernetes v1.37.0, no default network plugin and no kube-proxy. Cilium 1.21.0-pre.4 is the network plugin and runs with `kubeProxyReplacement: true`, Hubble Relay and Hubble UI. The `starfleet` namespace runs the `probe` pods behind the `probe` Service on port 9898 and the `shuttle` client pod. The `outpost` namespace runs the `drifter` client pod:
 
 ```sh
 kubectl -n kube-system get daemonset
@@ -87,6 +87,8 @@ kubectl -n kube-system exec daemonset/cilium -c cilium-agent -- hubble observe -
 ```
 
 The command reads the flows of one node. If you see no flow for your request, list the agent pods with `kubectl -n kube-system get pods -l k8s-app=cilium -o wide` and run `hubble observe` in the agent on the worker node.
+
+For the flows of both nodes in a browser, open the **Hubble UI** tab and pick the `starfleet` namespace. Send the request from `drifter` again; the service map shows the call from `outpost` to `probe`, and the flow list below it shows each flow with its verdict.
 
 ## Look for kube-proxy rules
 

@@ -38,7 +38,7 @@ Replacement needs two decisions when the cluster is built. First, kube-proxy mus
 Second, Cilium must reach the API server without a Service. The `kubernetes` Service in the `default` namespace does not work until Cilium itself runs. The Helm values `k8sServiceHost` and `k8sServicePort` give the agent a direct address. The playground installs the chart with a command of this form, with `<API_SERVER_HOST>` set to the name of the control-plane node container:
 
 ```sh
-helm upgrade --install cilium ./cilium-1.20.5.tgz --namespace kube-system \
+helm upgrade --install cilium ./cilium-1.21.0-pre.4.tgz --namespace kube-system \
   --set kubeProxyReplacement=true \
   --set k8sServiceHost=<API_SERVER_HOST> \
   --set k8sServicePort=6443
@@ -123,7 +123,7 @@ kubectl -n starfleet exec shuttle -- curl -s -m 5 -o /dev/null -w '%{http_code}\
 kubectl -n kube-system exec daemonset/cilium -c cilium-agent -- hubble observe --namespace starfleet --last 20
 ```
 
-Each line is one flow event, with the source and destination pods and a verdict such as `FORWARDED`. Because the command talks to one agent, it shows flows of one node only. A cluster-wide view needs Hubble Relay, and a browser view needs Hubble UI; the playground installs neither. Options such as `--pod` and `--verdict DROPPED` narrow the output when you look for a fault.
+Each line is one flow event, with the source and destination pods and a verdict such as `FORWARDED`. Because the command talks to one agent, it shows flows of one node only. A cluster-wide view needs Hubble Relay, which collects the flows of every agent, and a browser view needs Hubble UI, which reads from Hubble Relay. The playground installs both with the Helm values `hubble.relay.enabled=true` and `hubble.ui.enabled=true`. Open the **Hubble UI** tab, pick the `starfleet` namespace and send the request again: the page shows a service map of the namespace and the list of flows of both nodes. Options such as `--pod` and `--verdict DROPPED` narrow the output when you look for a fault.
 
 ## What you gain and what you give up
 

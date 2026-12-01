@@ -57,7 +57,7 @@ The kernel's connection tracking table, conntrack, records every connection with
 
 ```sh
 CLUSTER_IP=$(kubectl -n starfleet get service probe -o jsonpath='{.spec.clusterIP}')
-kubectl -n starfleet debug "node/$NODE" --image=nicolaka/netshoot:v0.16 --profile=netadmin -- sh -c "sleep 5; conntrack -L -d $CLUSTER_IP"
+kubectl -n starfleet debug "node/$NODE" --image=nicolaka/netshoot:v0.17@sha256:7c6d613e96cbd29bc74f2d1d35035eeb2ec5e7b1cfbbc3277bd697bc3db7b40a --profile=netadmin -- sh -c "sleep 5; conntrack -L -d $CLUSTER_IP"
 ```
 
 Send a request from `shuttle` within those five seconds, then read the output with `kubectl -n starfleet logs` and the name of the new `node-debugger-…` pod. Each entry shows the original direction, from the client pod to the cluster IP, and the reply direction, from the pod IP back to the client. An entry marked `[UNREPLIED]` is a connection whose first packet got no answer.

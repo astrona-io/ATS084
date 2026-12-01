@@ -24,7 +24,7 @@ You should know what kube-proxy does: it watches Services and EndpointSlices and
 
 ## Your playground
 
-Your playground is a `kind` cluster with one control-plane node and one worker. It runs Kubernetes v1.37 with no default network plugin and no kube-proxy. The playground installs Cilium 1.20.5 with Helm, with kube-proxy replacement turned on. The cluster already runs these workloads:
+Your playground is a `kind` cluster with one control-plane node and one worker. It runs Kubernetes v1.37 with no default network plugin and no kube-proxy. The playground installs Cilium 1.21.0-pre.4 with Helm, with kube-proxy replacement, Hubble Relay and Hubble UI turned on. The cluster already runs these workloads:
 
 | Namespace | Object | What it is |
 | --- | --- | --- |
@@ -33,6 +33,7 @@ Your playground is a `kind` cluster with one control-plane node and one worker. 
 | `starfleet` | `shuttle` pod | A client pod with `curl` |
 | `outpost` | `drifter` pod | A client pod with `curl`, in another namespace |
 | `kube-system` | `cilium` DaemonSet | The Cilium agent on every node, with the `cilium-dbg` and `hubble` tools |
+| `kube-system` | `hubble-relay` and `hubble-ui` Deployments | Hubble Relay collects the flows of every node; Hubble UI shows them in the **Hubble UI** browser tab |
 
 Start your playground now and keep it running while you read:
 

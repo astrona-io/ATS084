@@ -5,7 +5,7 @@ A debug shell only helps if you know which output answers which question. This p
 The `busybox` image has `nslookup`, `wget` and `netstat`, but no `curl`, `dig`, `ss` or `tcpdump`. The `nicolaka/netshoot` image is built for network troubleshooting and has all of them. Add it as an ephemeral container to the `shuttle` client pod. The `netadmin` profile gives it the capabilities that `tcpdump` needs:
 
 ```sh
-kubectl -n starfleet debug shuttle --image=nicolaka/netshoot:v0.16 --profile=netadmin -c netshoot -- sleep 3600
+kubectl -n starfleet debug shuttle --image=nicolaka/netshoot:v0.17@sha256:7c6d613e96cbd29bc74f2d1d35035eeb2ec5e7b1cfbbc3277bd697bc3db7b40a --profile=netadmin -c netshoot -- sleep 3600
 ```
 
 The image is large, so the container can take a minute to start the first time. All commands below run in this container, in the network namespace of `shuttle`.
@@ -56,7 +56,7 @@ Inside the client pod, the packets go to the cluster IP of the Service. The pod 
 
 ```sh
 NODE=$(kubectl -n starfleet get pod shuttle -o jsonpath='{.spec.nodeName}')
-kubectl -n starfleet debug "node/$NODE" --image=nicolaka/netshoot:v0.16 --profile=netadmin -- sleep 600
+kubectl -n starfleet debug "node/$NODE" --image=nicolaka/netshoot:v0.17@sha256:7c6d613e96cbd29bc74f2d1d35035eeb2ec5e7b1cfbbc3277bd697bc3db7b40a --profile=netadmin -- sleep 600
 ```
 
 In the node debug pod, run `tcpdump -ni any -c 4 tcp port 9898` while you send a request from `shuttle` in a second shell. The interface `any` captures on every interface of the node. Delete the node debug pod afterwards, with `kubectl -n starfleet delete` and its `node-debugger-…` name.

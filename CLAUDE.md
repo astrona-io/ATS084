@@ -318,7 +318,9 @@ management (IPAM) and BGP exposure belong to ATS085.
 Each module has one private, ungraded playground (`module-N0/playground/`) and
 graded labs (`module-N0/labs/lab-NN/`). Each section also has a capstone lab
 (`section-0N0/capstone/labs/lab-01/`) registered after the last module of the
-section. Register each graded task, its launch entry and its solution directly
+section. Capstones are kept as they are, even where they go beyond the
+ATS031 limits of 3 to 5 checks and 20 minutes; this exception applies only to
+capstones. Register each graded task, its launch entry and its solution directly
 after the reading it practises. Use context guards and bounded waits; node
 commands may target only this environment's containers.
 
@@ -336,13 +338,24 @@ Pinned versions: Kubernetes 1.37.0, the image
 (the default image of kind v0.33.0), matching the CKNE exam environment, which
 runs Kubernetes 1.37 according to its Important Instructions page (checked
 2026-12-01). Also pinned: podinfo 6.15.0, curl 8.22.0, busybox 1.36.1,
-Cilium chart 1.20.5 (section 020), and Envoy Gateway chart 1.10.0 with the
+Cilium chart 1.21.0-pre.4 (section 020), and Envoy Gateway chart 1.10.0 with the
 Gateway API definitions it bundles, version 1.6.1 (section 060). The Cilium
 and Envoy Gateway charts are checked against a recorded SHA-256 checksum
 before installation. Envoy Gateway 1.10 lists Kubernetes 1.34 to 1.37 as
-supported. Cilium 1.20.5 is the latest stable release, but its documented
-tested Kubernetes versions stop at 1.36; move to Cilium 1.21 once it is
-released and lists 1.37. Section 060 uses an EnvoyProxy resource so that the
+supported. The course pins a Cilium pre-release on purpose: the 1.21 line is
+the first one whose documentation lists Kubernetes 1.37 as tested (1.20.x
+stops at 1.36). Move to Cilium v1.21.0 GA when it ships, and take the new
+image tags from `helm template` of that chart. The Cilium values set
+`useDigest: false`, and every Cilium environment preloads the images that
+`helm template` of 1.21.0-pre.4 renders: `quay.io/cilium/cilium`,
+`operator-generic` and `hubble-relay` at `v1.21.0-pre.4`, `cilium-envoy` at
+`v1.40.2-1793191753-2b268f098fb50df0c1201524291992f48a959074`, and
+`hubble-ui` and `hubble-ui-backend` at `v0.13.6`. Cilium runs with Hubble
+Relay and Hubble UI, and the Cilium playground and labs (section 020 module 20
+and capstone) open Hubble UI as a browser tab: `svc/hubble-ui` port 80 on host
+port 28081. Cilium's Gateway API support is not turned on; section 060 uses
+Envoy Gateway. `nicolaka/netshoot` is pinned as
+`v0.17@sha256:7c6d613e96cbd29bc74f2d1d35035eeb2ec5e7b1cfbbc3277bd697bc3db7b40a`. Section 060 uses an EnvoyProxy resource so that the
 proxy Service has the type `ClusterIP`, and tests send a Host header from a
 client pod. CoreDNS is the version that the kind node image ships.
 
